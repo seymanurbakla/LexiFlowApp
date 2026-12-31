@@ -3,6 +3,7 @@ import SwiftUI
 struct TestSessionView: View {
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject var store: StudySetStore
+    @EnvironmentObject var languageManager: LanguageManager
     @StateObject private var viewModel: TestSessionViewModel
     
     @State private var selectedAnswer: String? = nil
@@ -20,11 +21,11 @@ struct TestSessionView: View {
                         .scaleEffect(1.5)
                         .padding()
                     
-                    Text("AI is crafting tricky questions...")
+                    Text(L("Yapay zeka zorlu sorular hazırlıyor...", "AI is crafting tricky questions..."))
                         .font(.headline)
                         .foregroundColor(.blue)
                         
-                    Text("Preparing the ultimate challenge for \(viewModel.questions.count) words.")
+                    Text(L("Kelimeler için çeldiriciler oluşturuluyor.", "Preparing the challenge for your words."))
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
@@ -32,34 +33,40 @@ struct TestSessionView: View {
                 }
             } else if viewModel.isFinished {
                 VStack(spacing: 20) {
-                    Text("Test Complete!")
+                    Text(L("Test Tamamlandı!", "Test Complete!"))
                         .font(.largeTitle)
                         .fontWeight(.bold)
                     
-                    Text("Score: \(viewModel.score) / \(viewModel.questions.count)")
+                    Text("\(L("Skor", "Score")): \(viewModel.score) / \(viewModel.questions.count)")
                         .font(.title2)
                     
-                    Text("Incorrect answers have been added back to your flashcard review stack.")
+                    Text(L("Yanlış cevaplanan kelimeler tekrar listene eklendi.", "Incorrect answers have been added back to your review stack."))
                         .multilineTextAlignment(.center)
                         .foregroundColor(.secondary)
                         .padding()
                     
-                    Button("Done") {
+                    Button(L("Tamam", "Done")) {
                         dismiss()
                     }
                     .buttonStyle(.borderedProminent)
                 }
             } else if let question = viewModel.currentQuestion {
                 VStack(spacing: 20) {
-                    Text("Question \(viewModel.currentIndex + 1) of \(viewModel.questions.count)")
+                    Text(L(
+                        "Soru \(viewModel.currentIndex + 1) / \(viewModel.questions.count)",
+                        "Question \(viewModel.currentIndex + 1) of \(viewModel.questions.count)"
+                    ))
                         .font(.headline)
                         .padding(.top)
                     
-                    ProgressView(value: Double(viewModel.currentIndex), total: Double(viewModel.questions.count))
+                    ProgressView(
+                        value: Double(viewModel.currentIndex + (showNextButton ? 1 : 0)),
+                        total: Double(max(viewModel.questions.count, 1))
+                    )
                         .padding(.horizontal)
                         .padding(.bottom)
                     
-                    Text("What is the meaning of:")
+                    Text(L("Bu kelimenin anlamı nedir?", "What is the meaning of:"))
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                     
@@ -103,19 +110,11 @@ struct TestSessionView: View {
                 }
                 .padding()
             } else {
-                Text("Not enough cards to generate a test.")
+                Text(L("Test oluşturmak için yeterli kelime yok.", "Not enough cards to generate a test."))
             }
         }
-        .navigationTitle("Test")
+        .navigationTitle(L("Test", "Test"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            if let firstSet = store.studySets.first(where: { set in viewModel.questions.contains(where: { $0.card.id == set.cards.first?.id }) }) {
-               _ = firstSet // dummy call
-            }
-            // Real environment inject
-            let currentSet = viewModel.currentQuestion?.card.id != nil ? viewModel.currentQuestion : nil
-            _ = currentSet
-        }
     }
     
     private func buttonColor(for option: String, correctAnswer: String) -> Color {

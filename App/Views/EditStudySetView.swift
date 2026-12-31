@@ -3,24 +3,45 @@ import SwiftUI
 struct EditStudySetView: View {
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject var store: StudySetStore
+    @EnvironmentObject var languageManager: LanguageManager
     
     @State var studySet: StudySet
     @State private var generatingCardID: UUID? = nil
     
     var body: some View {
         Form {
-            Section(header: Text("Title")) {
-                TextField("Title", text: $studySet.title)
+            Section(header: Text(L("Başlık", "Title"))) {
+                TextField(L("Set Başlığı", "Title"), text: $studySet.title)
             }
             
-            Section(header: Text("Cards")) {
+            Section(header: Text(L("Kelimeler", "Cards"))) {
                 ForEach($studySet.cards) { $card in
                     VStack(alignment: .leading, spacing: 16) {
                         
-                        // Word Input
+                        // Word Input & Category Picker
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("WORD").font(.caption).foregroundColor(.secondary).bold()
-                            TextField("Enter word (e.g. Obfuscate)", text: $card.word)
+                            HStack {
+                                Text(L("KELİME", "WORD")).font(.caption).foregroundColor(.secondary).bold()
+                                Spacer()
+                                HStack(spacing: 4) {
+                                    Text(L("Kategori:", "Category:"))
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                    Picker(L("Kategori", "Category"), selection: $card.partOfSpeech) {
+                                        ForEach(WordCategory.allCases, id: \.self) { category in
+                                            Text(category.displayName).tag(category)
+                                        }
+                                    }
+                                    .pickerStyle(.menu)
+                                    .labelsHidden()
+                                }
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 2)
+                                .background(Color.indigo.opacity(0.08))
+                                .cornerRadius(6)
+                            }
+                            
+                            TextField(L("Kelime girin (örn. Mitigate)", "Enter word (e.g. Obfuscate)"), text: $card.word)
                                 .font(.body)
                                 .padding(12)
                                 .background(Color(UIColor.secondarySystemFill))
@@ -29,8 +50,28 @@ struct EditStudySetView: View {
                         
                         // Meaning Input
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("MEANING").font(.caption).foregroundColor(.secondary).bold()
-                            TextField("Translation or definition", text: $card.meaning)
+                            Text(L("ANLAM", "MEANING")).font(.caption).foregroundColor(.secondary).bold()
+                            TextField(L("Türkçe anlamı veya tanım", "Translation or definition"), text: $card.meaning)
+                                .font(.body)
+                                .padding(12)
+                                .background(Color(UIColor.secondarySystemFill))
+                                .cornerRadius(8)
+                        }
+                        
+                        // Synonyms Input
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(L("EŞ ANLAMLILAR (VİRGÜLLE AYIRIN)", "SYNONYMS (COMMA SEPARATED)")).font(.caption).foregroundColor(.secondary).bold()
+                            TextField(L("örn. alleviate, ease, diminish", "e.g. alleviate, ease, diminish"), text: synonymsBinding(for: $card))
+                                .font(.body)
+                                .padding(12)
+                                .background(Color(UIColor.secondarySystemFill))
+                                .cornerRadius(8)
+                        }
+                        
+                        // Collocation Input
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(L("KALIP / KULLANIM (İSTEĞE BAĞLI)", "COLLOCATION (OPTIONAL)")).font(.caption).foregroundColor(.secondary).bold()
+                            TextField(L("örn. play a crucial role in", "e.g. play a crucial role in"), text: collocationBinding(for: $card))
                                 .font(.body)
                                 .padding(12)
                                 .background(Color(UIColor.secondarySystemFill))
@@ -39,10 +80,10 @@ struct EditStudySetView: View {
                         
                         // Example Sentence Input
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("EXAMPLE SENTENCE").font(.caption).foregroundColor(.secondary).bold()
+                            Text(L("ÖRNEK CÜMLE", "EXAMPLE SENTENCE")).font(.caption).foregroundColor(.secondary).bold()
                             
                             HStack(alignment: .top, spacing: 8) {
-                                TextField("Optional example sentence", text: $card.exampleSentence, axis: .vertical)
+                                TextField(L("İsteğe bağlı örnek cümle", "Optional example sentence"), text: $card.exampleSentence, axis: .vertical)
                                     .font(.body)
                                     .padding(12)
                                     .background(Color(UIColor.secondarySystemFill))
@@ -84,26 +125,53 @@ struct EditStudySetView: View {
                 }
                 
                 Button(action: {
-                    studySet.cards.append(Flashcard(word: "", meaning: ""))
+                    studySet.cards.append(Word(word: "", meaning: ""))
                 }) {
-                    Label("Add Card", systemImage: "plus.circle.fill")
+                    Label(L("Kelime Ekle", "Add Card"), systemImage: "plus.circle.fill")
                 }
             }
         }
-        .navigationTitle(studySet.title.isEmpty ? "New Study Set" : "Edit Study Set")
+        .navigationTitle(studySet.title.isEmpty ? L("Yeni Çalışma Seti", "New Study Set") : L("Seti Düzenle", "Edit Study Set"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
+                Button(L("İptal", "Cancel")) { dismiss() }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
+                Button(L("Kaydet", "Save")) {
                     saveSet()
                     dismiss()
                 }
                 .disabled(studySet.title.isEmpty || studySet.cards.isEmpty)
             }
         }
+    }
+    
+    private func synonymsBinding(for cardBinding: Binding<Word>) -> Binding<String> {
+        Binding<String>(
+            get: {
+                cardBinding.wrappedValue.synonyms.joined(separator: ", ")
+            },
+            set: { newValue in
+                let parts = newValue
+                    .split(separator: ",")
+                    .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                    .filter { !$0.isEmpty }
+                cardBinding.wrappedValue.synonyms = parts
+            }
+        )
+    }
+    
+    private func collocationBinding(for cardBinding: Binding<Word>) -> Binding<String> {
+        Binding<String>(
+            get: {
+                cardBinding.wrappedValue.collocation ?? ""
+            },
+            set: { newValue in
+                let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                cardBinding.wrappedValue.collocation = trimmed.isEmpty ? nil : newValue
+            }
+        )
     }
     
     private func saveSet() {
@@ -114,7 +182,7 @@ struct EditStudySetView: View {
         }
     }
     
-    private func generateSentence(for cardBinding: Binding<Flashcard>) {
+    private func generateSentence(for cardBinding: Binding<Word>) {
         let cardID = cardBinding.wrappedValue.id
         let word = cardBinding.wrappedValue.word
         generatingCardID = cardID

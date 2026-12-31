@@ -2,7 +2,7 @@ import Foundation
 
 struct Question: Identifiable {
     let id = UUID()
-    let card: Flashcard
+    let card: Word
     let studySetID: UUID
     let options: [String]
     let correctAnswer: String
@@ -40,7 +40,7 @@ class TestSessionViewModel: ObservableObject {
             isLoadingAI = true
         }
         
-        var allCardsWithSets: [(Flashcard, UUID)] = []
+        var allCardsWithSets: [(Word, UUID)] = []
         var allMeanings: [String] = []
         var wordsDict: [String: String] = [:] // Used for AI
         
@@ -60,12 +60,11 @@ class TestSessionViewModel: ObservableObject {
         var aiDistractors: [String: [String]] = [:]
         
         if isHardMode {
-            // Ask AI to generate distractors for the entire batch
             do {
                 aiDistractors = try await AIManager.shared.generateTrickyDistractors(for: wordsDict)
             } catch {
                 print("Failed to load AI Distractors, falling back to normal mode: \(error)")
-                self.isHardMode = false // Fallback
+                self.isHardMode = false
             }
         }
         
@@ -77,14 +76,20 @@ class TestSessionViewModel: ObservableObject {
             var options = [card.meaning]
             
             if isHardMode, let distractors = aiDistractors[card.word], distractors.count >= 3 {
-                // Use AI Distractors
                 let selectedDistractors = Array(distractors.prefix(3))
                 options.append(contentsOf: selectedDistractors)
             } else {
-                // Fallback / Standard mode: pull random meanings from the rest of the cards
-                var otherMeanings = allMeanings.filter { $0 != card.meaning }.shuffled()
-                while options.count < 4 && !otherMeanings.isEmpty {
-                    options.append(otherMeanings.removeFirst())
+                var seen = Set<String>([card.meaning.lowercased()])
+                let uniqueOtherMeanings = allMeanings
+                    .filter { $0.caseInsensitiveCompare(card.meaning) != .orderedSame }
+                    .shuffled()
+                for meaning in uniqueOtherMeanings {
+                    let key = meaning.lowercased()
+                    if !seen.contains(key) {
+                        seen.insert(key)
+                        options.append(meaning)
+                    }
+                    if options.count >= 4 { break }
                 }
             }
             
@@ -102,12 +107,15 @@ class TestSessionViewModel: ObservableObject {
         
         if submission == question.correctAnswer {
             score += 1
+            var updatedCard = question.card
+            SRSEngine.markAsKnown(&updatedCard)
+            store.updateFlashcard(updatedCard, in: question.studySetID)
             StatsManager.shared.logWordLearned()
             StatsManager.shared.logStudySession()
         } else {
-            // Incorrect answer. Mark as "don't know" so it appears in flashcards again.
+            // Incorrect answer: update SRS state via SRSEngine
             var updatedCard = question.card
-            updatedCard.isKnown = false
+            SRSEngine.markAsUnknown(&updatedCard)
             store.updateFlashcard(updatedCard, in: question.studySetID)
         }
         

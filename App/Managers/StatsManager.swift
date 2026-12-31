@@ -15,11 +15,23 @@ class StatsManager: ObservableObject {
         checkDailyResets()
     }
     
+    private static let isoDayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+    
+    private static func todayString() -> String {
+        isoDayFormatter.string(from: Date())
+    }
+    
     // Call this whenever a session ends or starts
     func logStudySession() {
         studiedSetsCount += 1
         
-        let today = DateFormatter.localizedString(from: Date(), dateStyle: .short, timeStyle: .none)
+        let today = Self.todayString()
         
         if lastStudyDateString == today {
             // Already studied today, streak stays the same
@@ -42,7 +54,7 @@ class StatsManager: ObservableObject {
     
     // Call this whenever a card is swiped right
     func logWordLearned() {
-        let today = DateFormatter.localizedString(from: Date(), dateStyle: .short, timeStyle: .none)
+        let today = Self.todayString()
         if lastWordLearnedDateString != today {
             wordsLearnedToday = 0
             lastWordLearnedDateString = today
@@ -51,18 +63,19 @@ class StatsManager: ObservableObject {
     }
     
     private func isYesterday(dateString: String) -> Bool {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .short
-        formatter.timeStyle = .none
-        
-        guard let lastDate = formatter.date(from: dateString) else { return false }
-        
-        let calendar = Calendar.current
-        return calendar.isDateInYesterday(lastDate)
+        if let lastDate = Self.isoDayFormatter.date(from: dateString) {
+            return Calendar.current.isDateInYesterday(lastDate)
+        }
+        // Fallback for legacy localized short date strings
+        let legacyFormatter = DateFormatter()
+        legacyFormatter.dateStyle = .short
+        legacyFormatter.timeStyle = .none
+        guard let legacyDate = legacyFormatter.date(from: dateString) else { return false }
+        return Calendar.current.isDateInYesterday(legacyDate)
     }
     
     private func checkDailyResets() {
-        let today = DateFormatter.localizedString(from: Date(), dateStyle: .short, timeStyle: .none)
+        let today = Self.todayString()
         
         // Reset words learned today if it's a new day
         if lastWordLearnedDateString != today {

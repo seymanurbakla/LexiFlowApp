@@ -44,7 +44,6 @@ class AIManager {
         let (responseData, response) = try await URLSession.shared.data(for: request)
         
         if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode != 200 {
-            let errorText = String(data: responseData, encoding: .utf8) ?? "Bilinmeyen API Hatası"
             throw NSError(domain: "AIManager", code: httpResponse.statusCode, userInfo: [NSLocalizedDescriptionKey: "Google AI Hatası (\(httpResponse.statusCode)): Lütfen API anahtarınızın doğru ve aktif olduğundan emin olun."])
         }
         

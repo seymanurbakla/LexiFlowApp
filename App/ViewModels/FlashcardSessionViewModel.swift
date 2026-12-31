@@ -1,11 +1,11 @@
 import Foundation
 
 class FlashcardSessionViewModel: ObservableObject {
-    @Published var cardsToReview: [Flashcard] = []
+    @Published var cardsToReview: [Word] = []
     @Published var currentIndex: Int = 0
     @Published var isFinished: Bool = false
     
-    // New variables for displaying session progress
+    // Session progress counters
     @Published var sessionKnownCount: Int = 0
     @Published var sessionUnknownCount: Int = 0
     @Published var totalCardsInRound: Int = 0
@@ -21,13 +21,13 @@ class FlashcardSessionViewModel: ObservableObject {
         loadNextRound()
     }
     
-    var currentCard: Flashcard? {
+    var currentCard: Word? {
         guard currentIndex < cardsToReview.count else { return nil }
         return cardsToReview[currentIndex]
     }
     
     private func loadNextRound() {
-        var nextCards = studySet.cards.filter { !$0.isKnown }
+        var nextCards = SRSEngine.getDueWords(from: studySet.cards)
         if isShuffled {
             nextCards.shuffle()
         }
@@ -40,10 +40,9 @@ class FlashcardSessionViewModel: ObservableObject {
         }
     }
     
-    func swipeRight(on card: Flashcard) {
-        // Mark as known in the store
+    func swipeRight(on card: Word) {
         var updatedCard = card
-        updatedCard.isKnown = true
+        SRSEngine.markAsKnown(&updatedCard)
         store.updateFlashcard(updatedCard, in: studySet.id)
         
         sessionKnownCount += 1
@@ -52,34 +51,52 @@ class FlashcardSessionViewModel: ObservableObject {
         StatsManager.shared.logWordLearned()
         StatsManager.shared.logStudySession()
         
-        // Update local studySet to reflect changes for the next round
-        if let updatedSet = store.studySets.first(where: { $0.id == studySet.id }) {
-            self.studySet = updatedSet
-        }
-        
+        syncLocalStudySet(with: updatedCard)
         advanceCard()
     }
     
-    func swipeLeft(on card: Flashcard) {
+    func swipeLeft(on card: Word) {
+        var updatedCard = card
+        SRSEngine.markAsUnknown(&updatedCard)
+        store.updateFlashcard(updatedCard, in: studySet.id)
+        
         sessionUnknownCount += 1
-        // Do nothing to the store (it's already isKnown = false). Just advance.
+        
+        syncLocalStudySet(with: updatedCard)
         advanceCard()
+    }
+    
+    private func syncLocalStudySet(with updatedCard: Word) {
+        if let updatedSet = store.studySets.first(where: { $0.id == studySet.id }) {
+            self.studySet = updatedSet
+        } else if let idx = self.studySet.cards.firstIndex(where: { $0.id == updatedCard.id }) {
+            self.studySet.cards[idx] = updatedCard
+        }
     }
     
     private func advanceCard() {
         currentIndex += 1
         
         if currentIndex >= cardsToReview.count {
-            // End of round. Fetch next round of unknown cards.
             loadNextRound()
         }
     }
     
     func resetProgress() {
-        store.resetFlashcardProgress(for: studySet.id)
-        
-        if let updatedSet = store.studySets.first(where: { $0.id == studySet.id }) {
-            self.studySet = updatedSet
+        if store.studySets.contains(where: { $0.id == studySet.id }) {
+            store.resetFlashcardProgress(for: studySet.id)
+            if let updatedSet = store.studySets.first(where: { $0.id == studySet.id }) {
+                self.studySet = updatedSet
+            }
+        } else {
+            let now = Date()
+            for i in studySet.cards.indices {
+                studySet.cards[i].isKnown = false
+                studySet.cards[i].masteryLevel = 0
+                studySet.cards[i].wrongCount = 0
+                studySet.cards[i].nextReviewDate = now
+                store.updateWord(studySet.cards[i])
+            }
         }
         
         self.sessionKnownCount = 0
