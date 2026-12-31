@@ -73,8 +73,8 @@ struct SettingsView: View {
             }
         } message: {
             Text(L(
-                "4 örnek YDS seti listene eklenir. Kendi setlerin ve ilerlemen silinmez. Listende aynı adla bulunan örnek setler tekrar eklenmez. Örnek kelimeler deneme amaçlı hazır ilerlemeyle gelir.",
-                "Adds 4 sample YDS sets to your list. Your own sets and progress are kept. Samples already in your list under the same name are skipped. Sample words come with made-up progress for testing."
+                "4 örnek YDS seti listene eklenir. Kendi setlerin ve ilerlemen silinmez. Listende aynı adla bulunan örnek setler tekrar eklenmez. Örnek kelimeler sıfırdan başlar.",
+                "Adds 4 sample YDS sets to your list. Your own sets and progress are kept. Samples already in your list under the same name are skipped. Sample words start with no progress."
             ))
         }
         .fileImporter(

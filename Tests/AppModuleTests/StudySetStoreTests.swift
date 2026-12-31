@@ -35,6 +35,25 @@ final class StudySetStoreTests: XCTestCase {
         XCTAssertEqual(launch().studySets.count, 4)
     }
     
+    func testSampleWordsStartWithNoProgress() {
+        let words = launch().allWords
+        XCTAssertEqual(words.count, 23)
+        XCTAssertTrue(words.allSatisfy { $0.masteryLevel == 0 && $0.wrongCount == 0 && !$0.isKnown })
+    }
+    
+    func testSavedProgressOnSampleSetIsNotReset() throws {
+        var saved = StudySetStore.makeSampleStudySets()
+        saved[0].cards[0].masteryLevel = 4
+        saved[0].cards[0].wrongCount = 2
+        saved[0].cards[0].isKnown = true
+        StorageManager(directory: directory).save(saved, to: "lexiflow_data.json")
+        
+        let store = launch()
+        XCTAssertEqual(store.studySets, saved)
+        store.loadSampleTestData()
+        XCTAssertEqual(store.studySets, saved)
+    }
+    
     func testUserSetSurvivesRelaunch() {
         let set = mySet()
         launch().studySets = [set]
