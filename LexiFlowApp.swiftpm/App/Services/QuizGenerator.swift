@@ -122,7 +122,8 @@ struct QuizGenerator {
             return nil
         }
         
-        let correctAnswer = word.english
+        // Lowercase every option, so capital letters do not give the answer away
+        let correctAnswer = word.english.lowercased()
         
         // Distractors from the same partOfSpeech category
         var distractors = fullPool
@@ -131,7 +132,7 @@ struct QuizGenerator {
                 $0.partOfSpeech == word.partOfSpeech &&
                 $0.english.caseInsensitiveCompare(correctAnswer) != .orderedSame
             }
-            .map { $0.english }
+            .map { $0.english.lowercased() }
             .shuffled()
         
         // Supplement from same-category fallback bank if needed
@@ -148,7 +149,7 @@ struct QuizGenerator {
         // Final fallback from other words in pool if still < 3
         if distractors.count < 3 {
             let otherPoolWords = fullPool
-                .map { $0.english }
+                .map { $0.english.lowercased() }
                 .filter { candidate in
                     candidate.caseInsensitiveCompare(correctAnswer) != .orderedSame &&
                     !distractors.contains(where: { $0.caseInsensitiveCompare(candidate) == .orderedSame })
