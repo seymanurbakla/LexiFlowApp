@@ -341,32 +341,3 @@ struct FlashcardCardView: View {
         }
     }
 }
-
-// MARK: - Badge used by the hidden quiz and analytics screens
-
-struct PartOfSpeechBadge: View {
-    let category: WordCategory
-    
-    private var badgeColor: Color {
-        switch category {
-        case .verb: return .blue
-        case .noun: return .indigo
-        case .adjective: return .teal
-        case .adverb: return .orange
-        case .phrasalVerb: return .purple
-        case .conjunction: return .pink
-        case .preposition: return .mint
-        }
-    }
-    
-    var body: some View {
-        Text(category.displayName.uppercased())
-            .font(.system(size: 11, weight: .bold, design: .rounded))
-            .tracking(0.5)
-            .foregroundColor(badgeColor)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(badgeColor.opacity(0.12))
-            .clipShape(Capsule())
-    }
-}

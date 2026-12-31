@@ -61,6 +61,11 @@ struct YDSQuizView: View {
                     }
                     .padding()
                 }
+                .safeAreaInset(edge: .bottom) {
+                    if viewModel.isAnswerSubmitted {
+                        nextButton
+                    }
+                }
             } else {
                 emptyStateView
             }
@@ -94,7 +99,7 @@ struct YDSQuizView: View {
                 value: Double(viewModel.currentIndex + (viewModel.isAnswerSubmitted ? 1 : 0)),
                 total: Double(max(viewModel.questions.count, 1))
             )
-            .tint(.indigo)
+            .tint(.accentColor)
         }
     }
     
@@ -115,7 +120,7 @@ struct YDSQuizView: View {
         .shadow(color: Color.black.opacity(0.04), radius: 5, y: 2)
     }
     
-    /// Renders `"________"` in bold, underlined, indigo style so the blank is visually emphasized.
+    /// Renders `"________"` in bold, underlined accent style so the blank is visually emphasized.
     private func highlightedPromptText(for text: String) -> Text {
         let components = text.components(separatedBy: "________")
         guard components.count > 1 else {
@@ -129,7 +134,7 @@ struct YDSQuizView: View {
                 combined = combined + Text("  ________  ")
                     .fontWeight(.heavy)
                     .underline()
-                    .foregroundColor(.indigo)
+                    .foregroundColor(.accentColor)
             }
         }
         return combined
@@ -156,14 +161,14 @@ struct YDSQuizView: View {
         }()
         
         let badgeBackground: Color = {
-            guard viewModel.isAnswerSubmitted else { return Color.indigo.opacity(0.12) }
+            guard viewModel.isAnswerSubmitted else { return Color.accentColor.opacity(0.12) }
             if isCorrectOption { return .green }
             if isSelected { return .red }
             return Color.secondary.opacity(0.15)
         }()
         
         let badgeForeground: Color = {
-            guard viewModel.isAnswerSubmitted else { return .indigo }
+            guard viewModel.isAnswerSubmitted else { return .accentColor }
             if isCorrectOption || isSelected { return .white }
             return .secondary
         }()
@@ -243,38 +248,16 @@ struct YDSQuizView: View {
                 .accessibilityLabel(L("Telaffuzu dinle", "Listen"))
             }
             
-            Divider()
-            
-            Text("\(L("YDS Çözüm Özeti", "Word Summary")): \(question.targetWord.english)")
-                .font(.caption.weight(.bold))
-                .foregroundColor(.secondary)
-            
-            Text(question.explanation)
-                .font(.footnote)
-                .foregroundColor(.primary)
+            Text("**\(question.targetWord.english)**: \(question.targetWord.meaning)")
+                .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
             
-            Button(action: {
-                withAnimation {
-                    viewModel.nextQuestion()
-                }
-            }) {
-                HStack {
-                    Spacer()
-                    Text(viewModel.currentIndex + 1 < viewModel.questions.count
-                         ? L("Sonraki Soru", "Next Question")
-                         : L("Sonuçları Gör", "See Results"))
-                        .font(.headline)
-                    Image(systemName: "arrow.right")
-                        .font(.headline)
-                    Spacer()
-                }
-                .foregroundColor(.white)
-                .padding(.vertical, 14)
-                .background(Color.indigo)
-                .cornerRadius(12)
+            if !question.targetWord.exampleSentence.isEmpty {
+                Text(question.targetWord.exampleSentence)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.top, 4)
         }
         .padding(16)
         .background(Color(UIColor.secondarySystemGroupedBackground))
@@ -283,6 +266,32 @@ struct YDSQuizView: View {
             RoundedRectangle(cornerRadius: 16)
                 .strokeBorder(viewModel.isCurrentAnswerCorrect ? Color.green.opacity(0.4) : Color.red.opacity(0.4), lineWidth: 1)
         )
+    }
+    
+    private var nextButton: some View {
+        Button(action: {
+            withAnimation {
+                viewModel.nextQuestion()
+            }
+        }) {
+            HStack {
+                Spacer()
+                Text(viewModel.currentIndex + 1 < viewModel.questions.count
+                     ? L("Sonraki Soru", "Next Question")
+                     : L("Sonuçları Gör", "See Results"))
+                    .font(.headline)
+                Image(systemName: "arrow.right")
+                    .font(.headline)
+                Spacer()
+            }
+            .foregroundColor(.white)
+            .padding(.vertical, 14)
+            .background(Color.accentColor)
+            .cornerRadius(12)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+        .background(Color(UIColor.systemGroupedBackground))
     }
     
     // MARK: - Empty State
@@ -326,7 +335,7 @@ struct QuizSummaryView: View {
                 VStack(spacing: 12) {
                     Image(systemName: accuracyPercentage >= 70 ? "trophy.fill" : "chart.bar.doc.horizontal.fill")
                         .font(.system(size: 52))
-                        .foregroundColor(accuracyPercentage >= 70 ? .yellow : .indigo)
+                        .foregroundColor(accuracyPercentage >= 70 ? .yellow : .accentColor)
                         .padding(.top, 8)
                     
                     Text(L("Test Tamamlandı!", "Test Complete!"))
@@ -361,34 +370,11 @@ struct QuizSummaryView: View {
                         
                         ForEach(wrongWords) { word in
                             VStack(alignment: .leading, spacing: 6) {
-                                HStack {
-                                    Text(word.english)
-                                        .font(.subheadline.weight(.bold))
-                                    PartOfSpeechBadge(category: word.partOfSpeech)
-                                    Spacer()
-                                    if word.isLeech {
-                                        Text(L("Zor Kelime", "Hard"))
-                                            .font(.caption2.weight(.bold))
-                                            .foregroundColor(.red)
-                                            .padding(.horizontal, 6)
-                                            .padding(.vertical, 2)
-                                            .background(Color.red.opacity(0.12))
-                                            .clipShape(Capsule())
-                                    }
-                                    Text("\(word.wrongCount)x \(L("yanlış", "wrong"))")
-                                        .font(.caption2.weight(.semibold))
-                                        .foregroundColor(.secondary)
-                                }
-                                
+                                Text(word.english)
+                                    .font(.headline)
                                 Text(word.meaning)
-                                    .font(.caption)
+                                    .font(.subheadline)
                                     .foregroundColor(.secondary)
-                                
-                                if !word.synonyms.isEmpty {
-                                    Text("≈ " + word.synonyms.joined(separator: ", "))
-                                        .font(.caption2)
-                                        .foregroundColor(.indigo)
-                                }
                             }
                             .padding(12)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -428,7 +414,7 @@ struct QuizSummaryView: View {
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .background(Color.indigo)
+                        .background(Color.accentColor)
                         .cornerRadius(12)
                     }
                     
