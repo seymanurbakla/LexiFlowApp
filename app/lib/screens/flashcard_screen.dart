@@ -214,7 +214,7 @@ class _FlipCard extends StatelessWidget {
             child: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
-                child: showsBack ? _back(p) : _front(),
+                child: showsBack ? _back(context, p) : _front(),
               ),
             ),
           ),
@@ -238,7 +238,7 @@ class _FlipCard extends StatelessWidget {
     ],
   );
 
-  Widget _back(Palette p) => Column(
+  Widget _back(BuildContext context, Palette p) => Column(
     spacing: 20,
     children: [
       Row(
@@ -255,6 +255,7 @@ class _FlipCard extends StatelessWidget {
           SpeakButton(word.word),
         ],
       ),
+      ...wordDetails(context, word, textAlign: TextAlign.center),
       if (word.exampleSentence.isNotEmpty) ...[
         const Divider(),
         Row(

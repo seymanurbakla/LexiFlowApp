@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_scope.dart';
+import 'models.dart';
 import 'settings.dart';
 import 'theme.dart';
 
@@ -122,6 +123,37 @@ class SpeakButton extends StatelessWidget {
       onPressed: () => AppScope.read(context).speech.speak(text),
     );
   }
+}
+
+/// Synonyms and the common phrase of a word, one per line. Empty when the word has neither.
+List<Widget> wordDetails(BuildContext context, Word word, {TextAlign? textAlign}) {
+  final synonyms = [
+    for (final s in word.synonyms)
+      if (s.trim().isNotEmpty) s.trim(),
+  ].join(', ');
+  final phrase = word.collocation?.trim() ?? '';
+  final lines = [
+    if (synonyms.isNotEmpty) (L('Eş anlamlı', 'Synonyms'), synonyms),
+    if (phrase.isNotEmpty) (L('Kalıp', 'Phrase'), phrase),
+  ];
+  if (lines.isEmpty) return const [];
+  return [
+    Text.rich(
+      TextSpan(
+        children: [
+          for (final (index, (label, text)) in lines.indexed) ...[
+            TextSpan(
+              text: '${index > 0 ? '\n' : ''}$label: ',
+              style: TextStyle(color: Palette.of(context).secondaryText),
+            ),
+            TextSpan(text: text),
+          ],
+        ],
+      ),
+      textAlign: textAlign,
+      style: const TextStyle(fontSize: 16, height: 1.5),
+    ),
+  ];
 }
 
 void open(BuildContext context, Widget screen) =>

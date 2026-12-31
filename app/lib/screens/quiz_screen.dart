@@ -205,6 +205,7 @@ class _QuizScreenState extends State<QuizScreen> {
             ),
             style: const TextStyle(fontSize: 16),
           ),
+          ...wordDetails(context, question.word),
           if (question.word.exampleSentence.isNotEmpty)
             Text(question.word.exampleSentence, style: TextStyle(color: p.secondaryText)),
         ],

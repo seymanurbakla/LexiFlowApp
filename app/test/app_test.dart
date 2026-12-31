@@ -94,6 +94,75 @@ void main() {
     expect(store.allWords.where((w) => w.masteryLevel == 1 || w.wrongCount == 1), hasLength(5));
   });
 
+  testWidgets('synonyms and the phrase are on the back of the card, and only when they exist', (
+    tester,
+  ) async {
+    await start(
+      tester,
+      sets: [
+        StudySet(
+          title: 'Set',
+          cards: [
+            Word(
+              word: 'impact',
+              meaning: 'etki',
+              synonyms: ['effect', ' '],
+              collocation: 'have an impact on',
+            ),
+            Word(word: 'keep', meaning: 'saklamak', synonyms: [' '], collocation: ''),
+          ],
+        ),
+      ],
+    );
+    await tap(tester, 'Set');
+    await tap(tester, 'Çalış');
+    expect(find.textContaining('Eş anlamlı'), findsNothing);
+    await tap(tester, 'impact');
+    expect(find.text('Eş anlamlı: effect\nKalıp: have an impact on'), findsOneWidget);
+    await tester.tap(find.byTooltip('Biliyorum'));
+    await tester.pumpAndSettle();
+    await tap(tester, 'keep');
+    expect(find.text('saklamak'), findsOneWidget);
+    expect(find.textContaining('Eş anlamlı'), findsNothing);
+    expect(find.textContaining('Kalıp'), findsNothing);
+  });
+
+  for (final hasDetails in [true, false]) {
+    testWidgets('the test explanation ${hasDetails ? 'shows' : 'leaves out'} synonyms and the phrase', (
+      tester,
+    ) async {
+      await start(
+        tester,
+        sets: [
+          StudySet(
+            title: 'Set',
+            cards: [
+              Word(
+                word: 'impact',
+                meaning: 'etki',
+                synonyms: hasDetails ? ['effect'] : [],
+                collocation: hasDetails ? 'have an impact on' : null,
+              ),
+            ],
+          ),
+        ],
+      );
+      await tap(tester, 'Set');
+      await tap(tester, 'Test');
+      await tap(tester, 'Testi Başlat');
+      expect(find.textContaining('Kalıp'), findsNothing);
+      await tester.tap(find.text('A'));
+      await tester.pumpAndSettle();
+      expect(find.text('impact: etki'), findsOneWidget);
+      expect(
+        find.text('Eş anlamlı: effect\nKalıp: have an impact on'),
+        hasDetails ? findsOneWidget : findsNothing,
+      );
+      expect(find.textContaining('Eş anlamlı'), hasDetails ? findsOneWidget : findsNothing);
+      expect(find.textContaining('Kalıp'), hasDetails ? findsOneWidget : findsNothing);
+    });
+  }
+
   testWidgets('a new set is saved, and leaving with changes asks first', (tester) async {
     await start(tester, sets: makeSampleSets());
     await tester.tap(find.byTooltip('Yeni Set'));
