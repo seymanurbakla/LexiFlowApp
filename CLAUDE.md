@@ -5,14 +5,14 @@ Kullanıcıyla Türkçe konuş, teknik kavramları kısa ve sade anlat. Commit m
 
 ## Büyük resim ve kapsam
 Sade bir YDS kelime uygulaması: "Hazır YDS kelimelerinden setini kur, cümle içinde öğren, günü gelince tekrar et."
-- **A) Sadeleştirme (ŞİMDİ):** 2 sekme (Setlerim, YDS Kelimeleri), set içinde Çalış ve Test, sade kart. Analiz, YDS Test, Zor Mod ve Set Seç & Test arayüzde yok, ama servis kodları ve veri alanları silinmez.
+- **A) Sadeleştirme (ŞİMDİ):** 4 sekme, her sekme tek bir soruya cevap verir: Setlerim (bugün ne çalışacağım?), YDS Kelimeleri (yeni kelimeyi nereden bulurum?), Test (ne kadar biliyorum?), İlerleme (ne durumdayım?). Aynı bilgi veya işlem iki yerde durmaz. Zor Mod (yapay zekâ testi) arayüzde yok, ama servis kodları ve veri alanları silinmez.
 - **B) YDS Kelimeleri:** Temel/Orta/İleri hazır setler. Setin tümü veya seçilen kelimeler kullanıcının setine eklenir.
 - **C) Sıfırdan set:** Örnek cümle önce hazır listeden, yoksa yapay zekâdan gelir ve kaydedilir.
 - **D) Diğer özellikler:** Yalnızca kullanıcı ihtiyacı kanıtlanırsa.
 
 Kullanıcı istemeden sonraki adıma geçme. Anlatırken bütünden parçaya git: önce büyük resim, sonra hangi adımda olduğumuz, sonra detay.
 
-A'da alınan kararlar: "Bugünün tekrarı" yalnızca en az bir kez çalışılmış ve günü gelmiş kelimeleri sayar. Yeni kelimeler setteki "Çalış" ile başlar. "Test", anlam soran 4 şıklı sade testtir (yapay zekâsız).
+A'da alınan kararlar: "Bugünün tekrarı" yalnızca en az bir kez çalışılmış ve günü gelmiş kelimeleri sayar. Yeni kelimeler setteki "Çalış" ile başlar. Uygulamada tek bir test vardır (`TestSetupView` → `YDSQuizView`): önce kelimeler ve soru türü seçilir. Setin içindeki "Test" aynı ekranı o set seçili açar. "Hata Oranı %" grafiği uydurma katsayılarla hesaplandığı için gösterilmez.
 
 ## Yapı
 - `LexiFlowApp.swiftpm/`: uygulama (SwiftUI, MVVM + Services, iOS 16+). Xcode'da bu paket açılır, `Package.swift` tek başına açılmaz.
@@ -31,10 +31,10 @@ A'da alınan kararlar: "Bugünün tekrarı" yalnızca en az bir kez çalışılm
 
 ## Durum (31 Aralık 2026)
 - Aktif branch: `feat/simplify-ui` (`feat/v2-srs-quiz-analytics` üzerinden açıldı, henüz push edilmedi). `feat/v2-srs-quiz-analytics` push edildi, PR'ı açılmadı.
-- A adımı kodlandı ve iPhone 17 simülatöründe denendi. `YDSQuizView`, `ProgressAnalyticsView`, `StatsView` ve `MixSetsSelectionView` dosyaları duruyor ama arayüzden açılmıyor.
+- A adımı kodlandı ve iPhone 17 simülatöründe denendi. `TestSessionView`, `StatsView` ve `MixSetsSelectionView` dosyaları duruyor ama arayüzden açılmıyor.
 - README, PRD ve UAT hâlâ sadeleştirme öncesi arayüzü anlatıyor.
 - Paket Xcode 27.3 ile derlendi ve iPhone 17 (iOS 26.2) simülatöründe açıldı. Gerçek cihazda denenmedi.
-- Otomatik test yalnızca veri saklama, örnek setler ve "Bugünün tekrarı" sayımı için var (`StudySetStoreTests`, 14 test). SRS ve quiz testsiz.
+- Otomatik test yalnızca veri saklama, örnek setler ve "Bugünün tekrarı" sayımı ile soru üretimi için var (`StudySetStoreTests`, `QuizGeneratorTests`, toplam 16 test). SRS testsiz.
 - Sorun 1-3 düzeltildi (31 Aralık 2026). Okunamayan dosyanın üzerine yazılmıyor, `DataRecoveryView` açılıyor.
 - `docs/03_TEST_AND_RELEASE_NOTES.md` içindeki 8 "PASS" sonucu doğrulanmadı.
 
