@@ -13,10 +13,13 @@ import '../widgets.dart';
 
 /// One card at a time: tap to turn it, swipe right for "I know", left for "I don't know".
 class FlashcardScreen extends StatefulWidget {
-  const FlashcardScreen({super.key, required this.words});
+  const FlashcardScreen({super.key, required this.words, this.doneText});
 
   /// Fixed when the session starts, so it keeps its words while the due count goes down.
   final List<Word> words;
+
+  /// Shown at the end instead of the note that no words are due.
+  final String? doneText;
 
   @override
   State<FlashcardScreen> createState() => _FlashcardScreenState();
@@ -101,7 +104,8 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
       children: [
         Icon(Icons.celebration_rounded, size: 60, color: p.highlight),
         Text(
-          L('Bugünlük bu kadar! Günü gelen kelime kalmadı.', 'Done for today! No words are due.'),
+          widget.doneText ??
+              L('Bugünlük bu kadar! Günü gelen kelime kalmadı.', 'Done for today! No words are due.'),
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
         ),

@@ -219,6 +219,77 @@ void main() {
     expect(find.text('Kalanları ekle (18)'), findsOneWidget);
   });
 
+  testWidgets('only the hard words are studied from their list, due or not', (tester) async {
+    final later = DateTime.now().add(const Duration(days: 3));
+    await start(
+      tester,
+      sets: [
+        StudySet(
+          title: 'Set',
+          cards: [
+            Word(word: 'hard', meaning: 'zor', masteryLevel: 2, wrongCount: 4, nextReviewDate: later),
+            Word(word: 'easy', meaning: 'kolay'),
+            Word(word: 'learned', meaning: 'öğrenilmiş', masteryLevel: 3, wrongCount: 4),
+          ],
+        ),
+      ],
+    );
+    await tap(tester, 'İlerleme');
+    await tester.scrollUntilVisible(find.text('Zor kelimelerim'), 200);
+    await tap(tester, 'Zor kelimelerim');
+    await tap(tester, 'Çalış (1)');
+    expect(find.text('1 / 1'), findsOneWidget);
+    expect(find.text('hard'), findsOneWidget);
+    await tester.tap(find.byTooltip('Biliyorum'));
+    await tester.pumpAndSettle();
+    expect(find.text('Zor kelimelerini bitirdin!'), findsOneWidget);
+    final word = store.allWords.first;
+    expect((word.masteryLevel, word.wrongCount), (2, 4));
+    expect(word.nextReviewDate.difference(later).inSeconds, 0);
+    await tap(tester, 'Tamam');
+    expect(find.text('Çalış (1)'), findsOneWidget);
+  });
+
+  testWidgets('without hard words there is nothing to study', (tester) async {
+    await start(tester, sets: makeSampleSets());
+    await tap(tester, 'İlerleme');
+    await tester.scrollUntilVisible(find.text('Zor kelimelerim'), 200);
+    await tap(tester, 'Zor kelimelerim');
+    expect(find.text('Zor kelimen yok.'), findsOneWidget);
+    expect(find.textContaining('Çalış'), findsNothing);
+  });
+
+  testWidgets('hard words and card details fit a small phone with large text', (tester) async {
+    await start(
+      tester,
+      size: const Size(320, 568),
+      textScale: 1.6,
+      sets: [
+        StudySet(
+          title: 'Set',
+          cards: [
+            Word(
+              word: 'take over',
+              meaning: 'devralmak, ele geçirmek',
+              synonyms: ['take control of', 'assume control of'],
+              collocation: 'take over a company',
+              exampleSentence: 'Her assistant will take over the department. (Bölümü yardımcısı devralacak.)',
+              wrongCount: 3,
+            ),
+          ],
+        ),
+      ],
+    );
+    await tap(tester, 'İlerleme');
+    await tester.scrollUntilVisible(find.text('Zor kelimelerim'), 200);
+    await tester.pumpAndSettle();
+    await tap(tester, 'Zor kelimelerim');
+    await tap(tester, 'Çalış (1)');
+    await tap(tester, 'take over');
+    expect(find.textContaining('Kalıp: take over a company'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('switching to English changes the whole app', (tester) async {
     await start(tester);
     await tester.tap(find.byTooltip('Ayarlar'));

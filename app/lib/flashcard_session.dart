@@ -1,14 +1,12 @@
 import 'models.dart';
 import 'srs_engine.dart';
 
-/// Shows the due words in rounds. Missed words come back in the next round until they are known.
+/// Shows the given words in rounds, due or not. Missed words come back in the next round until they are known.
 class FlashcardSession {
-  FlashcardSession(this._words) {
-    _nextRound();
-  }
+  FlashcardSession(List<Word> words) : _round = [...words];
 
-  List<Word> _words;
-  List<Word> _round = [];
+  List<Word> _round;
+  List<Word> _missed = [];
   int _index = 0;
   int known = 0;
   int unknown = 0;
@@ -21,15 +19,18 @@ class FlashcardSession {
   /// Records the answer, moves on and returns the updated word so it can be saved.
   Word answer({required bool isKnown}) {
     final updated = SrsEngine.review(_round[_index], isKnown: isKnown);
-    isKnown ? known++ : unknown++;
-    _words = [for (final w in _words) w.id == updated.id ? updated : w];
+    if (isKnown) {
+      known++;
+    } else {
+      unknown++;
+      _missed.add(updated);
+    }
     _index++;
-    if (_index == _round.length) _nextRound();
+    if (_index == _round.length) {
+      _round = _missed;
+      _missed = [];
+      _index = 0;
+    }
     return updated;
-  }
-
-  void _nextRound() {
-    _round = SrsEngine.dueWords(_words);
-    _index = 0;
   }
 }

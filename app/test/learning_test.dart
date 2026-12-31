@@ -74,6 +74,23 @@ void main() {
     expect((session.known, session.unknown), (2, 1));
   });
 
+  test('words that are not due can be practised without moving up', () {
+    final later = DateTime.now().add(const Duration(days: 3));
+    final early = [
+      for (final w in words.take(2)) w.copyWith(masteryLevel: 2, wrongCount: 4, nextReviewDate: later),
+    ];
+    final session = FlashcardSession(early);
+    expect(session.roundLength, 2);
+    final known = session.answer(isKnown: true);
+    expect((known.masteryLevel, known.wrongCount, known.nextReviewDate), (2, 4, later));
+    final missed = session.answer(isKnown: false);
+    expect((missed.masteryLevel, missed.wrongCount), (0, 5));
+    expect(missed.isDue(DateTime.now()), isTrue);
+    expect((session.roundLength, session.current!.id), (1, early.last.id));
+    session.answer(isKnown: true);
+    expect(session.isFinished, isTrue);
+  });
+
   group('questions', () {
     test('every type has four different options with the answer among them', () {
       for (final mode in QuizMode.values) {

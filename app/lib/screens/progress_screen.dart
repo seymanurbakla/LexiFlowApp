@@ -5,8 +5,9 @@ import '../models.dart';
 import '../settings.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'flashcard_screen.dart';
 
-/// Answers one question: how am I doing? Studying and testing start from the other tabs.
+/// Answers one question: how am I doing? Only the hard words can also be studied from here.
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key});
 
@@ -192,6 +193,19 @@ class _HardWordsScreen extends StatelessWidget {
       appBar: AppBar(title: Text(L('Zor Kelimelerim', 'My Hard Words')), centerTitle: true),
       body: PageList(
         children: [
+          if (words.isNotEmpty) ...[
+            FilledButton(
+              onPressed: () => open(
+                context,
+                FlashcardScreen(
+                  words: words,
+                  doneText: L('Zor kelimelerini bitirdin!', 'You finished your hard words!'),
+                ),
+              ),
+              child: Text(L('Çalış (${words.length})', 'Study (${words.length})')),
+            ),
+            const SizedBox(height: 16),
+          ],
           Section(
             footer: L(
               '3 veya daha fazla kez yanlış yaptığın kelimeler. Seviye 3\'e ulaşan kelime listeden çıkar.',
