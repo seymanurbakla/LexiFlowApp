@@ -90,6 +90,7 @@ LexiFlowApp/
 │   ├── 01_GAP_ANALYSIS.md            # As-Is vs To-Be Analizi, Benchmark & Ebbinghaus Gerekçesi
 │   ├── 02_PRD_AND_USER_STORIES.md    # Fonksiyonel Gereksinimler, User Stories & Gherkin AC
 │   └── 03_TEST_AND_RELEASE_NOTES.md  # v2.0 Sürüm Notları ve UAT Test Senaryoları
+├── Tests/                            # Birim testleri (ayrı paket)
 └── LexiFlowApp.swiftpm/              # Xcode ile açılacak paket
     ├── Package.swift
     └── App/
@@ -124,6 +125,7 @@ LexiFlowApp/
             ├── ProgressAnalyticsView.swift
             ├── MixSetsSelectionView.swift
             ├── TestSessionView.swift
+            ├── DataRecoveryView.swift    # Kayıtlı dosya okunamazsa açılan ekran
             └── StatsView.swift
 ```
 
