@@ -20,7 +20,11 @@ struct LexiFlowApp: App {
             .environment(\.locale, .init(identifier: languageManager.currentLanguage.rawValue))
             .onChange(of: scenePhase) { phase in
                 // The file is encrypted while the device is locked, so try again once the app is active.
-                if phase == .active { store.retryLoading() }
+                if phase == .active {
+                    store.retryLoading()
+                    // The day may have changed while the app was in the background.
+                    store.refreshPublishedSRSMetrics()
+                }
             }
         }
     }
@@ -29,28 +33,14 @@ struct LexiFlowApp: App {
         TabView {
             StudySetListView()
                 .tabItem {
-                    Label(L("Setler", "Sets"), systemImage: "books.vertical.fill")
+                    Label(L("Setlerim", "My Sets"), systemImage: "books.vertical.fill")
                 }
             
             NavigationStack {
-                YDSQuizView(store: store)
+                YDSWordsView()
             }
             .tabItem {
-                Label(L("YDS Test", "YDS Test"), systemImage: "checkmark.seal.fill")
-            }
-            
-            NavigationStack {
-                ProgressAnalyticsView()
-            }
-            .tabItem {
-                Label(L("Analiz", "Analytics"), systemImage: "chart.bar.xaxis")
-            }
-            
-            NavigationStack {
-                SettingsView()
-            }
-            .tabItem {
-                Label(L("Ayarlar", "Settings"), systemImage: "gearshape.fill")
+                Label(L("YDS Kelimeleri", "YDS Words"), systemImage: "text.book.closed.fill")
             }
         }
     }
