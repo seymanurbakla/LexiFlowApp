@@ -19,6 +19,9 @@ class StudySetStore: ObservableObject {
     @Published private(set) var dueWordsCount: Int = 0
     @Published private(set) var leechWords: [Word] = []
     
+    /// True while the saved file exists but could not be read. Nothing is written to disk in this state.
+    @Published private(set) var isDataUnreadable = false
+    
     private let fileName = "lexiflow_data.json"
     private let srsProgressDefaultsKey = "lexiflow_srs_progress_v1"
     
@@ -30,20 +33,42 @@ class StudySetStore: ObservableObject {
         SRSEngine.getDueWords(from: allWords)
     }
     
-    init() {
+    private let storage: StorageManager
+    private let defaults: UserDefaults
+    
+    init(storage: StorageManager = .shared, defaults: UserDefaults = .standard) {
+        self.storage = storage
+        self.defaults = defaults
         loadFromLocal()
-        
-        // If empty after loading, add sample study sets including YDS vocabulary
-        if studySets.isEmpty {
-            studySets = Self.makeSampleStudySets()
-        }
-        
         refreshPublishedSRSMetrics()
     }
     
+    /// Adds the sample sets next to the user's own sets. Samples that are already in the list are skipped.
     func loadSampleTestData() {
-        studySets = Self.makeSampleStudySets()
-        refreshPublishedSRSMetrics()
+        let existingTitles = Set(studySets.map(\.title))
+        studySets += Self.makeSampleStudySets().filter { !existingTitles.contains($0.title) }
+    }
+    
+    // MARK: - Recovery from an unreadable file
+    
+    func retryLoading() {
+        guard isDataUnreadable else { return }
+        loadFromLocal()
+    }
+    
+    /// Keeps the unreadable file under another name and starts again with the sample sets.
+    /// Returns false, changing nothing, if the old file could not be kept.
+    @discardableResult
+    func startFreshKeepingBackup() -> Bool {
+        guard isDataUnreadable else { return false }
+        do {
+            try storage.setAside(filename: fileName)
+        } catch {
+            print("StudySetStore: Failed to set aside unreadable file: \(error.localizedDescription)")
+            return false
+        }
+        loadFromLocal()
+        return true
     }
     
     static func makeSampleStudySets() -> [StudySet] {
@@ -354,12 +379,21 @@ class StudySetStore: ObservableObject {
     }
     
     private func saveToLocal() {
-        StorageManager.shared.save(studySets, to: fileName)
+        guard !isDataUnreadable else { return }
+        storage.save(studySets, to: fileName)
         saveSRSProgressToUserDefaults()
     }
     
     private func loadFromLocal() {
-        if var loadedSets = StorageManager.shared.load([StudySet].self, from: fileName) {
+        switch storage.load([StudySet].self, from: fileName) {
+        case .missing:
+            // Only a real first launch gets the samples. An empty saved list means the user deleted them.
+            isDataUnreadable = false
+            studySets = Self.makeSampleStudySets()
+        case .unreadable:
+            isDataUnreadable = true
+        case .loaded(var loadedSets):
+            isDataUnreadable = false
             let srsMap = loadSRSProgressFromUserDefaults()
             if !srsMap.isEmpty {
                 for setIndex in loadedSets.indices {
@@ -394,12 +428,12 @@ class StudySetStore: ObservableObject {
             )
         }
         if let data = try? JSONEncoder().encode(progressMap) {
-            UserDefaults.standard.set(data, forKey: srsProgressDefaultsKey)
+            defaults.set(data, forKey: srsProgressDefaultsKey)
         }
     }
     
     private func loadSRSProgressFromUserDefaults() -> [String: WordSRSProgress] {
-        guard let data = UserDefaults.standard.data(forKey: srsProgressDefaultsKey),
+        guard let data = defaults.data(forKey: srsProgressDefaultsKey),
               let map = try? JSONDecoder().decode([String: WordSRSProgress].self, from: data) else {
             return [:]
         }

@@ -19,6 +19,7 @@ class VocabularyViewModel: ObservableObject {
     private let storageFileName = "vocabulary_words_progress.json"
     private let userDefaultsKey = "lexiflow_vocabulary_srs_progress"
     private weak var store: StudySetStore?
+    private var isDataUnreadable = false
     private var cancellables = Set<AnyCancellable>()
     
     init(store: StudySetStore? = nil) {
@@ -75,6 +76,8 @@ class VocabularyViewModel: ObservableObject {
     // MARK: - Local Persistence (FileManager + UserDefaults)
     
     func saveProgress() {
+        // Never write over a file that could not be read.
+        guard !isDataUnreadable else { return }
         StorageManager.shared.save(words, to: storageFileName)
         
         var srsSnapshot: [String: WordSRSProgress] = [:]
@@ -92,7 +95,9 @@ class VocabularyViewModel: ObservableObject {
     }
     
     func loadProgress() {
-        if var loadedWords = StorageManager.shared.load([Word].self, from: storageFileName) {
+        isDataUnreadable = false
+        switch StorageManager.shared.load([Word].self, from: storageFileName) {
+        case .loaded(var loadedWords):
             if let data = UserDefaults.standard.data(forKey: userDefaultsKey),
                let snapshot = try? JSONDecoder().decode([String: WordSRSProgress].self, from: data) {
                 for index in loadedWords.indices {
@@ -106,8 +111,12 @@ class VocabularyViewModel: ObservableObject {
                 }
             }
             self.words = loadedWords
-        } else if let storeSets = StorageManager.shared.load([StudySet].self, from: "lexiflow_data.json") {
-            self.words = storeSets.flatMap { $0.cards }
+        case .unreadable:
+            isDataUnreadable = true
+        case .missing:
+            if case .loaded(let storeSets) = StorageManager.shared.load([StudySet].self, from: "lexiflow_data.json") {
+                self.words = storeSets.flatMap { $0.cards }
+            }
         }
     }
 }

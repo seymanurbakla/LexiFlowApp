@@ -1,10 +1,24 @@
 import Foundation
 
+/// Keeps "there is no file yet" apart from "the file is there but could not be read".
+/// Callers must never write over a file that came back as `.unreadable`.
+enum StorageLoadResult<T> {
+    case loaded(T)
+    case missing
+    case unreadable(Error)
+}
+
 class StorageManager {
     static let shared = StorageManager()
     
     private let fileManager = FileManager.default
     private let appSupportDirectory: URL
+    
+    /// Tests pass their own directory so they never touch real user data.
+    init(directory: URL) {
+        appSupportDirectory = directory
+        setupDirectory()
+    }
     
     private init() {
         // 1. Files to be stored in Application Support directory
@@ -51,21 +65,28 @@ class StorageManager {
     }
     
     /// Loads decoded models from the disk securely.
-    func load<T: Decodable>(_ type: T.Type, from filename: String) -> T? {
+    func load<T: Decodable>(_ type: T.Type, from filename: String) -> StorageLoadResult<T> {
         let fileURL = appSupportDirectory.appendingPathComponent(filename)
         
         guard fileManager.fileExists(atPath: fileURL.path) else {
-            return nil
+            return .missing
         }
         
         do {
             let data = try Data(contentsOf: fileURL)
             let result = try JSONDecoder().decode(type, from: data)
-            return result
+            return .loaded(result)
         } catch {
             print("StorageManager: Failed to load file \(filename): \(error.localizedDescription)")
-            return nil
+            return .unreadable(error)
         }
+    }
+    
+    /// Renames a file so a new one can be started without losing the old content.
+    func setAside(filename: String) throws {
+        let source = appSupportDirectory.appendingPathComponent(filename)
+        let backupName = "unreadable-\(Int(Date().timeIntervalSince1970))-\(filename)"
+        try fileManager.moveItem(at: source, to: appSupportDirectory.appendingPathComponent(backupName))
     }
     
     /// Deletes a file.
