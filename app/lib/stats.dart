@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Day streak and today's right answers. The keys match the first iOS version, so an update keeps them.
+/// Day streak, today's right answers and today's new words. The first four keys match the first iOS version,
+/// so an update keeps them.
 class StudyStats extends ChangeNotifier {
   StudyStats(this._prefs, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
@@ -10,6 +13,9 @@ class StudyStats extends ChangeNotifier {
     'lastStudyDateString',
     'wordsLearnedToday',
     'lastWordLearnedDateString',
+    'newWordsToday',
+    'newWordsAllowedToday',
+    'lastNewWordsDateString',
   };
 
   final SharedPreferences _prefs;
@@ -37,6 +43,31 @@ class StudyStats extends ChangeNotifier {
     }
     _prefs.setInt('wordsLearnedToday', correct);
     _prefs.setString('lastWordLearnedDateString', _day(0));
+    notifyListeners();
+  }
+
+  int _newWordsValue(String key) =>
+      _prefs.getString('lastNewWordsDateString') == _day(0) ? _prefs.getInt(key) ?? 0 : 0;
+
+  /// Words studied on a card for the first time today, over all sets.
+  int get newWordsToday => _newWordsValue('newWordsToday');
+
+  /// Total raised by "5 more words", 0 if it was not used today.
+  int get _allowedToday => _newWordsValue('newWordsAllowedToday');
+
+  /// How many more new words the cards may bring today.
+  int newWordsLeft(int dailyLimit) => max(max(dailyLimit, _allowedToday) - newWordsToday, 0);
+
+  void logNewWord() => _saveNewWords(newWordsToday + 1, _allowedToday);
+
+  /// Makes room for at least [count] more new words, for today only.
+  void allowMoreNewWords(int count) =>
+      _saveNewWords(newWordsToday, max(_allowedToday, newWordsToday + count));
+
+  void _saveNewWords(int studied, int allowed) {
+    _prefs.setInt('newWordsToday', studied);
+    _prefs.setInt('newWordsAllowedToday', allowed);
+    _prefs.setString('lastNewWordsDateString', _day(0));
     notifyListeners();
   }
 }

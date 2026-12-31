@@ -17,7 +17,8 @@ class SetDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final set = AppScope.of(context).store.setById(setId);
+    final scope = AppScope.of(context);
+    final set = scope.store.setById(setId);
     if (set == null) {
       return Scaffold(
         appBar: AppBar(),
@@ -52,7 +53,16 @@ class SetDetailScreen extends StatelessWidget {
                 leading: Icon(Icons.style_outlined, color: p.onPrimarySoft),
                 title: Text(L('Çalış', 'Study'), style: bold),
                 trailing: chevron,
-                onTap: () => open(context, FlashcardScreen(words: SrsEngine.dueWords(set.cards))),
+                onTap: () => open(
+                  context,
+                  FlashcardScreen(
+                    words: SrsEngine.studyWords(
+                      set.cards,
+                      newLimit: scope.stats.newWordsLeft(scope.settings.dailyNewWords),
+                    ),
+                    setId: set.id,
+                  ),
+                ),
               ),
               ListTile(
                 leading: Icon(Icons.check_circle_outline_rounded, color: p.onPrimarySoft),

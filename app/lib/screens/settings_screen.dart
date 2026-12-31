@@ -77,6 +77,21 @@ class SettingsScreen extends StatelessWidget {
       body: PageList(
         children: [
           Section(
+            title: L('Günde kaç yeni kelime?', 'How many new words a day?'),
+            footer: L(
+              'Tüm setlerin için ortaktır. Günü gelen tekrarlar her zaman gelir.',
+              'Shared by all your sets. Due reviews always come.',
+            ),
+            children: [
+              for (final count in AppSettings.newWordChoices)
+                SelectableRow(
+                  title: L('$count kelime', '$count words'),
+                  isSelected: settings.dailyNewWords == count,
+                  onTap: () => settings.dailyNewWords = count,
+                ),
+            ],
+          ),
+          Section(
             title: L('Dil / Language', 'Language'),
             children: [
               for (final language in AppLanguage.values)

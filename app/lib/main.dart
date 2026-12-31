@@ -22,10 +22,7 @@ import 'yds_catalog.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // No prefix and the same folder as the first iOS version, so an update keeps the user's data.
-  SharedPreferences.setPrefix(
-    '',
-    allowList: {...StudyStats.keys, AppSettings.languageKey, AppSettings.accentKey},
-  );
+  SharedPreferences.setPrefix('', allowList: {...StudyStats.keys, ...AppSettings.keys});
   final prefs = await SharedPreferences.getInstance();
   final support = await getApplicationSupportDirectory();
   final settings = AppSettings(prefs);

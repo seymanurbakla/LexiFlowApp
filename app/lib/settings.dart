@@ -23,22 +23,31 @@ enum SpeechAccent {
   };
 }
 
-/// App language and speech accent. The keys match the first iOS version, so an update keeps them.
+/// App language, speech accent and the daily number of new words. The first two keys match the first iOS version, so an update keeps them.
 class AppSettings extends ChangeNotifier {
   AppSettings(this._prefs) {
     final code = _prefs.getString(languageKey);
     _language = AppLanguage.values.firstWhere((l) => l.code == code, orElse: () => AppLanguage.turkish);
     final accentCode = _prefs.getString(accentKey);
     _accent = SpeechAccent.values.firstWhere((a) => a.code == accentCode, orElse: () => SpeechAccent.us);
+    final newWords = _prefs.getInt(dailyNewWordsKey);
+    _dailyNewWords = newWordChoices.contains(newWords) ? newWords! : newWordChoices.first;
     _currentLanguage = _language;
   }
 
   static const languageKey = 'lexiflow_app_language';
   static const accentKey = 'lexiflow_selected_speech_accent';
 
+  static const dailyNewWordsKey = 'lexiflow_daily_new_words';
+
+  static const keys = {languageKey, accentKey, dailyNewWordsKey};
+
+  static const newWordChoices = [5, 10, 20];
+
   final SharedPreferences _prefs;
   late AppLanguage _language;
   late SpeechAccent _accent;
+  late int _dailyNewWords;
 
   AppLanguage get language => _language;
   set language(AppLanguage value) {
@@ -52,6 +61,14 @@ class AppSettings extends ChangeNotifier {
   set accent(SpeechAccent value) {
     _accent = value;
     _prefs.setString(accentKey, value.code);
+    notifyListeners();
+  }
+
+  /// How many never studied words the cards may bring each day, over all sets.
+  int get dailyNewWords => _dailyNewWords;
+  set dailyNewWords(int value) {
+    _dailyNewWords = value;
+    _prefs.setInt(dailyNewWordsKey, value);
     notifyListeners();
   }
 }

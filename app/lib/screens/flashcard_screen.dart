@@ -8,15 +8,19 @@ import '../flashcard_session.dart';
 import '../models.dart';
 import '../settings.dart';
 import '../speech.dart';
+import '../srs_engine.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
 /// One card at a time: tap to turn it, swipe right for "I know", left for "I don't know".
 class FlashcardScreen extends StatefulWidget {
-  const FlashcardScreen({super.key, required this.words, this.doneText});
+  const FlashcardScreen({super.key, required this.words, this.setId, this.doneText});
 
   /// Fixed when the session starts, so it keeps its words while the due count goes down.
   final List<Word> words;
+
+  /// The set being studied. When the day's new words run out, more can be taken from it.
+  final String? setId;
 
   /// Shown at the end instead of the note that no words are due.
   final String? doneText;
@@ -27,8 +31,9 @@ class FlashcardScreen extends StatefulWidget {
 
 class _FlashcardScreenState extends State<FlashcardScreen> {
   static const _exit = Duration(milliseconds: 250);
+  static const _moreWords = 5;
 
-  late final _session = FlashcardSession(widget.words);
+  late var _session = FlashcardSession(widget.words);
   late final Speech _speech = AppScope.read(context).speech;
   double _offset = 0;
   bool _isDragging = false;
@@ -58,9 +63,11 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
       _isDragging = false;
       _offset = (isKnown ? 1 : -1) * MediaQuery.sizeOf(context).width * 1.3;
     });
+    final isNew = !_session.current!.isStudied;
     // Saved before the animation, so leaving the screen early does not lose the answer.
     final updated = _session.answer(isKnown: isKnown);
     if (isKnown) scope.stats.logCorrectAnswer();
+    if (isNew) scope.stats.logNewWord();
     scope.store.updateWord(updated);
     await Future<void>.delayed(_exit);
     if (!mounted) return;
@@ -69,6 +76,21 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
       _isFlipped = false;
       _offset = 0;
       _cardCount++;
+      _shown = _session.current;
+      _label = _position;
+    });
+  }
+
+  /// Words of the set that were never studied and are held back by the daily limit.
+  List<Word> _waitingWords() {
+    final set = widget.setId == null ? null : AppScope.read(context).store.setById(widget.setId!);
+    return SrsEngine.dueWords(set?.cards ?? const []).where((w) => !w.isStudied).toList();
+  }
+
+  void _studyMore(int count) {
+    AppScope.read(context).stats.allowMoreNewWords(count);
+    setState(() {
+      _session = FlashcardSession(_waitingWords().take(count).toList());
       _shown = _session.current;
       _label = _position;
     });
@@ -96,29 +118,45 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
     );
   }
 
-  Widget _finished(Palette p) => Padding(
-    padding: const EdgeInsets.all(24),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 20,
-      children: [
-        Icon(Icons.celebration_rounded, size: 60, color: p.highlight),
-        Text(
-          widget.doneText ??
-              L('Bugünlük bu kadar! Günü gelen kelime kalmadı.', 'Done for today! No words are due.'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Text(L('Tamam', 'Done')),
+  Widget _finished(Palette p) {
+    final more = min(_waitingWords().length, _moreWords);
+    final done = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Text(L('Tamam', 'Done')),
+    );
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 20,
+        children: [
+          Icon(Icons.celebration_rounded, size: 60, color: p.highlight),
+          Text(
+            widget.doneText ??
+                (more > 0
+                    ? L('Bugünün yeni kelimeleri bitti', "Today's new words are done")
+                    : L(
+                        'Bugünlük bu kadar! Günü gelen kelime kalmadı.',
+                        'Done for today! No words are due.',
+                      )),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
           ),
-        ),
-      ],
-    ),
-  );
+          if (more > 0) ...[
+            FilledButton(
+              onPressed: () => _studyMore(more),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Text(L('$more kelime daha', more == 1 ? '1 more word' : '$more more words')),
+              ),
+            ),
+            TextButton(onPressed: () => Navigator.pop(context), child: done),
+          ] else
+            FilledButton(onPressed: () => Navigator.pop(context), child: done),
+        ],
+      ),
+    );
+  }
 
   Widget _card(Word word, Palette p) => Column(
     children: [

@@ -34,6 +34,12 @@ abstract final class SrsEngine {
     );
   }
 
+  /// All due reviews, then at most [newLimit] words that were never studied.
+  static List<Word> studyWords(Iterable<Word> words, {required int newLimit, DateTime? now}) {
+    final due = dueWords(words, now: now);
+    return [...due.where((w) => w.isStudied), ...due.where((w) => !w.isStudied).take(newLimit)];
+  }
+
   /// Words whose review date has come, most missed first.
   static List<Word> dueWords(Iterable<Word> words, {DateTime? now}) {
     final date = now ?? DateTime.now();

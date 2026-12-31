@@ -3,6 +3,7 @@ import 'package:lexiflow/flashcard_session.dart';
 import 'package:lexiflow/models.dart';
 import 'package:lexiflow/quiz_generator.dart';
 import 'package:lexiflow/quiz_session.dart';
+import 'package:lexiflow/settings.dart';
 import 'package:lexiflow/srs_engine.dart';
 import 'package:lexiflow/stats.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -197,6 +198,23 @@ void main() {
     expect(session.questions, hasLength(3));
   });
 
+  test('due reviews all come first, then new words up to the limit', () {
+    final now = DateTime(2027, 3, 1);
+    final past = now.subtract(const Duration(days: 1));
+    Word word(String name, int level, DateTime date) =>
+        Word(word: name, meaning: '', masteryLevel: level, nextReviewDate: date);
+    final mixed = [
+      for (var i = 0; i < 20; i++) word('new', 0, past),
+      for (var i = 0; i < 12; i++) word('review', 2, past),
+      word('waiting', 2, now.add(const Duration(days: 1))),
+    ];
+    List<String> names(int limit) => [
+      for (final w in SrsEngine.studyWords(mixed, newLimit: limit, now: now)) w.word,
+    ];
+    expect(names(5), [...List.filled(12, 'review'), ...List.filled(5, 'new')]);
+    expect(names(0), List.filled(12, 'review'));
+  });
+
   group('stats', () {
     Future<StudyStats> stats(DateTime Function() clock, [Map<String, Object> saved = const {}]) async {
       SharedPreferences.setMockInitialValues(saved);
@@ -218,6 +236,42 @@ void main() {
       expect(s.streak, 0);
       s.logCorrectAnswer();
       expect(s.streak, 1);
+    });
+
+    test('new words and the extra ones start again the next day, the streak goes on', () async {
+      var now = DateTime(2027, 2, 28, 23, 59);
+      final s = await stats(() => now);
+      s.logCorrectAnswer();
+      for (var i = 0; i < 5; i++) {
+        s.logNewWord();
+      }
+      expect((s.newWordsToday, s.newWordsLeft(5), s.newWordsLeft(10)), (5, 0, 5));
+      s.allowMoreNewWords(5);
+      expect(s.newWordsLeft(5), 5);
+      s.logNewWord();
+      expect((s.newWordsToday, s.newWordsLeft(5)), (6, 4));
+      now = DateTime(2027, 3, 1);
+      expect((s.newWordsToday, s.newWordsLeft(5), s.streak), (0, 5, 1));
+      s.logNewWord();
+      expect((s.newWordsToday, s.newWordsLeft(5)), (1, 4));
+    });
+
+    test('more new words can be taken after the limit was lowered', () async {
+      final s = await stats(() => DateTime(2027, 3, 1));
+      for (var i = 0; i < 12; i++) {
+        s.logNewWord();
+      }
+      expect(s.newWordsLeft(5), 0);
+      s.allowMoreNewWords(5);
+      expect(s.newWordsLeft(5), 5);
+    });
+
+    test('every saved key may be read and written by the app', () {
+      expect(AppSettings.keys, contains(AppSettings.dailyNewWordsKey));
+      expect(
+        StudyStats.keys,
+        containsAll(['newWordsToday', 'newWordsAllowedToday', 'lastNewWordsDateString']),
+      );
     });
 
     test('values saved by the first iOS version continue', () async {
