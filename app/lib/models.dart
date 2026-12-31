@@ -73,6 +73,16 @@ class Word {
   /// The example without its Turkish translation in parentheses.
   String get englishSentence => exampleSentence.split(' (').first.trim();
 
+  /// A separate copy with its own id and no progress.
+  Word asNew() => Word(
+    word: word,
+    meaning: meaning,
+    exampleSentence: exampleSentence,
+    partOfSpeech: partOfSpeech,
+    synonyms: synonyms,
+    collocation: collocation,
+  );
+
   Word copyWith({
     String? word,
     String? meaning,

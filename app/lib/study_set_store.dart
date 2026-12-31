@@ -57,6 +57,26 @@ class StudySetStore extends ChangeNotifier {
     }
   }
 
+  static String _key(String word) => word.trim().toLowerCase();
+
+  /// The words that are not in any of the user's sets yet, however they are capitalized there.
+  List<Word> missing(List<Word> words) {
+    final owned = {for (final w in allWords) _key(w.word)};
+    return words.where((w) => !owned.contains(_key(w.word))).toList();
+  }
+
+  /// Copies ready-made words into the set with this id, or into the one with this title, which is created
+  /// if needed. Words the user already has are skipped. Returns how many were added.
+  int addWords(List<Word> words, {String? setId, required String title}) {
+    final added = [for (final w in missing(words)) w.asNew()];
+    if (added.isEmpty || _isUnreadable) return 0;
+    final target =
+        (setId == null ? _sets.where((s) => s.title == title).firstOrNull : setById(setId)) ??
+        StudySet(title: title);
+    saveSet(target.copyWith(cards: [...target.cards, ...added]));
+    return added.length;
+  }
+
   /// Adds the sample sets next to the user's own. Samples already in the list are skipped.
   void addSamples() {
     final titles = {for (final s in _sets) s.title};

@@ -48,6 +48,19 @@ void main() {
     expect(launch().allWords.first.toJson(), word.toJson());
   });
 
+  test('ready-made words are copied without progress, and owned words keep theirs', () {
+    final store = launch()..saveSet(mySet);
+    final ready = [Word(word: 'keep', meaning: 'a'), Word(word: 'gain', meaning: 'b', masteryLevel: 2)];
+    expect(store.addWords(ready, title: 'Ready'), 1);
+    expect(store.addWords(ready, title: 'Ready'), 0);
+    expect(store.addWords([Word(word: 'lose', meaning: 'c')], title: 'Ready'), 1);
+    final added = launch().sets.singleWhere((s) => s.title == 'Ready').cards;
+    expect(added.map((w) => w.word), ['gain', 'lose']);
+    expect(added.first.masteryLevel, 0);
+    expect(added.first.id, isNot(ready.last.id));
+    expect(json([store.setById(mySet.id)!]), json([mySet]));
+  });
+
   group('files of the first iOS version', () {
     test('every field is read, including the date', () {
       dataFile.writeAsStringSync('''

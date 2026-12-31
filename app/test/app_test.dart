@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexiflow/app_scope.dart';
 import 'package:lexiflow/main.dart';
+import 'package:lexiflow/models.dart';
 import 'package:lexiflow/settings.dart';
 import 'package:lexiflow/speech.dart';
 import 'package:lexiflow/stats.dart';
 import 'package:lexiflow/storage.dart';
 import 'package:lexiflow/study_set_store.dart';
+import 'package:lexiflow/yds_catalog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -34,6 +36,7 @@ void main() {
         stats: StudyStats(prefs),
         settings: settings,
         speech: Speech(settings),
+        catalog: parseYdsCatalog(File('assets/yds_words.json').readAsStringSync()),
         child: const LexiFlowApp(),
       ),
     );
@@ -103,6 +106,43 @@ void main() {
     expect(store.sets.last.cards.single.meaning, 'saklamak');
   });
 
+  testWidgets('a ready-made set is added once, as a new set', (tester) async {
+    await start(tester);
+    final before = store.sets.length;
+    await tap(tester, 'YDS Kelimeleri');
+    await tap(tester, 'YDS Temel 1');
+    await tap(tester, 'Tümünü ekle (20)');
+    expect(find.text('Hepsi setlerinde var'), findsOneWidget);
+    expect(store.sets, hasLength(before + 1));
+    expect(store.sets.last.title, 'YDS Temel 1');
+    expect(store.sets.last.cards, hasLength(20));
+    expect(store.sets.last.cards.every((w) => !w.isStudied), isTrue);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('20 kelime, hepsi setlerinde'), findsOneWidget);
+  });
+
+  testWidgets('ticked words can join an existing set', (tester) async {
+    await start(tester);
+    store.saveSet(
+      StudySet(
+        title: 'Benim Setim',
+        cards: [Word(word: 'Contribute', meaning: 'x')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'YDS Kelimeleri');
+    await tap(tester, 'YDS Temel 1');
+    expect(find.text('Setinde var'), findsOneWidget);
+    expect(find.text('Kalanları ekle (19)'), findsOneWidget);
+    await tap(tester, 'affect');
+    await tap(tester, 'Seçilenleri ekle (1)');
+    await tap(tester, 'Benim Setim');
+    expect(store.sets.last.cards.map((w) => w.word), ['Contribute', 'affect']);
+    expect(store.sets.where((s) => s.title == 'YDS Temel 1'), isEmpty);
+    expect(find.text('Kalanları ekle (18)'), findsOneWidget);
+  });
+
   testWidgets('switching to English changes the whole app', (tester) async {
     await start(tester);
     await tester.tap(find.byTooltip('Ayarlar'));
@@ -128,6 +168,13 @@ void main() {
     for (final tab in ['YDS Kelimeleri', 'Test', 'İlerleme']) {
       await tap(tester, tab);
     }
+    await tap(tester, 'YDS Kelimeleri');
+    await tap(tester, 'YDS Temel 1');
+    await tap(tester, 'contribute');
+    await tap(tester, 'Seçilenleri ekle (1)');
+    await tap(tester, 'Yeni set: YDS Temel 1');
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
     await tap(tester, 'Setlerim');
     await tap(tester, 'YDS Essential Vocabulary');
     await tap(tester, 'Çalış');

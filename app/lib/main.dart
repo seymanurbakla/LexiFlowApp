@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +17,7 @@ import 'stats.dart';
 import 'storage.dart';
 import 'study_set_store.dart';
 import 'theme.dart';
+import 'yds_catalog.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,12 +29,14 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final support = await getApplicationSupportDirectory();
   final settings = AppSettings(prefs);
+  final catalog = parseYdsCatalog(await rootBundle.loadString('assets/yds_words.json'));
   runApp(
     AppScope(
       store: StudySetStore(SetStorage(Directory('${support.path}/AppStorage'))),
       stats: StudyStats(prefs),
       settings: settings,
       speech: Speech(settings),
+      catalog: catalog,
       child: const LexiFlowApp(),
     ),
   );

@@ -4,6 +4,7 @@ import 'settings.dart';
 import 'speech.dart';
 import 'stats.dart';
 import 'study_set_store.dart';
+import 'yds_catalog.dart';
 
 /// Gives every screen the shared objects and rebuilds it when one of them changes.
 class AppScope extends InheritedNotifier<Listenable> {
@@ -13,6 +14,7 @@ class AppScope extends InheritedNotifier<Listenable> {
     required this.stats,
     required this.settings,
     required this.speech,
+    required this.catalog,
     required super.child,
   }) : super(notifier: Listenable.merge([store, stats, settings]));
 
@@ -20,6 +22,7 @@ class AppScope extends InheritedNotifier<Listenable> {
   final StudyStats stats;
   final AppSettings settings;
   final Speech speech;
+  final List<YdsSet> catalog;
 
   static AppScope of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppScope>()!;
 
