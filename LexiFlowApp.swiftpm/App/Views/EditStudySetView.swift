@@ -14,14 +14,16 @@ struct EditStudySetView: View {
                 TextField(L("Set Başlığı", "Title"), text: $studySet.title)
             }
             
-            Section(header: Text(L("Kelimeler", "Cards"))) {
+            Section(header: Text("\(L("Kelimeler", "Words")) (\(studySet.cards.count))")) {
                 ForEach($studySet.cards) { $card in
                     VStack(alignment: .leading, spacing: 16) {
                         
                         // Word Input & Category Picker
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
-                                Text(L("KELİME", "WORD")).font(.caption).foregroundColor(.secondary).bold()
+                                Text("\(position(of: card)). \(L("KELİME", "WORD"))")
+                                    .font(.subheadline.bold())
+                                    .foregroundColor(.accentColor)
                                 Spacer()
                                 HStack(spacing: 4) {
                                     Text(L("Kategori:", "Category:"))
@@ -145,6 +147,11 @@ struct EditStudySetView: View {
                 .disabled(studySet.title.isEmpty || studySet.cards.isEmpty)
             }
         }
+    }
+    
+    /// 1-based place of the word in the set, shown so long lists are easy to follow.
+    private func position(of card: Word) -> Int {
+        (studySet.cards.firstIndex { $0.id == card.id } ?? 0) + 1
     }
     
     private func synonymsBinding(for cardBinding: Binding<Word>) -> Binding<String> {
