@@ -74,7 +74,8 @@ class StatsManager: ObservableObject {
         return Calendar.current.isDateInYesterday(legacyDate)
     }
     
-    private func checkDailyResets() {
+    /// Also called when the progress screen opens, because the app may stay open past midnight.
+    func checkDailyResets() {
         let today = Self.todayString()
         
         // Reset words learned today if it's a new day

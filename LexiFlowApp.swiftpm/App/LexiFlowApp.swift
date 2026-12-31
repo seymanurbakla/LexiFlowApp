@@ -49,6 +49,13 @@ struct LexiFlowApp: App {
             .tabItem {
                 Label(L("Test", "Test"), systemImage: "checkmark.circle.fill")
             }
+            
+            NavigationStack {
+                ProgressAnalyticsView()
+            }
+            .tabItem {
+                Label(L("İlerleme", "Progress"), systemImage: "chart.bar.fill")
+            }
         }
     }
 }
