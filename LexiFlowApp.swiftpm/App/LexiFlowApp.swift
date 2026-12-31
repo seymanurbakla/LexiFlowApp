@@ -42,6 +42,13 @@ struct LexiFlowApp: App {
             .tabItem {
                 Label(L("YDS Kelimeleri", "YDS Words"), systemImage: "text.book.closed.fill")
             }
+            
+            NavigationStack {
+                TestSetupView()
+            }
+            .tabItem {
+                Label(L("Test", "Test"), systemImage: "checkmark.circle.fill")
+            }
         }
     }
 }

@@ -20,7 +20,7 @@ struct StudySetDetailView: View {
                                 .font(.headline)
                         }
                         
-                        NavigationLink(destination: TestSessionView(studySets: [validSet], store: store)) {
+                        NavigationLink(destination: TestSetupView(selectedSetIDs: [validSet.id])) {
                             Label(L("Test", "Test"), systemImage: "checkmark.circle")
                                 .font(.headline)
                         }

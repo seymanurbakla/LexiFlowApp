@@ -16,18 +16,12 @@ struct YDSQuizView: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            // Top Mode & Category Selectors
-            quizHeaderControls
-            
-            Divider()
-            
             if viewModel.isFinished {
                 QuizSummaryView(
                     score: viewModel.score,
                     totalQuestions: viewModel.questions.count,
                     accuracyPercentage: viewModel.accuracyPercentage,
                     wrongWords: viewModel.wrongWords,
-                    showCloseButton: !viewModel.isUsingAllSets,
                     onRetryWrong: {
                         withAnimation {
                             viewModel.retryWrongWords()
@@ -72,98 +66,9 @@ struct YDSQuizView: View {
             }
         }
         .background(Color(UIColor.systemGroupedBackground))
-        .navigationTitle(L("YDS Sınav Merkezi", "YDS Test Center"))
+        .navigationTitle(L("Test", "Test"))
         .navigationBarTitleDisplayMode(.inline)
-    }
-    
-    // MARK: - Top Controls (Mode Segment Cards & Category Filter)
-    
-    private var quizHeaderControls: some View {
-        VStack(spacing: 10) {
-            // Source indicator (All Sets vs Selected Sets)
-            HStack(spacing: 6) {
-                Image(systemName: viewModel.isUsingAllSets ? "books.vertical.fill" : "folder.fill")
-                    .font(.caption2)
-                    .foregroundColor(.indigo)
-                Text("\(L("Kaynak", "Source")): \(viewModel.sourceDescription)")
-                    .font(.caption.weight(.medium))
-                    .foregroundColor(.secondary)
-                    .lineLimit(1)
-                Spacer()
-            }
-            .padding(.horizontal)
-            
-            // Mode selector cards
-            HStack(spacing: 8) {
-                ForEach(QuizMode.allCases) { mode in
-                    let isSelected = viewModel.selectedMode == mode
-                    Button(action: {
-                        if viewModel.selectedMode != mode {
-                            viewModel.selectedMode = mode
-                            viewModel.startNewQuiz()
-                        }
-                    }) {
-                        VStack(spacing: 4) {
-                            Image(systemName: mode.iconName)
-                                .font(.system(size: 14, weight: .semibold))
-                            Text(mode.title)
-                                .font(.caption.weight(.bold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .padding(.horizontal, 6)
-                        .foregroundColor(isSelected ? .white : .primary)
-                        .background(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(isSelected ? Color.indigo : Color(UIColor.secondarySystemGroupedBackground))
-                        )
-                    }
-                    .buttonStyle(PlainButtonStyle())
-                }
-            }
-            .padding(.horizontal)
-            
-            // Category filter chips
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    categoryFilterChip(title: L("Tümü", "All"), category: nil)
-                    
-                    ForEach(WordCategory.allCases, id: \.self) { category in
-                        categoryFilterChip(title: category.displayName, category: category)
-                    }
-                }
-                .padding(.horizontal)
-            }
-        }
-        .padding(.vertical, 10)
-        .background(Color(UIColor.systemBackground))
-    }
-    
-    private func categoryFilterChip(title: String, category: WordCategory?) -> some View {
-        let isSelected = viewModel.selectedCategory == category
-        return Button(action: {
-            if viewModel.selectedCategory != category {
-                viewModel.selectedCategory = category
-                viewModel.startNewQuiz()
-            }
-        }) {
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .foregroundColor(isSelected ? .indigo : .secondary)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(
-                    Capsule()
-                        .fill(isSelected ? Color.indigo.opacity(0.15) : Color(UIColor.secondarySystemGroupedBackground))
-                )
-                .overlay(
-                    Capsule()
-                        .strokeBorder(isSelected ? Color.indigo : Color.secondary.opacity(0.2), lineWidth: 1)
-                )
-        }
-        .buttonStyle(PlainButtonStyle())
+        .toolbar(.hidden, for: .tabBar)
     }
     
     // MARK: - Progress Section
@@ -197,36 +102,6 @@ struct YDSQuizView: View {
     
     private func questionPromptCard(for question: QuizQuestion) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text(question.mode.subtitle.uppercased())
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundColor(.indigo)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(Color.indigo.opacity(0.12))
-                    .clipShape(Capsule())
-                
-                if let subHint = question.subHint {
-                    Text(subHint)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
-                }
-                
-                Spacer()
-                
-                Button(action: {
-                    SpeechManager.shared.speak(question.targetWord.english)
-                }) {
-                    Image(systemName: "speaker.wave.2.fill")
-                        .font(.subheadline)
-                        .foregroundColor(.blue)
-                        .padding(8)
-                        .background(Color.blue.opacity(0.1))
-                        .clipShape(Circle())
-                }
-            }
-            
             highlightedPromptText(for: question.promptText)
                 .font(.title3.weight(.semibold))
                 .foregroundColor(.primary)
@@ -354,7 +229,18 @@ struct YDSQuizView: View {
                 
                 Spacer()
                 
-                PartOfSpeechBadge(category: question.targetWord.partOfSpeech)
+                Button(action: {
+                    SpeechManager.shared.speak(question.targetWord.english)
+                }) {
+                    Image(systemName: "speaker.wave.2.fill")
+                        .font(.subheadline)
+                        .foregroundColor(.blue)
+                        .padding(8)
+                        .background(Color.blue.opacity(0.1))
+                        .clipShape(Circle())
+                }
+                .buttonStyle(PlainButtonStyle())
+                .accessibilityLabel(L("Telaffuzu dinle", "Listen"))
             }
             
             Divider()
@@ -407,23 +293,15 @@ struct YDSQuizView: View {
             Image(systemName: "tray")
                 .font(.system(size: 48))
                 .foregroundColor(.secondary)
-            Text(L("Bu kategoride henüz yeterli kelime bulunmuyor.", "Not enough words in this category yet."))
+            Text(L("Test için yeterli kelime yok.", "Not enough words for a test."))
                 .font(.headline)
                 .multilineTextAlignment(.center)
-            Text(L("Farklı bir kelime kategorisi seçebilir veya çalışma setlerinize yeni kelimeler ekleyebilirsiniz.", "You can choose another category or add new words to your study sets."))
+            Text(L("Setine kelime ekleyip tekrar dene.", "Add words to your set and try again."))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
             
-            if viewModel.selectedCategory != nil {
-                Button(L("Tüm Kategorileri Göster", "Show All Categories")) {
-                    viewModel.selectedCategory = nil
-                    viewModel.startNewQuiz()
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.indigo)
-            }
             Spacer()
         }
         .padding()
@@ -437,7 +315,6 @@ struct QuizSummaryView: View {
     let totalQuestions: Int
     let accuracyPercentage: Int
     let wrongWords: [Word]
-    var showCloseButton: Bool = true
     let onRetryWrong: () -> Void
     let onRestartAll: () -> Void
     let onClose: () -> Void
@@ -555,14 +432,12 @@ struct QuizSummaryView: View {
                         .cornerRadius(12)
                     }
                     
-                    if showCloseButton {
-                        Button(action: onClose) {
-                            Text(L("Tamamla", "Done"))
-                                .fontWeight(.semibold)
-                                .foregroundColor(.secondary)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 12)
-                        }
+                    Button(action: onClose) {
+                        Text(L("Tamamla", "Done"))
+                            .fontWeight(.semibold)
+                            .foregroundColor(.secondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
                     }
                 }
             }
