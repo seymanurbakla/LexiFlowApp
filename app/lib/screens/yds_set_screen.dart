@@ -136,26 +136,33 @@ class _WordRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
-    return CheckboxListTile(
-      controlAffinity: ListTileControlAffinity.leading,
-      contentPadding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
-      value: isOwned || isTicked,
-      onChanged: isOwned ? null : (value) => onChanged(value!),
-      title: Text(word.word, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 4,
-        children: [
-          Text(word.meaning, style: TextStyle(fontSize: 15, color: p.text)),
-          Text(word.exampleSentence, style: TextStyle(fontSize: 15, color: p.secondaryText)),
-          if (isOwned)
+    return ListTileTheme.merge(
+      horizontalTitleGap: 4,
+      child: CheckboxListTile(
+        controlAffinity: ListTileControlAffinity.leading,
+        contentPadding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
+        value: isOwned || isTicked,
+        onChanged: isOwned ? null : (value) => onChanged(value!),
+        title: Text(word.word, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 4,
+          children: [
+            Text(word.meaning, style: TextStyle(fontSize: 15, color: p.text)),
+            // The translation starts on its own line, so the long list is easier to scan.
             Text(
-              L('Setinde var', 'In your sets'),
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.onPrimarySoft),
+              word.exampleSentence.replaceFirst(' (', '\n('),
+              style: TextStyle(fontSize: 15, color: p.secondaryText),
             ),
-        ],
+            if (isOwned)
+              Text(
+                L('Setinde var', 'In your sets'),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.onPrimarySoft),
+              ),
+          ],
+        ),
+        secondary: SpeakButton(word.word),
       ),
-      secondary: SpeakButton(word.word),
     );
   }
 }
