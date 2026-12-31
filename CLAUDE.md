@@ -3,6 +3,17 @@
 YDS/YÖKDİL adayları için iOS kelime öğrenme uygulaması. Hobi projesi ve aynı zamanda iş analizi portföyü.
 Kullanıcıyla Türkçe konuş, teknik kavramları kısa ve sade anlat. Commit mesajları İngilizce.
 
+## Büyük resim ve kapsam
+Sade bir YDS kelime uygulaması: "Hazır YDS kelimelerinden setini kur, cümle içinde öğren, günü gelince tekrar et."
+- **A) Sadeleştirme (ŞİMDİ):** 2 sekme (Setlerim, YDS Kelimeleri), set içinde Çalış ve Test, sade kart. Analiz, YDS Test, Zor Mod ve Set Seç & Test arayüzde yok, ama servis kodları ve veri alanları silinmez.
+- **B) YDS Kelimeleri:** Temel/Orta/İleri hazır setler. Setin tümü veya seçilen kelimeler kullanıcının setine eklenir.
+- **C) Sıfırdan set:** Örnek cümle önce hazır listeden, yoksa yapay zekâdan gelir ve kaydedilir.
+- **D) Diğer özellikler:** Yalnızca kullanıcı ihtiyacı kanıtlanırsa.
+
+Kullanıcı istemeden sonraki adıma geçme. Anlatırken bütünden parçaya git: önce büyük resim, sonra hangi adımda olduğumuz, sonra detay.
+
+A'da alınan kararlar: "Bugünün tekrarı" yalnızca en az bir kez çalışılmış ve günü gelmiş kelimeleri sayar. Yeni kelimeler setteki "Çalış" ile başlar. "Test", anlam soran 4 şıklı sade testtir (yapay zekâsız).
+
 ## Yapı
 - `LexiFlowApp.swiftpm/`: uygulama (SwiftUI, MVVM + Services, iOS 16+). Xcode'da bu paket açılır, `Package.swift` tek başına açılmaz.
 - `Tests/`: birim testleri. Ayrı bir pakettir, `Sources/AppModule` uygulama kaynaklarına symlink'tir (`.swiftpm` paketine test hedefi eklenince derleme kırılıyor). Çalıştırma: `cd Tests && xcodebuild test -scheme LexiFlowTests -destination 'platform=iOS Simulator,name=iPhone 17'`
