@@ -30,16 +30,18 @@ A'da alınan kararlar: "Bugünün tekrarı" yalnızca en az bir kez çalışılm
 - Yeni özellik eklemeden önce sor: kapsam, benchmarking ve kullanıcı araştırmasından sonra belirlenecek.
 
 ## Durum (31 Aralık 2026)
-- Aktif branch: `feat/v2-srs-quiz-analytics` (henüz push edilmedi).
+- Aktif branch: `feat/simplify-ui` (`feat/v2-srs-quiz-analytics` üzerinden açıldı, henüz push edilmedi). `feat/v2-srs-quiz-analytics` push edildi, PR'ı açılmadı.
+- A adımı kodlandı ve iPhone 17 simülatöründe denendi. `YDSQuizView`, `ProgressAnalyticsView`, `StatsView` ve `MixSetsSelectionView` dosyaları duruyor ama arayüzden açılmıyor.
+- README, PRD ve UAT hâlâ sadeleştirme öncesi arayüzü anlatıyor.
 - Paket Xcode 27.3 ile derlendi ve iPhone 17 (iOS 26.2) simülatöründe açıldı. Gerçek cihazda denenmedi.
-- Otomatik test yalnızca veri saklama için var (`StudySetStoreTests`, 10 test). SRS ve quiz testsiz.
+- Otomatik test yalnızca veri saklama, örnek setler ve "Bugünün tekrarı" sayımı için var (`StudySetStoreTests`, 14 test). SRS ve quiz testsiz.
 - Sorun 1-3 düzeltildi (31 Aralık 2026). Okunamayan dosyanın üzerine yazılmıyor, `DataRecoveryView` açılıyor.
 - `docs/03_TEST_AND_RELEASE_NOTES.md` içindeki 8 "PASS" sonucu doğrulanmadı.
 
 ## Bilinen sorunlar (kod okunarak bulundu, önce tekrar üret)
 4. **Tekrar mantığı:** Test cevapları, kelimenin tekrar günü gelmemiş olsa da seviyeyi artırıyor. Aynı gün 5 doğru cevap kelimeyi seviye 5'e (30 gün) çıkarıyor.
 5. **Soru seçimi:** `wrongCount` doğru cevaplarla azalmıyor ve `prioritizeBySRS` önce ona baktığı için hep aynı kelimeler geliyor.
-6. **Örnek içerik:** Sadece 23 kelime var ve sahte ilerlemeyle geliyor (`masteryLevel`, `wrongCount` dolu).
+6. **Örnek içerik:** Sadece 23 kelime var. Yeni eklenen örnekler sıfır ilerlemeyle geliyor.
 7. **Doküman:** Metinlerde "SM-2" yazıyor, kod sabit aralıklı Leitner kullanıyor (1, 3, 7, 14, 30 gün).
 
 ## Sıradaki adımlar
