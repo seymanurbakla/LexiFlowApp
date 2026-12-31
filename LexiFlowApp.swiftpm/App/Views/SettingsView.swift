@@ -52,8 +52,8 @@ struct SettingsView: View {
                     .font(.subheadline)
                     
                     Text(L(
-                        "• Doğru bildiğin kelimelerin seviyesi yükselir ve tekrar aralığı uzar (1, 3, 7, 14, 30 gün).\n• Yanlış yaptığın kelimeler sıfırlanır ve günlük tekrar listene eklenir.\n• 3 veya daha fazla kez yanlış yaptığın kelimeler \"Zor Kelime\" olarak işaretlenir.",
-                        "• Correct answers increase mastery level and extend the next review interval (1, 3, 7, 14, 30 days).\n• Missed words reset to level 0 and return to your daily review queue.\n• Words missed 3 or more times are flagged as \"Hard Words\" for focused practice."
+                        "• Doğru bildiğin kelimelerin seviyesi yükselir ve tekrar aralığı uzar (1, 3, 7, 14, 30 gün).\n• Yanlış yaptığın kelimeler sıfırlanır ve günlük tekrar listene eklenir.",
+                        "• Correct answers increase mastery level and extend the next review interval (1, 3, 7, 14, 30 days).\n• Missed words reset to level 0 and return to your daily review queue."
                     ))
                     .font(.caption)
                     .foregroundColor(.secondary)
