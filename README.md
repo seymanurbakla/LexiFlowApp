@@ -84,45 +84,47 @@ flowchart TD
 
 ```text
 LexiFlowApp/
-├── Package.swift
+├── Config/APIKey.swift.example    # API anahtarı şablonu
 ├── README.md
 ├── docs/
 │   ├── 01_GAP_ANALYSIS.md            # As-Is vs To-Be Analizi, Benchmark & Ebbinghaus Gerekçesi
 │   ├── 02_PRD_AND_USER_STORIES.md    # Fonksiyonel Gereksinimler, User Stories & Gherkin AC
 │   └── 03_TEST_AND_RELEASE_NOTES.md  # v2.0 Sürüm Notları ve UAT Test Senaryoları
-└── App/
-    ├── LexiFlowApp.swift             # Ana Uygulama & TabView Navigasyonu
-    ├── Models/
-    │   ├── Word.swift                # YDS & SRS Destekli Kelime Modeli + WordCategory
-    │   ├── Flashcard.swift           # Geriye Dönük Uyumluluk (typealias Flashcard = Word)
-    │   ├── StudySet.swift            # Çalışma Seti Modeli
-    │   └── QuizQuestion.swift        # YDS Quiz Modları ve Soru Modeli
-    ├── Services/
-    │   ├── SRSEngine.swift           # Leitner / SM-2 Aralıklı Tekrar Motoru
-    │   ├── QuizGenerator.swift       # Cloze Regex Maskeleme & Dinamik Soru Üretici
-    │   └── SpeechService.swift       # AVSpeechSynthesizer US/UK TTS Servisi
-    ├── Managers/
-    │   ├── StorageManager.swift      # FileManager Tabanlı Güvenli JSON Saklama
-    │   ├── StatsManager.swift        # Günlük Seri (Streak) Takibi
-    │   ├── SpeechManager.swift       # SpeechService Köprü Yöneticisi
-    │   └── AIManager.swift           # Gemini AI Örnek Cümle & Çeldirici Üretici
-    ├── ViewModels/
-    │   ├── StudySetStore.swift       # Ana Veri Deposu & UserDefaults/FileManager Kalıcılığı
-    │   ├── VocabularyViewModel.swift # SRS & Kelime İlerleme ViewModel'i
-    │   ├── FlashcardSessionViewModel.swift
-    │   ├── QuizViewModel.swift       # Çok Modlu YDS Sınav ViewModel'i
-    │   ├── AnalyticsViewModel.swift  # Swift Charts İstatistik ViewModel'i
-    │   └── TestSessionViewModel.swift
-    └── Views/
-        ├── StudySetListView.swift
-        ├── StudySetDetailView.swift
-        ├── EditStudySetView.swift
-        ├── FlashcardSessionView.swift
-        ├── YDSQuizView.swift
-        ├── ProgressAnalyticsView.swift
-        ├── MixSetsSelectionView.swift
-        ├── TestSessionView.swift
-        └── StatsView.swift
+└── LexiFlowApp.swiftpm/              # Xcode ile açılacak paket
+    ├── Package.swift
+    └── App/
+        ├── LexiFlowApp.swift             # Ana Uygulama & TabView Navigasyonu
+        ├── Models/
+        │   ├── Word.swift                # YDS & SRS Destekli Kelime Modeli + WordCategory
+        │   ├── Flashcard.swift           # Geriye Dönük Uyumluluk (typealias Flashcard = Word)
+        │   ├── StudySet.swift            # Çalışma Seti Modeli
+        │   └── QuizQuestion.swift        # YDS Quiz Modları ve Soru Modeli
+        ├── Services/
+        │   ├── SRSEngine.swift           # Leitner / SM-2 Aralıklı Tekrar Motoru
+        │   ├── QuizGenerator.swift       # Cloze Regex Maskeleme & Dinamik Soru Üretici
+        │   └── SpeechService.swift       # AVSpeechSynthesizer US/UK TTS Servisi
+        ├── Managers/
+        │   ├── StorageManager.swift      # FileManager Tabanlı Güvenli JSON Saklama
+        │   ├── StatsManager.swift        # Günlük Seri (Streak) Takibi
+        │   ├── SpeechManager.swift       # SpeechService Köprü Yöneticisi
+        │   └── AIManager.swift           # Gemini AI Örnek Cümle & Çeldirici Üretici
+        ├── ViewModels/
+        │   ├── StudySetStore.swift       # Ana Veri Deposu & UserDefaults/FileManager Kalıcılığı
+        │   ├── VocabularyViewModel.swift # SRS & Kelime İlerleme ViewModel'i
+        │   ├── FlashcardSessionViewModel.swift
+        │   ├── QuizViewModel.swift       # Çok Modlu YDS Sınav ViewModel'i
+        │   ├── AnalyticsViewModel.swift  # Swift Charts İstatistik ViewModel'i
+        │   └── TestSessionViewModel.swift
+        └── Views/
+            ├── StudySetListView.swift
+            ├── StudySetDetailView.swift
+            ├── EditStudySetView.swift
+            ├── FlashcardSessionView.swift
+            ├── YDSQuizView.swift
+            ├── ProgressAnalyticsView.swift
+            ├── MixSetsSelectionView.swift
+            ├── TestSessionView.swift
+            └── StatsView.swift
 ```
 
 ---
@@ -147,9 +149,10 @@ Projenin uçtan uca iş analizi, gereksinim mühendisliği ve kabul testi doküm
    git clone <repo-url>
    cd LexiFlowApp
    ```
-2. Xcode ile `Package.swift` dosyasını açın:
+2. `LexiFlowApp.swiftpm` paketini Xcode ile açın (`Package.swift` dosyasını tek başına açmayın):
    ```bash
-   open Package.swift
+   cp Config/APIKey.swift.example LexiFlowApp.swiftpm/App/Managers/APIKey.swift
+   open -a Xcode LexiFlowApp.swiftpm
    ```
-3. *(İsteğe Bağlı)* AI özelliklerini kullanmak için `App/Managers/APIKey.swift` dosyası içinde `APIConfig.geminiKey` alanına Google AI Studio (Gemini) API anahtarınızı ekleyin.
+3. *(İsteğe Bağlı)* AI özelliklerini kullanmak için kopyaladığınız `APIKey.swift` dosyası içinde `APIConfig.geminiKey` alanına Google AI Studio (Gemini) API anahtarınızı ekleyin.
 4. Hedef olarak herhangi bir **iPhone** veya **iPad (iOS 16.0+)** simülatörü seçip **`Cmd + R`** ile çalıştırın.

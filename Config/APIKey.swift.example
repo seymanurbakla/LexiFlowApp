@@ -1,5 +1,5 @@
-// Copy this file to App/Managers/APIKey.swift and add your own Gemini key.
-// App/Managers/APIKey.swift is ignored by Git. Never commit a real key.
+// Copy this file to LexiFlowApp.swiftpm/App/Managers/APIKey.swift and add your own Gemini key.
+// LexiFlowApp.swiftpm/App/Managers/APIKey.swift is ignored by Git. Never commit a real key.
 import Foundation
 
 struct APIConfig {
