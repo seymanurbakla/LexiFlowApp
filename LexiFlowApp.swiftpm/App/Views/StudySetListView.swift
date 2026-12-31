@@ -1,105 +1,43 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct StudySetListView: View {
     @EnvironmentObject var store: StudySetStore
     @EnvironmentObject var languageManager: LanguageManager
-    @State private var showingMixSheet = false
     @State private var showingEditSheet = false
-    @State private var showingImportSheet = false
-    @StateObject private var stats = StatsManager.shared
+    @State private var showingReview = false
+    // Fixed when the review starts, so the session keeps its words while the count goes down.
+    @State private var reviewSet = StudySet(title: "")
     
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    NavigationLink(destination: StatsView()) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(L("ÖĞRENME AKTİVİTESİ", "LEARNING ACTIVITY"))
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                                .bold()
-                            
-                            HStack {
-                                Label("\(stats.currentStreak) \(L("Gün Seri", "Days Streak"))", systemImage: "flame.fill")
-                                    .foregroundColor(.orange)
-                                    .font(.headline)
-                                
-                                Spacer()
-                                
-                                Label("\(stats.wordsLearnedToday) \(L("Bugün Öğrenilen", "Learned Today"))", systemImage: "checkmark.seal.fill")
-                                    .foregroundColor(.blue)
-                                    .font(.subheadline)
-                            }
-                            
-                            HStack(spacing: 12) {
-                                Label("\(store.dueWordsCount) \(L("Bugün Tekrar", "Due Today"))", systemImage: "clock.badge.exclamationmark")
-                                    .foregroundColor(.indigo)
-                                    .font(.caption.weight(.semibold))
-                                
-                                if !store.leechWords.isEmpty {
-                                    Label("\(store.leechWords.count) \(L("Zor Kelime", "Hard Words"))", systemImage: "exclamationmark.triangle.fill")
-                                        .foregroundColor(.red)
-                                        .font(.caption.weight(.semibold))
-                                }
-                            }
+                let reviewWords = store.reviewWords
+                if !reviewWords.isEmpty {
+                    Section {
+                        Button {
+                            reviewSet = StudySet(title: L("Bugünün Tekrarı", "Today's Review"), cards: reviewWords)
+                            showingReview = true
+                        } label: {
+                            Text(L("Bugünün tekrarı: \(reviewWords.count) kelime", "Today's review: \(reviewWords.count) words"))
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
                         }
-                        .padding(.vertical, 4)
-                    }
-                    
-                    if store.dueWordsCount > 0 {
-                        let dailySet = StudySet(title: L("Günlük Akıllı Tekrar", "Daily Smart Review"), cards: store.dueWords)
-                        NavigationLink(destination: FlashcardSessionView(studySet: dailySet, store: store, isShuffled: false)) {
-                            HStack {
-                                Label(L("Günlük Akıllı Tekrarı Başlat", "Start Daily Smart Review"), systemImage: "sparkles.rectangle.stack.fill")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundColor(.indigo)
-                                Spacer()
-                                Text("\(store.dueWordsCount) \(L("kelime", "words"))")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundColor(.indigo)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
-                                    .background(Color.indigo.opacity(0.12))
-                                    .clipShape(Capsule())
-                            }
-                        }
+                        .buttonStyle(.borderedProminent)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
                     }
                 }
                 
-                Section(header: Text(L("Çalışma Setlerin", "Your Study Sets"))) {
+                Section {
                     ForEach(store.studySets) { set in
                         NavigationLink(destination: StudySetDetailView(studySetID: set.id)) {
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .leading, spacing: 4) {
                                 Text(set.title)
                                     .font(.headline)
-                                
-                                let learnedCount = set.cards.filter { $0.isKnown }.count
-                                let dueCount = SRSEngine.getDueWords(from: set.cards).count
-                                let leechCount = set.cards.filter { $0.isLeech }.count
-                                
-                                HStack(spacing: 8) {
-                                    Text("\(set.cards.count) \(L("kelime", "words"))")
-                                        .foregroundColor(.secondary)
-                                    
-                                    if set.cards.count > 0 {
-                                        Text("•")
-                                            .foregroundColor(.secondary)
-                                        Text("\(learnedCount) \(L("öğrenildi", "learned"))")
-                                            .foregroundColor(.green)
-                                        Text("•")
-                                            .foregroundColor(.secondary)
-                                        Text("\(dueCount) \(L("tekrar", "due"))")
-                                            .foregroundColor(.orange)
-                                        if leechCount > 0 {
-                                            Text("•")
-                                                .foregroundColor(.secondary)
-                                            Text("\(leechCount) \(L("zor", "hard"))")
-                                                .foregroundColor(.red)
-                                        }
-                                    }
-                                }
-                                .font(.caption)
+                                Text(L("\(set.cards.count) kelime", "\(set.cards.count) words"))
+                                    .font(.subheadline)
+                                    .foregroundColor(.secondary)
                             }
                             .padding(.vertical, 4)
                         }
@@ -109,60 +47,29 @@ struct StudySetListView: View {
                     }
                 }
             }
-            .navigationTitle(L("Setlerim", "Study Sets"))
+            .navigationTitle(L("Setlerim", "My Sets"))
+            .navigationDestination(isPresented: $showingReview) {
+                FlashcardSessionView(studySet: reviewSet, store: store, isShuffled: false)
+            }
             .onAppear {
                 store.refreshPublishedSRSMetrics()
             }
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Menu {
-                        if let url = store.getExportURL() {
-                            ShareLink(item: url) {
-                                Label(L("Yedekle (Dışa Aktar)", "Backup (Export)"), systemImage: "square.and.arrow.up")
-                            }
-                        }
-                        
-                        Button(action: { showingImportSheet = true }) {
-                            Label(L("Geri Yükle (İçe Aktar)", "Restore (Import)"), systemImage: "square.and.arrow.down")
-                        }
-                    } label: {
-                        Image(systemName: "folder.badge.gearshape")
+                ToolbarItemGroup(placement: .navigationBarTrailing) {
+                    Button(action: { showingEditSheet = true }) {
+                        Image(systemName: "plus")
                     }
-                }
-                
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    HStack {
-                        Button(action: { showingMixSheet = true }) {
-                            Text(L("Set Seç & Test", "Select & Test"))
-                        }
-                        
-                        Button(action: { showingEditSheet = true }) {
-                            Image(systemName: "plus")
-                        }
+                    .accessibilityLabel(L("Yeni Set", "New Set"))
+                    
+                    NavigationLink(destination: SettingsView()) {
+                        Image(systemName: "gearshape")
                     }
+                    .accessibilityLabel(L("Ayarlar", "Settings"))
                 }
             }
             .sheet(isPresented: $showingEditSheet) {
                 NavigationStack {
                     EditStudySetView(studySet: StudySet(title: ""))
-                }
-            }
-            .sheet(isPresented: $showingMixSheet) {
-                MixSetsSelectionView()
-                    .environmentObject(store)
-            }
-            .fileImporter(
-                isPresented: $showingImportSheet,
-                allowedContentTypes: [.json],
-                allowsMultipleSelection: false
-            ) { result in
-                switch result {
-                case .success(let urls):
-                    if let fileURL = urls.first {
-                        store.importData(from: fileURL)
-                    }
-                case .failure(let error):
-                    print("Import error: \(error.localizedDescription)")
                 }
             }
         }

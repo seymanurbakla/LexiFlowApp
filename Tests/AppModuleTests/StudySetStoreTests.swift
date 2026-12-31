@@ -150,4 +150,23 @@ final class StudySetStoreTests: XCTestCase {
         store.studySets.forEach { store.deleteStudySet($0) }
         XCTAssertTrue(launch().studySets.isEmpty)
     }
+    
+    // MARK: - Today's review
+    
+    func testReviewWordsAreStudiedAndDue() {
+        let past = Date(timeIntervalSinceNow: -3600)
+        let future = Date(timeIntervalSinceNow: 86_400)
+        let store = launch()
+        store.studySets = [StudySet(title: "My Set", cards: [
+            Word(word: "never studied", meaning: "a", nextReviewDate: past),
+            Word(word: "known and due", meaning: "b", isKnown: true, masteryLevel: 1, nextReviewDate: past),
+            Word(word: "missed and due", meaning: "c", nextReviewDate: past, wrongCount: 1),
+            Word(word: "known, not due", meaning: "d", isKnown: true, masteryLevel: 1, nextReviewDate: future)
+        ])]
+        XCTAssertEqual(Set(store.reviewWords.map(\.word)), ["known and due", "missed and due"])
+    }
+    
+    func testSamplesDoNotCountAsReviewOnFirstLaunch() {
+        XCTAssertTrue(launch().reviewWords.isEmpty)
+    }
 }

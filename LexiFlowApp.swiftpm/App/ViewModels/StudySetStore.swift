@@ -33,6 +33,12 @@ class StudySetStore: ObservableObject {
         SRSEngine.getDueWords(from: allWords)
     }
     
+    /// Words for "Today's review": studied at least once and due again.
+    /// Words the user has never studied start from their own set instead.
+    var reviewWords: [Word] {
+        dueWords.filter { $0.isKnown || $0.masteryLevel > 0 || $0.wrongCount > 0 }
+    }
+    
     private let storage: StorageManager
     private let defaults: UserDefaults
     
