@@ -61,20 +61,6 @@ class SettingsScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _addSamples(BuildContext context) async {
-    final store = AppScope.read(context).store;
-    final confirmed = await confirm(
-      context,
-      title: L('Örnek Setler Eklensin mi?', 'Add Sample Sets?'),
-      message: L(
-        '4 örnek YDS seti listene eklenir. Kendi setlerin ve ilerlemen silinmez. Listende aynı adla bulunan örnek setler tekrar eklenmez.',
-        'Adds 4 sample YDS sets to your list. Your own sets and progress are kept. Samples already in your list under the same name are skipped.',
-      ),
-      action: L('Ekle', 'Add'),
-    );
-    if (confirmed) store.addSamples();
-  }
-
   @override
   Widget build(BuildContext context) {
     final settings = AppScope.of(context).settings;
@@ -125,11 +111,6 @@ class SettingsScreen extends StatelessWidget {
                 L('Setleri İçe Aktar (JSON)', 'Import Study Sets (JSON)'),
                 _import,
               ),
-              action(
-                Icons.library_add_rounded,
-                L('Örnek Setleri Ekle (4 Set)', 'Add Sample Sets (4 Sets)'),
-                _addSamples,
-              ),
             ],
           ),
           Section(
@@ -140,6 +121,19 @@ class SettingsScreen extends StatelessWidget {
                 L(
                   '• Günü gelen bir kelimeyi doğru bilirsen seviyesi yükselir ve tekrar aralığı uzar (1, 3, 7, 14, 30 gün).\n• Günü gelmeden verdiğin doğru cevaplar seviyeyi değiştirmez.\n• Yanlış yaptığın kelimeler sıfırlanır ve günlük tekrar listene eklenir.',
                   '• A correct answer on a due word raises its level and extends the next review interval (1, 3, 7, 14, 30 days).\n• Correct answers before the due day do not change the level.\n• Missed words reset to level 0 and return to your daily review list.',
+                ),
+                style: TextStyle(height: 1.5, color: p.secondaryText),
+              ),
+            ],
+          ),
+          Section(
+            title: L('Kaynaklar', 'Sources'),
+            padded: true,
+            children: [
+              Text(
+                L(
+                  'YDS kelimeleri: ÖSYM\'nin yayımladığı 2013–2026 YDS kitapçıklarında geçen kelimelerden seçildi. Örnek cümleler bu uygulama için yazıldı. Bu uygulamanın ÖSYM ile bağlantısı yoktur.\n\nSeviyeler: CEFR-J Wordlist 1.5, Yukio Tono, Tokyo University of Foreign Studies.',
+                  'YDS words: chosen from those used in the YDS booklets published by ÖSYM, 2013–2026. The example sentences were written for this app. This app is not affiliated with ÖSYM.\n\nLevels: CEFR-J Wordlist 1.5, Yukio Tono, Tokyo University of Foreign Studies.',
                 ),
                 style: TextStyle(height: 1.5, color: p.secondaryText),
               ),

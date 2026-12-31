@@ -2,9 +2,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexiflow/models.dart';
-import 'package:lexiflow/sample_sets.dart';
 import 'package:lexiflow/storage.dart';
 import 'package:lexiflow/study_set_store.dart';
+
+import 'sample_sets.dart';
 
 void main() {
   late Directory directory;
@@ -24,13 +25,10 @@ void main() {
     cards: [Word(word: 'keep', meaning: 'saklamak', masteryLevel: 3)],
   );
 
-  test('first launch shows the samples with no progress', () {
+  test('first launch starts without sets', () {
     final store = launch();
-    expect(store.sets, hasLength(4));
-    expect(store.allWords, hasLength(23));
-    expect(store.allWords.every((w) => w.masteryLevel == 0 && w.wrongCount == 0 && !w.isKnown), isTrue);
-    expect(store.reviewWords, isEmpty);
-    expect(json(launch().sets), json(store.sets), reason: 'samples must keep their ids');
+    expect(store.isUnreadable, isFalse);
+    expect(store.sets, isEmpty);
   });
 
   test('a user set survives a relaunch', () {
@@ -38,13 +36,13 @@ void main() {
     expect(json([launch().sets.last]), json([mySet]));
   });
 
-  test('progress on a sample set is not reset', () {
-    final store = launch();
-    final word = store.allWords.first.copyWith(masteryLevel: 4, wrongCount: 2, isKnown: true);
-    store
-      ..updateWord(word)
-      ..addSamples();
-    expect(store.sets, hasLength(4));
+  test('samples of an earlier version stay, with their progress', () {
+    final samples = makeSampleSets();
+    dataFile.writeAsStringSync(json(samples));
+    final word = samples.first.cards.first.copyWith(masteryLevel: 4, wrongCount: 2, isKnown: true);
+    launch().updateWord(word);
+    expect(launch().sets, hasLength(4));
+    expect(launch().allWords, hasLength(23));
     expect(launch().allWords.first.toJson(), word.toJson());
   });
 
@@ -88,14 +86,13 @@ void main() {
   });
 
   group('an unreadable file', () {
-    test('is not replaced by samples or written over', () {
+    test('is not written over', () {
       dataFile.writeAsStringSync('[{"title": "My Set", "cards": [');
       final store = launch();
       expect(store.isUnreadable, isTrue);
       expect(store.sets, isEmpty);
-      store
-        ..saveSet(mySet)
-        ..addSamples();
+      store.saveSet(mySet);
+      expect(store.addWords(mySet.cards, title: 'Ready'), 0);
       expect(dataFile.readAsStringSync(), '[{"title": "My Set", "cards": [');
     });
 
@@ -113,7 +110,8 @@ void main() {
       dataFile.writeAsStringSync('damaged');
       final store = launch();
       expect(store.startFreshKeepingBackup(), isTrue);
-      expect(store.sets, hasLength(4));
+      expect(store.isUnreadable, isFalse);
+      expect(store.sets, isEmpty);
       final backup = directory.listSync().whereType<File>().singleWhere(
         (f) => f.path.contains('unreadable-'),
       );
@@ -122,7 +120,7 @@ void main() {
     });
 
     test('starting fresh does nothing when the data is readable', () {
-      final store = launch();
+      final store = launch()..saveSet(mySet);
       expect(store.startFreshKeepingBackup(), isFalse);
       expect(directory.listSync(), hasLength(1));
     });
@@ -142,18 +140,16 @@ void main() {
   });
 
   test('deleting every set stays empty after a relaunch', () {
-    final store = launch();
-    for (final set in store.sets) {
-      store.deleteSet(set.id);
-    }
+    launch().saveSet(mySet);
+    launch().deleteSet(mySet.id);
     expect(launch().sets, isEmpty);
   });
 
   test('a backup is merged and a damaged one changes nothing', () {
-    final store = launch();
-    final changed = store.sets.first.copyWith(title: 'Renamed');
-    store.importJson(json([changed, mySet]));
-    expect(store.sets, hasLength(5));
+    final own = StudySet(title: 'Own');
+    final store = launch()..saveSet(own);
+    store.importJson(json([own.copyWith(title: 'Renamed'), mySet]));
+    expect(store.sets, hasLength(2));
     expect(store.sets.first.title, 'Renamed');
     final before = json(store.sets);
     expect(() => store.importJson('{"not": "a backup"}'), throwsA(anything));
@@ -182,9 +178,5 @@ void main() {
         ),
       );
     expect(store.reviewWords.map((w) => w.word), unorderedEquals(['known and due', 'missed and due']));
-  });
-
-  test('samples match the first iOS version', () {
-    expect(makeSampleSets().map((s) => s.cards.length), [7, 6, 5, 5]);
   });
 }

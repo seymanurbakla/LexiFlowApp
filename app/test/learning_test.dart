@@ -3,10 +3,11 @@ import 'package:lexiflow/flashcard_session.dart';
 import 'package:lexiflow/models.dart';
 import 'package:lexiflow/quiz_generator.dart';
 import 'package:lexiflow/quiz_session.dart';
-import 'package:lexiflow/sample_sets.dart';
 import 'package:lexiflow/srs_engine.dart';
 import 'package:lexiflow/stats.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'sample_sets.dart';
 
 void main() {
   final words = [for (final set in makeSampleSets()) ...set.cards];

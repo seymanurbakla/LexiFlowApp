@@ -12,7 +12,10 @@ import 'settings_screen.dart';
 
 /// Answers one question: what do I study today?
 class SetsScreen extends StatelessWidget {
-  const SetsScreen({super.key});
+  const SetsScreen({super.key, required this.onBrowse});
+
+  /// Opens the ready-made YDS sets.
+  final VoidCallback onBrowse;
 
   @override
   Widget build(BuildContext context) {
@@ -64,13 +67,22 @@ class SetsScreen extends StatelessWidget {
           if (store.sets.isEmpty)
             Padding(
               padding: const EdgeInsets.all(32),
-              child: Text(
-                L(
-                  'Henüz setin yok. Sağ üstteki + ile ilk setini kur.',
-                  'No sets yet. Create your first one with + above.',
-                ),
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Palette.of(context).secondaryText),
+              child: Column(
+                spacing: 20,
+                children: [
+                  Text(
+                    L(
+                      'Henüz setin yok. Hazır YDS kelimelerinden ekle ya da sağ üstteki + ile kendi setini kur.',
+                      'No sets yet. Add ready-made YDS words, or create your own set with + above.',
+                    ),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Palette.of(context).secondaryText),
+                  ),
+                  FilledButton(
+                    onPressed: onBrowse,
+                    child: Text(L('YDS kelimelerine göz at', 'Browse YDS words')),
+                  ),
+                ],
               ),
             )
           else

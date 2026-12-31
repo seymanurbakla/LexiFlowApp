@@ -101,7 +101,12 @@ class _HomeTabsState extends State<HomeTabs> {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const [SetsScreen(), YdsWordsScreen(), TestSetupScreen(isTab: true), ProgressScreen()],
+        children: [
+          SetsScreen(onBrowse: () => setState(() => _index = 1)),
+          const YdsWordsScreen(),
+          const TestSetupScreen(isTab: true),
+          const ProgressScreen(),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,

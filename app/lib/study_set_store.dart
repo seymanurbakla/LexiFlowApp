@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
 import 'models.dart';
-import 'sample_sets.dart';
 import 'srs_engine.dart';
 import 'storage.dart';
 
@@ -77,16 +76,6 @@ class StudySetStore extends ChangeNotifier {
     return added.length;
   }
 
-  /// Adds the sample sets next to the user's own. Samples already in the list are skipped.
-  void addSamples() {
-    final titles = {for (final s in _sets) s.title};
-    _change([
-      ..._sets,
-      for (final s in makeSampleSets())
-        if (!titles.contains(s.title)) s,
-    ]);
-  }
-
   String exportJson() => SetStorage.encode(_sets);
 
   /// Adds the sets of a backup. A set with the same id is replaced. Throws if the text is not a backup.
@@ -107,7 +96,7 @@ class StudySetStore extends ChangeNotifier {
   /// The day may have changed while the app was in the background.
   void refresh() => notifyListeners();
 
-  /// Keeps the unreadable file under another name and starts again with the samples.
+  /// Keeps the unreadable file under another name and starts again without sets.
   /// Returns false, changing nothing, if the old file could not be kept.
   bool startFreshKeepingBackup() {
     if (!_isUnreadable) return false;
@@ -128,9 +117,6 @@ class StudySetStore extends ChangeNotifier {
       case Loaded(:final sets):
         _sets = sets;
       case Missing():
-        // Only a real first launch gets the samples. An empty saved list means the user deleted them.
-        _sets = makeSampleSets();
-        _save();
       case Unreadable():
         _sets = [];
     }

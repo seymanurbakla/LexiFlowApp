@@ -15,8 +15,8 @@ class RecoveryScreen extends StatelessWidget {
       context,
       title: L('Yeni başlansın mı?', 'Start fresh?'),
       message: L(
-        'Örnek setlerle başlarsın. Okunamayan dosya silinmez, başka bir adla cihazda saklanır.',
-        'You will start with the sample sets. The unreadable file is not deleted, it is kept on the device under another name.',
+        'Boş bir listeyle başlarsın. Okunamayan dosya silinmez, başka bir adla cihazda saklanır.',
+        'You will start with an empty list. The unreadable file is not deleted, it is kept on the device under another name.',
       ),
       action: L('Yeni Başla', 'Start Fresh'),
     );

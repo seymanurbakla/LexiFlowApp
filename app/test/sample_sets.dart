@@ -1,6 +1,6 @@
-import 'models.dart';
+import 'package:lexiflow/models.dart';
 
-/// Sample words always start with no progress.
+/// The sets that earlier versions added on first launch. Users may still have them.
 List<StudySet> makeSampleSets() => [
   StudySet(
     title: 'YDS Essential Vocabulary',
