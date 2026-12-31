@@ -27,8 +27,7 @@ class StudySetStore extends ChangeNotifier {
 
   /// Words for "Today's review": studied at least once and due again.
   /// Words the user has never studied start from their own set instead.
-  List<Word> get reviewWords =>
-      SrsEngine.dueWords(allWords).where((w) => w.isKnown || w.masteryLevel > 0 || w.wrongCount > 0).toList();
+  List<Word> get reviewWords => SrsEngine.dueWords(allWords).where((w) => w.isStudied).toList();
 
   List<Word> get hardWords => allWords.where((w) => w.isHard).toList()
     ..sort((a, b) {

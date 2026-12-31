@@ -194,8 +194,8 @@ class _HardWordsScreen extends StatelessWidget {
         children: [
           Section(
             footer: L(
-              '3 veya daha fazla kez yanlış yaptığın kelimeler.',
-              'Words you missed 3 or more times.',
+              '3 veya daha fazla kez yanlış yaptığın kelimeler. Seviye 3\'e ulaşan kelime listeden çıkar.',
+              'Words you missed 3 or more times. A word leaves the list at level 3.',
             ),
             children: [
               if (words.isEmpty) ListTile(title: Text(L('Zor kelimen yok.', 'You have no hard words.'))),

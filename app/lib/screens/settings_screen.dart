@@ -138,8 +138,8 @@ class SettingsScreen extends StatelessWidget {
             children: [
               Text(
                 L(
-                  '• Doğru bildiğin kelimelerin seviyesi yükselir ve tekrar aralığı uzar (1, 3, 7, 14, 30 gün).\n• Yanlış yaptığın kelimeler sıfırlanır ve günlük tekrar listene eklenir.',
-                  '• Correct answers increase the level and extend the next review interval (1, 3, 7, 14, 30 days).\n• Missed words reset to level 0 and return to your daily review list.',
+                  '• Günü gelen bir kelimeyi doğru bilirsen seviyesi yükselir ve tekrar aralığı uzar (1, 3, 7, 14, 30 gün).\n• Günü gelmeden verdiğin doğru cevaplar seviyeyi değiştirmez.\n• Yanlış yaptığın kelimeler sıfırlanır ve günlük tekrar listene eklenir.',
+                  '• A correct answer on a due word raises its level and extends the next review interval (1, 3, 7, 14, 30 days).\n• Correct answers before the due day do not change the level.\n• Missed words reset to level 0 and return to your daily review list.',
                 ),
                 style: TextStyle(height: 1.5, color: p.secondaryText),
               ),

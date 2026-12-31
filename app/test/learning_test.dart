@@ -12,23 +12,45 @@ void main() {
   final words = [for (final set in makeSampleSets()) ...set.cards];
 
   group('review', () {
-    test('right answers wait 1, 3, 7, 14 and 30 days', () {
-      final now = DateTime(2027, 3, 1, 21, 30);
-      var word = words.first;
+    final start = DateTime(2027, 3, 1, 21, 30);
+    int daysBetween(DateTime a, DateTime b) =>
+        DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+
+    test('right answers on the due day wait 1, 3, 7, 14 and 30 days', () {
+      var word = words.first.copyWith(nextReviewDate: start);
       final days = <int>[];
       for (var i = 0; i < 6; i++) {
+        final now = word.nextReviewDate;
         word = SrsEngine.review(word, isKnown: true, now: now);
-        days.add(
-          DateTime.utc(
-            word.nextReviewDate.year,
-            word.nextReviewDate.month,
-            word.nextReviewDate.day,
-          ).difference(DateTime.utc(2027, 3, 1)).inDays,
-        );
+        days.add(daysBetween(now, word.nextReviewDate));
         expect(word.nextReviewDate.hour, 21);
       }
       expect(days, [1, 3, 7, 14, 30, 30]);
       expect(word.masteryLevel, 5);
+    });
+
+    test('five right answers on the same day raise the level only once', () {
+      var word = words.first.copyWith(nextReviewDate: start);
+      for (var i = 0; i < 5; i++) {
+        word = SrsEngine.review(word, isKnown: true, now: start.add(Duration(minutes: i)));
+      }
+      expect(word.masteryLevel, 1);
+      expect(word.nextReviewDate, DateTime(2027, 3, 2, 21, 30));
+    });
+
+    test('a wrong answer counts even before the due day', () {
+      final early = words.first.copyWith(masteryLevel: 4, nextReviewDate: DateTime(2027, 3, 9));
+      final word = SrsEngine.review(early, isKnown: false, now: start);
+      expect((word.masteryLevel, word.nextReviewDate), (0, start));
+    });
+
+    test('a hard word leaves the list at level 3 and returns when missed', () {
+      final hard = words.first.copyWith(wrongCount: 5, nextReviewDate: start);
+      expect(hard.copyWith(masteryLevel: 2).isHard, isTrue);
+      final learned = hard.copyWith(masteryLevel: 3);
+      expect(learned.isHard, isFalse);
+      expect(SrsEngine.review(learned, isKnown: false, now: start).isHard, isTrue);
+      expect(words.first.copyWith(wrongCount: 2).isHard, isFalse);
     });
 
     test('a wrong answer goes back to level 0 and is due at once', () {
@@ -67,6 +89,41 @@ void main() {
           }
         }
       }
+    });
+
+    test('due words come first, then new ones, then words that can wait', () {
+      final past = DateTime.now().subtract(const Duration(hours: 1));
+      final future = DateTime.now().add(const Duration(days: 5));
+      final waiting = [
+        for (var i = 0; i < 5; i++)
+          Word(
+            word: 'waiting',
+            meaning: '',
+            masteryLevel: 2,
+            isKnown: true,
+            wrongCount: 9,
+            nextReviewDate: future,
+          ),
+      ];
+      final fresh = [for (var i = 0; i < 5; i++) Word(word: 'new', meaning: '', nextReviewDate: past)];
+      final due = [
+        Word(word: 'due', meaning: '', masteryLevel: 1, isKnown: true, nextReviewDate: past),
+        Word(word: 'due', meaning: '', wrongCount: 1, nextReviewDate: past),
+      ];
+      final order = QuizGenerator.prioritize([...waiting, ...fresh, ...due]).map((w) => w.word).toList();
+      expect(order, [...List.filled(2, 'due'), ...List.filled(5, 'new'), ...List.filled(5, 'waiting')]);
+    });
+
+    test('the same words do not lead every test', () {
+      final past = DateTime.now().subtract(const Duration(hours: 1));
+      final due = [
+        for (var i = 0; i < 20; i++) Word(word: '$i', meaning: '', wrongCount: i + 1, nextReviewDate: past),
+      ];
+      final asked = <String>{};
+      for (var run = 0; run < 50; run++) {
+        asked.addAll(QuizGenerator.prioritize(due).take(10).map((w) => w.word));
+      }
+      expect(asked, hasLength(20));
     });
 
     test('a single word still gets four options', () {

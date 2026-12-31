@@ -63,7 +63,12 @@ class Word {
   final DateTime nextReviewDate;
   final int wrongCount;
 
-  bool get isHard => wrongCount >= 3;
+  /// Missed often and not learned since. The count stays, so a new miss brings the word back.
+  bool get isHard => wrongCount >= 3 && masteryLevel < 3;
+
+  bool get isStudied => isKnown || masteryLevel > 0 || wrongCount > 0;
+
+  bool isDue(DateTime now) => !nextReviewDate.isAfter(now);
 
   /// The example without its Turkish translation in parentheses.
   String get englishSentence => exampleSentence.split(' (').first.trim();

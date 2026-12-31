@@ -47,16 +47,12 @@ abstract final class QuizGenerator {
     return [for (final word in prioritize(pool).take(count)) _build(word, mode, others)];
   }
 
-  /// Most missed words first, then due ones, then the lowest level.
+  /// Studied words that are due first, then new words, then words that can wait. Random inside each group.
   static List<Word> prioritize(List<Word> words) {
     final now = DateTime.now();
-    bool needsWork(Word w) => w.wrongCount > 0 || !w.nextReviewDate.isAfter(now);
-    return ([...words]..shuffle())..sort((a, b) {
-      if (a.wrongCount != b.wrongCount) return b.wrongCount.compareTo(a.wrongCount);
-      if (needsWork(a) != needsWork(b)) return needsWork(a) ? -1 : 1;
-      if (a.masteryLevel != b.masteryLevel) return a.masteryLevel.compareTo(b.masteryLevel);
-      return a.nextReviewDate.compareTo(b.nextReviewDate);
-    });
+    int group(Word w) => !w.isDue(now) ? 2 : (w.isStudied ? 0 : 1);
+    final shuffled = [...words]..shuffle();
+    return [for (var g = 0; g < 3; g++) ...shuffled.where((w) => group(w) == g)];
   }
 
   static QuizQuestion _build(Word word, QuizMode mode, List<Word> pool) => switch (mode) {
