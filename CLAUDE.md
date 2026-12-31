@@ -41,7 +41,7 @@ Sanal Android telefonu: `emulator -avd lexiflow_pixel`. CocoaPods kurulu değil,
 - Yeni özellik eklemeden önce sor: kapsam, benchmarking ve kullanıcı araştırmasından sonra belirlenecek.
 
 ## Durum (31 Aralık 2026)
-- Aktif branch: `feat/flutter-app` (`feat/simplify-ui` üzerinden açıldı). İkisi de henüz push edilmedi. `feat/v2-srs-quiz-analytics` push edildi, PR'ı açılmadı.
+- Aktif branch: `feat/flutter-app` (`feat/simplify-ui` commit'lerini de içerir). O ve `feat/v2-srs-quiz-analytics` push edildi, PR'ları açılmadı.
 - Uygulama Flutter'a taşındı (React Native ve Skip ile karşılaştırılarak seçildi). Tekrar ve test mantığı bilerek aynı bırakıldı, sorun 4 ve 5 orada da var. Zor Mod taşınmadı, kodu ilk sürümde duruyor.
 - iPhone 17 (iOS 26.2) simülatöründe ve Android 16 (API 36) emülatöründe denendi. İlk sürümün verisi üzerine kurulumda korundu, iPhone yedeği Android'de açıldı. Gerçek cihazda, sesin duyulması ve yapay zekâ cümlesi denenmedi.
 - `flutter test`: 31 test geçiyor (saklama, tekrar, soru üretimi, istatistik, ekran akışları).
