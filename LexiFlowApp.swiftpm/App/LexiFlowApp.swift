@@ -15,6 +15,7 @@ struct LexiFlowApp: App {
                     mainTabs
                 }
             }
+            .tint(Theme.primary)
             .environmentObject(store)
             .environmentObject(languageManager)
             .environment(\.locale, .init(identifier: languageManager.currentLanguage.rawValue))

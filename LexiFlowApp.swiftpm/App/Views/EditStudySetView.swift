@@ -13,6 +13,7 @@ struct EditStudySetView: View {
             Section(header: Text(L("Başlık", "Title"))) {
                 TextField(L("Set Başlığı", "Title"), text: $studySet.title)
             }
+            .listRowBackground(Theme.card)
             
             Section(header: Text("\(L("Kelimeler", "Words")) (\(studySet.cards.count))")) {
                 ForEach($studySet.cards) { $card in
@@ -23,7 +24,7 @@ struct EditStudySetView: View {
                             HStack {
                                 Text("\(position(of: card)). \(L("KELİME", "WORD"))")
                                     .font(.subheadline.bold())
-                                    .foregroundColor(.accentColor)
+                                    .foregroundColor(Theme.primary)
                                 Spacer()
                                 HStack(spacing: 4) {
                                     Text(L("Kategori:", "Category:"))
@@ -39,7 +40,7 @@ struct EditStudySetView: View {
                                 }
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 2)
-                                .background(Color.indigo.opacity(0.08))
+                                .background(Theme.primarySoft)
                                 .cornerRadius(6)
                             }
                             
@@ -99,7 +100,7 @@ struct EditStudySetView: View {
                                         if generatingCardID == card.id {
                                             ProgressView()
                                                 .frame(width: 46, height: 46)
-                                                .background(Color.purple.opacity(0.1))
+                                                .background(Theme.highlight.opacity(0.3))
                                                 .cornerRadius(8)
                                         } else {
                                             VStack(spacing: 2) {
@@ -108,9 +109,9 @@ struct EditStudySetView: View {
                                                 Text("AI")
                                                     .font(.system(size: 10, weight: .bold))
                                             }
-                                            .foregroundColor(.purple)
+                                            .foregroundColor(Theme.onHighlight)
                                             .frame(width: 46, height: 46)
-                                            .background(Color.purple.opacity(0.15))
+                                            .background(Theme.highlight)
                                             .cornerRadius(8)
                                         }
                                     }
@@ -132,7 +133,9 @@ struct EditStudySetView: View {
                     Label(L("Kelime Ekle", "Add Card"), systemImage: "plus.circle.fill")
                 }
             }
+            .listRowBackground(Theme.card)
         }
+        .themedBackground()
         .navigationTitle(studySet.title.isEmpty ? L("Yeni Çalışma Seti", "New Study Set") : L("Seti Düzenle", "Edit Study Set"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -26,6 +26,7 @@ struct ProgressAnalyticsView: View {
                 }
                 .padding(.vertical, 4)
             }
+            .listRowBackground(Theme.card)
             
             if viewModel.totalWordsCount == 0 {
                 Text(L("Grafikler için önce bir sete kelime ekle.", "Add words to a set to see your charts."))
@@ -34,6 +35,7 @@ struct ProgressAnalyticsView: View {
                 Section(header: Text(L("Kelimelerim ne durumda?", "How are my words doing?"))) {
                     levelChart
                 }
+                .listRowBackground(Theme.card)
                 
                 Section(
                     header: Text(L("Hangi türde iyiyim?", "Which word types am I good at?")),
@@ -42,6 +44,7 @@ struct ProgressAnalyticsView: View {
                 ) {
                     categoryChart
                 }
+                .listRowBackground(Theme.card)
                 
                 Section {
                     NavigationLink(destination: HardWordsView()) {
@@ -53,8 +56,10 @@ struct ProgressAnalyticsView: View {
                         }
                     }
                 }
+                .listRowBackground(Theme.card)
             }
         }
+        .themedBackground()
         .navigationTitle(L("İlerleme", "Progress"))
         .onAppear {
             stats.checkDailyResets()
@@ -66,6 +71,7 @@ struct ProgressAnalyticsView: View {
         VStack(spacing: 2) {
             Text("\(value)")
                 .font(.title2.weight(.semibold))
+                .foregroundColor(Theme.primary)
             Text(label)
                 .font(.caption)
                 .foregroundColor(.secondary)
@@ -82,7 +88,7 @@ struct ProgressAnalyticsView: View {
                 y: .value(L("Durum", "Status"), levelName(item.tier)),
                 height: .fixed(16)
             )
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(levelColor(item.tier))
             .cornerRadius(4)
             .annotation(position: .trailing) {
                 barLabel("\(item.count)")
@@ -102,7 +108,7 @@ struct ProgressAnalyticsView: View {
                 y: .value(L("Tür", "Type"), item.category.displayName),
                 height: .fixed(16)
             )
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(Theme.primary)
             .cornerRadius(4)
             .annotation(position: .trailing) {
                 barLabel("%\(Int(item.masteryPercentage.rounded()))")
@@ -127,6 +133,14 @@ struct ProgressAnalyticsView: View {
         Text(text)
             .font(.subheadline)
             .foregroundColor(.secondary)
+    }
+    
+    private func levelColor(_ tier: MasteryTier) -> Color {
+        switch tier {
+        case .newWords: return Theme.neutralBar
+        case .learning: return Theme.highlight
+        case .mastered: return Theme.primary
+        }
     }
     
     private func levelName(_ tier: MasteryTier) -> String {
@@ -165,7 +179,9 @@ private struct HardWordsView: View {
                     .padding(.vertical, 2)
                 }
             }
+            .listRowBackground(Theme.card)
         }
+        .themedBackground()
         .navigationTitle(L("Zor Kelimelerim", "My Hard Words"))
         .navigationBarTitleDisplayMode(.inline)
     }

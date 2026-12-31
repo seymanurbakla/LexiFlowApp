@@ -10,7 +10,7 @@ struct DataRecoveryView: View {
         VStack(spacing: 16) {
             Image(systemName: "externaldrive.badge.exclamationmark")
                 .font(.largeTitle)
-                .foregroundColor(.orange)
+                .foregroundColor(Theme.highlight)
             
             Text(L("Setlerin okunamadı", "Your sets could not be read"))
                 .font(.title2.bold())
@@ -32,6 +32,8 @@ struct DataRecoveryView: View {
         }
         .multilineTextAlignment(.center)
         .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .themedBackground()
         .alert(L("Yeni başlansın mı?", "Start fresh?"), isPresented: $showingStartFreshAlert) {
             Button(L("İptal", "Cancel"), role: .cancel) {}
             Button(L("Yeni Başla", "Start Fresh")) {

@@ -37,12 +37,13 @@ struct TestSetupView: View {
                             Text(chosenSets.count == 1
                                  ? chosenSets[0].title
                                  : L("\(chosenSets.count) set", "\(chosenSets.count) sets"))
-                                .foregroundColor(.accentColor)
+                                .foregroundColor(Theme.primary)
                                 .lineLimit(1)
                         }
                     }
                 }
             }
+            .listRowBackground(Theme.card)
             
             Section(header: Text(L("2. Nasıl sorulsun?", "2. Which question type?"))) {
                 ForEach(QuizMode.allCases) { item in
@@ -51,6 +52,7 @@ struct TestSetupView: View {
                     }
                 }
             }
+            .listRowBackground(Theme.card)
             
             Section(footer: Text(hasWords
                                  ? L("Bir testte en fazla 10 soru sorulur.", "A test has up to 10 questions.")
@@ -68,7 +70,9 @@ struct TestSetupView: View {
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             }
+            .listRowBackground(Theme.card)
         }
+        .themedBackground()
         .navigationTitle(L("Test", "Test"))
         .navigationDestination(isPresented: $showingTest) {
             YDSQuizView(store: store, studySets: chosenSets.isEmpty ? nil : chosenSets, initialMode: mode)
@@ -89,7 +93,9 @@ private struct TestSetPickerView: View {
                     selection.insert(set.id)
                 }
             }
+            .listRowBackground(Theme.card)
         }
+        .themedBackground()
         .navigationTitle(L("Set Seç", "Choose Sets"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -108,7 +114,7 @@ private struct SelectableRow: View {
                 Spacer()
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .foregroundColor(.accentColor)
+                        .foregroundColor(Theme.primary)
                 }
             }
         }

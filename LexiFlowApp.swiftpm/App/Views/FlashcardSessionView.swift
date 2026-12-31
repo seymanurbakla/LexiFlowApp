@@ -23,7 +23,7 @@ struct FlashcardSessionView: View {
                 VStack(spacing: 20) {
                     Image(systemName: "party.popper.fill")
                         .font(.system(size: 60))
-                        .foregroundColor(.blue)
+                        .foregroundColor(Theme.onPrimarySoft)
                     Text(L("Bugünlük bu kadar! Günü gelen kelime kalmadı.", "Done for today! No words are due."))
                         .font(.title2)
                         .fontWeight(.bold)
@@ -179,6 +179,8 @@ struct FlashcardSessionView: View {
                 .padding(.bottom, 15)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .themedBackground()
         .navigationTitle(L("Çalış", "Study"))
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear {
@@ -239,8 +241,8 @@ struct FlashcardCardView: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color(UIColor.secondarySystemBackground))
-                .shadow(radius: 5)
+                .fill(Theme.card)
+                .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
             
             VStack(spacing: 12) {
                 Spacer()
@@ -259,9 +261,9 @@ struct FlashcardCardView: View {
                             }) {
                                 Image(systemName: "speaker.wave.2.fill")
                                     .font(.title3)
-                                    .foregroundColor(.blue)
+                                    .foregroundColor(Theme.onPrimarySoft)
                                     .padding(10)
-                                    .background(Color.blue.opacity(0.12))
+                                    .background(Theme.primarySoft)
                                     .clipShape(Circle())
                             }
                             .buttonStyle(PlainButtonStyle())
@@ -281,9 +283,9 @@ struct FlashcardCardView: View {
                             }) {
                                 Image(systemName: "speaker.wave.2.fill")
                                     .font(.subheadline)
-                                    .foregroundColor(.blue)
+                                    .foregroundColor(Theme.onPrimarySoft)
                                     .padding(8)
-                                    .background(Color.blue.opacity(0.12))
+                                    .background(Theme.primarySoft)
                                     .clipShape(Circle())
                             }
                             .buttonStyle(PlainButtonStyle())
@@ -310,9 +312,9 @@ struct FlashcardCardView: View {
                                 }) {
                                     Image(systemName: "speaker.wave.2.fill")
                                         .font(.subheadline)
-                                        .foregroundColor(.blue)
+                                        .foregroundColor(Theme.onPrimarySoft)
                                         .padding(9)
-                                        .background(Color.blue.opacity(0.12))
+                                        .background(Theme.primarySoft)
                                         .clipShape(Circle())
                                 }
                                 .buttonStyle(PlainButtonStyle())

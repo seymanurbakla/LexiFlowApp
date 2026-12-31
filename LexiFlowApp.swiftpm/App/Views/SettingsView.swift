@@ -18,6 +18,7 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.segmented)
             }
+            .listRowBackground(Theme.card)
             
             Section(header: Text(L("Seslendirme", "Pronunciation"))) {
                 Picker(L("Konuşma Aksanı", "Speech Accent"), selection: $speechService.selectedAccent) {
@@ -26,6 +27,7 @@ struct SettingsView: View {
                     }
                 }
             }
+            .listRowBackground(Theme.card)
             
             Section(header: Text(L("Yedekleme", "Backup & Restore"))) {
                 if let url = store.getExportURL() {
@@ -42,6 +44,7 @@ struct SettingsView: View {
                     Label(L("Örnek Setleri Ekle (4 Set)", "Add Sample Sets (4 Sets)"), systemImage: "tray.and.arrow.down.fill")
                 }
             }
+            .listRowBackground(Theme.card)
             
             Section(header: Text(L("Akıllı Tekrar Sistemi Nasıl Çalışır?", "How Smart Review Works"))) {
                 VStack(alignment: .leading, spacing: 8) {
@@ -60,7 +63,9 @@ struct SettingsView: View {
                 }
                 .padding(.vertical, 4)
             }
+            .listRowBackground(Theme.card)
         }
+        .themedBackground()
         .navigationTitle(L("Ayarlar", "Settings"))
         .navigationBarTitleDisplayMode(.inline)
         .alert(

@@ -70,7 +70,7 @@ struct YDSQuizView: View {
                 emptyStateView
             }
         }
-        .background(Color(UIColor.systemGroupedBackground))
+        .background(Theme.background)
         .navigationTitle(L("Test", "Test"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
@@ -99,7 +99,7 @@ struct YDSQuizView: View {
                 value: Double(viewModel.currentIndex + (viewModel.isAnswerSubmitted ? 1 : 0)),
                 total: Double(max(viewModel.questions.count, 1))
             )
-            .tint(.accentColor)
+            .tint(Theme.primary)
         }
     }
     
@@ -115,7 +115,7 @@ struct YDSQuizView: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(UIColor.secondarySystemGroupedBackground))
+        .background(Theme.card)
         .cornerRadius(16)
         .shadow(color: Color.black.opacity(0.04), radius: 5, y: 2)
     }
@@ -134,7 +134,7 @@ struct YDSQuizView: View {
                 combined = combined + Text("  ________  ")
                     .fontWeight(.heavy)
                     .underline()
-                    .foregroundColor(.accentColor)
+                    .foregroundColor(Theme.primary)
             }
         }
         return combined
@@ -154,21 +154,21 @@ struct YDSQuizView: View {
         }()
         
         let backgroundColor: Color = {
-            guard viewModel.isAnswerSubmitted else { return Color(UIColor.secondarySystemGroupedBackground) }
+            guard viewModel.isAnswerSubmitted else { return Theme.card }
             if isCorrectOption { return Color.green.opacity(0.16) }
             if isSelected { return Color.red.opacity(0.16) }
-            return Color(UIColor.secondarySystemGroupedBackground)
+            return Theme.card
         }()
         
         let badgeBackground: Color = {
-            guard viewModel.isAnswerSubmitted else { return Color.accentColor.opacity(0.12) }
+            guard viewModel.isAnswerSubmitted else { return Theme.primarySoft }
             if isCorrectOption { return .green }
             if isSelected { return .red }
             return Color.secondary.opacity(0.15)
         }()
         
         let badgeForeground: Color = {
-            guard viewModel.isAnswerSubmitted else { return .accentColor }
+            guard viewModel.isAnswerSubmitted else { return Theme.onPrimarySoft }
             if isCorrectOption || isSelected { return .white }
             return .secondary
         }()
@@ -239,9 +239,9 @@ struct YDSQuizView: View {
                 }) {
                     Image(systemName: "speaker.wave.2.fill")
                         .font(.subheadline)
-                        .foregroundColor(.blue)
+                        .foregroundColor(Theme.onPrimarySoft)
                         .padding(8)
-                        .background(Color.blue.opacity(0.1))
+                        .background(Theme.primarySoft)
                         .clipShape(Circle())
                 }
                 .buttonStyle(PlainButtonStyle())
@@ -260,7 +260,7 @@ struct YDSQuizView: View {
             }
         }
         .padding(16)
-        .background(Color(UIColor.secondarySystemGroupedBackground))
+        .background(Theme.card)
         .cornerRadius(16)
         .overlay(
             RoundedRectangle(cornerRadius: 16)
@@ -286,12 +286,12 @@ struct YDSQuizView: View {
             }
             .foregroundColor(.white)
             .padding(.vertical, 14)
-            .background(Color.accentColor)
+            .background(Theme.primary)
             .cornerRadius(12)
         }
         .padding(.horizontal)
         .padding(.vertical, 8)
-        .background(Color(UIColor.systemGroupedBackground))
+        .background(Theme.background)
     }
     
     // MARK: - Empty State
@@ -335,7 +335,7 @@ struct QuizSummaryView: View {
                 VStack(spacing: 12) {
                     Image(systemName: accuracyPercentage >= 70 ? "trophy.fill" : "chart.bar.doc.horizontal.fill")
                         .font(.system(size: 52))
-                        .foregroundColor(accuracyPercentage >= 70 ? .yellow : .accentColor)
+                        .foregroundColor(accuracyPercentage >= 70 ? Theme.highlight : Theme.primary)
                         .padding(.top, 8)
                     
                     Text(L("Test Tamamlandı!", "Test Complete!"))
@@ -343,7 +343,7 @@ struct QuizSummaryView: View {
                     
                     Text("%\(accuracyPercentage)")
                         .font(.system(size: 46, weight: .heavy, design: .rounded))
-                        .foregroundColor(accuracyPercentage >= 70 ? .green : .orange)
+                        .foregroundColor(accuracyPercentage >= 70 ? .green : Theme.highlightText)
                     
                     Text(L(
                         "\(totalQuestions) soruda \(score) doğru • \(wrongWords.count) yanlış",
@@ -354,7 +354,7 @@ struct QuizSummaryView: View {
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity)
-                .background(Color(UIColor.secondarySystemGroupedBackground))
+                .background(Theme.card)
                 .cornerRadius(16)
                 
                 // Wrong Words List
@@ -378,13 +378,13 @@ struct QuizSummaryView: View {
                             }
                             .padding(12)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color(UIColor.tertiarySystemGroupedBackground))
+                            .background(Theme.background)
                             .cornerRadius(10)
                         }
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(UIColor.secondarySystemGroupedBackground))
+                    .background(Theme.card)
                     .cornerRadius(16)
                 }
                 
@@ -397,10 +397,10 @@ struct QuizSummaryView: View {
                                 Text("\(L("Yanlışları Tekrar Çöz", "Retry Wrong Words")) (\(wrongWords.count))")
                                     .fontWeight(.bold)
                             }
-                            .foregroundColor(.white)
+                            .foregroundColor(Theme.onHighlight)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
-                            .background(Color.orange)
+                            .background(Theme.highlight)
                             .cornerRadius(12)
                         }
                     }
@@ -414,7 +414,7 @@ struct QuizSummaryView: View {
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .background(Color.accentColor)
+                        .background(Theme.primary)
                         .cornerRadius(12)
                     }
                     

@@ -25,6 +25,7 @@ struct StudySetDetailView: View {
                                 .font(.headline)
                         }
                     }
+                    .listRowBackground(Theme.card)
                     
                     Section(header: Text("\(L("Kelimeler", "Words")) (\(validSet.cards.count))")) {
                         ForEach(validSet.cards) { card in
@@ -44,7 +45,9 @@ struct StudySetDetailView: View {
                             .padding(.vertical, 4)
                         }
                     }
+                    .listRowBackground(Theme.card)
                 }
+                .themedBackground()
                 .navigationTitle(validSet.title)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarTrailing) {

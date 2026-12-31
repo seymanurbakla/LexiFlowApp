@@ -30,14 +30,17 @@ struct StudySetListView: View {
                 }
                 
                 Section {
-                    ForEach(store.studySets) { set in
+                    ForEach(Array(store.studySets.enumerated()), id: \.element.id) { index, set in
                         NavigationLink(destination: StudySetDetailView(studySetID: set.id)) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(set.title)
-                                    .font(.headline)
-                                Text(L("\(set.cards.count) kelime", "\(set.cards.count) words"))
-                                    .font(.subheadline)
-                                    .foregroundColor(.secondary)
+                            HStack(spacing: 12) {
+                                SetTile(number: index + 1)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(set.title)
+                                        .font(.headline)
+                                    Text(L("\(set.cards.count) kelime", "\(set.cards.count) words"))
+                                        .font(.subheadline)
+                                        .foregroundColor(.secondary)
+                                }
                             }
                             .padding(.vertical, 4)
                         }
@@ -46,7 +49,9 @@ struct StudySetListView: View {
                         indexSet.map { store.studySets[$0] }.forEach { store.deleteStudySet($0) }
                     }
                 }
+                .listRowBackground(Theme.card)
             }
+            .themedBackground()
             .navigationTitle(L("Setlerim", "My Sets"))
             .navigationDestination(isPresented: $showingReview) {
                 FlashcardSessionView(studySet: reviewSet, store: store, isShuffled: false)
