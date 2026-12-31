@@ -14,6 +14,8 @@ Kullanıcı istemeden sonraki adıma geçme. Anlatırken bütünden parçaya git
 
 A'da alınan kararlar: "Bugünün tekrarı" yalnızca en az bir kez çalışılmış ve günü gelmiş kelimeleri sayar. Yeni kelimeler setteki "Çalış" ile başlar. Uygulamada tek bir test vardır (`TestSetupView` → `YDSQuizView`): önce kelimeler ve soru türü seçilir. Setin içindeki "Test" aynı ekranı o set seçili açar. Renkler tek yerde, `Theme.swift` içinde durur (gece mavisi ve şeftali). Yeşil ve kırmızı yalnızca doğru ve yanlış cevap içindir. "Hata Oranı %" grafiği uydurma katsayılarla hesaplandığı için gösterilmez.
 
+Tekrar kuralları (`app/`): (1) Doğru cevap seviyeyi yalnızca kelimenin tekrar günü geldiyse yükseltir. Yanlış cevap her zaman sıfırlar. (2) Test önce günü gelenleri, sonra hiç çalışılmamışları, en son bekleyenleri sorar. Grup içi sıra rastgeledir. (3) 3+ yanlışlı kelime seviye 3'e ulaşınca "zor" listesinden çıkar, yanlış sayısı silinmez. Eski seviyeler geri alınmaz.
+
 ## Yapı
 - `app/`: **asıl uygulama.** Flutter ile tek kod, iki telefon. Yeni işler burada yapılır. Mantık `lib/`, ekranlar `lib/screens/`, renkler `lib/theme.dart`, testler `test/` içinde. Kelime okuma sistem sesini kullanır (`AppDelegate.swift`, `MainActivity.kt`).
 - `LexiFlowApp.swiftpm/`: ilk sürüm (SwiftUI, yalnızca iOS 16+). Referans olarak duruyor, yeni özellik eklenmez. Silme kararı kullanıcının. Xcode'da bu paket açılır, `Package.swift` tek başına açılmaz.
@@ -42,21 +44,18 @@ Sanal Android telefonu: `emulator -avd lexiflow_pixel`. CocoaPods kurulu değil,
 
 ## Durum (31 Aralık 2026)
 - Aktif branch: `feat/flutter-app` (`feat/simplify-ui` commit'lerini de içerir). O ve `feat/v2-srs-quiz-analytics` push edildi, PR'ları açılmadı.
-- Uygulama Flutter'a taşındı (React Native ve Skip ile karşılaştırılarak seçildi). Tekrar ve test mantığı bilerek aynı bırakıldı, sorun 4 ve 5 orada da var. Zor Mod taşınmadı, kodu ilk sürümde duruyor.
+- Uygulama Flutter'a taşındı (React Native ve Skip ile karşılaştırılarak seçildi). Zor Mod taşınmadı, kodu ilk sürümde duruyor.
 - iPhone 17 (iOS 26.2) simülatöründe ve Android 16 (API 36) emülatöründe denendi. İlk sürümün verisi üzerine kurulumda korundu, iPhone yedeği Android'de açıldı. Gerçek cihazda, sesin duyulması ve yapay zekâ cümlesi denenmedi.
-- `flutter test`: 31 test geçiyor (saklama, tekrar, soru üretimi, istatistik, ekran akışları).
+- `flutter test`: 36 test geçiyor (saklama, tekrar, soru üretimi, istatistik, ekran akışları).
 - Android release paketi şu an geçici (debug) anahtarla imzalanıyor. Google Play'den önce kalıcı imza anahtarı gerekir.
 - README, PRD ve UAT hâlâ sadeleştirme öncesi arayüzü anlatıyor.
-- Sorun 1-3 düzeltildi (31 Aralık 2026). Okunamayan dosyanın üzerine yazılmıyor, `DataRecoveryView` açılıyor.
+- Sorun 1-3 iki sürümde, 4 ve 5 (tekrar mantığı ve soru seçimi) yalnızca Flutter sürümünde düzeltildi (31 Aralık 2026). Okunamayan dosyanın üzerine yazılmıyor, `DataRecoveryView` açılıyor.
 - `docs/03_TEST_AND_RELEASE_NOTES.md` içindeki 8 "PASS" sonucu doğrulanmadı.
 
 ## Bilinen sorunlar (kod okunarak bulundu, önce tekrar üret)
-4. **Tekrar mantığı:** Test cevapları, kelimenin tekrar günü gelmemiş olsa da seviyeyi artırıyor. Aynı gün 5 doğru cevap kelimeyi seviye 5'e (30 gün) çıkarıyor.
-5. **Soru seçimi:** `wrongCount` doğru cevaplarla azalmıyor ve `prioritizeBySRS` önce ona baktığı için hep aynı kelimeler geliyor.
 6. **Örnek içerik:** Sadece 23 kelime var. Yeni eklenen örnekler sıfır ilerlemeyle geliyor.
 7. **Doküman:** Metinlerde "SM-2" yazıyor, kod sabit aralıklı Leitner kullanıyor (1, 3, 7, 14, 30 gün).
 
 ## Sıradaki adımlar
-1. Sorun 4 ve 5 için çözümü kullanıcıya öner, onaydan sonra uygula ve test et.
-2. Benchmarking ve kullanıcı araştırması ayrı yürüyor. Sonuçları `docs/` altına gelecek ve PRD'yi güncelleyecek.
-3. UAT senaryolarını gerçek cihazda dene, sonuçları kaydet.
+1. Benchmarking ve kullanıcı araştırması ayrı yürüyor. Sonuçları `docs/` altına gelecek ve PRD'yi güncelleyecek.
+2. UAT senaryolarını gerçek cihazda dene, sonuçları kaydet.
