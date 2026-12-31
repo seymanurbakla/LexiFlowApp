@@ -1,0 +1,138 @@
+import 'dart:io';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lexiflow/app_scope.dart';
+import 'package:lexiflow/main.dart';
+import 'package:lexiflow/settings.dart';
+import 'package:lexiflow/speech.dart';
+import 'package:lexiflow/stats.dart';
+import 'package:lexiflow/storage.dart';
+import 'package:lexiflow/study_set_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  late Directory directory;
+  late StudySetStore store;
+
+  setUp(() => directory = Directory.systemTemp.createTempSync('lexiflow_app_test'));
+  tearDown(() => directory.deleteSync(recursive: true));
+
+  Future<void> start(WidgetTester tester, {Size size = const Size(390, 844), double textScale = 1}) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final settings = AppSettings(prefs)..language = AppLanguage.turkish;
+    store = StudySetStore(SetStorage(directory));
+    await tester.pumpWidget(
+      AppScope(
+        store: store,
+        stats: StudyStats(prefs),
+        settings: settings,
+        speech: Speech(settings),
+        child: const LexiFlowApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester tester, String text) async {
+    final finder = find.text(text).hitTestable().last;
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('studying a card updates the review and the progress', (tester) async {
+    await start(tester);
+    expect(find.textContaining('Bugünün tekrarı'), findsNothing);
+    await tap(tester, 'YDS Essential Vocabulary');
+    await tap(tester, 'Çalış');
+    expect(find.text('1 / 7'), findsOneWidget);
+    await tester.tap(find.byTooltip('Bilmiyorum'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Biliyorum'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 / 7'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Bugünün tekrarı: 1 kelime'), findsOneWidget);
+    await tap(tester, 'İlerleme');
+    expect(find.text('bugün doğru'), findsOneWidget);
+    expect(store.allWords.where((w) => w.masteryLevel == 1), hasLength(1));
+  });
+
+  testWidgets('a test can be finished from inside a set', (tester) async {
+    await start(tester);
+    await tap(tester, 'YDS Phrasal Verbs & Prepositions');
+    await tap(tester, 'Test');
+    expect(find.text('YDS Phrasal Verbs & Prepositions'), findsOneWidget);
+    await tap(tester, 'Testi Başlat');
+    for (var i = 1; i <= 5; i++) {
+      expect(find.text('Soru $i / 5'), findsOneWidget);
+      await tester.tap(find.text('A'));
+      await tester.pumpAndSettle();
+      await tap(tester, i < 5 ? 'Sonraki Soru' : 'Sonuçları Gör');
+    }
+    expect(find.text('Test Tamamlandı!'), findsOneWidget);
+    expect(store.allWords.where((w) => w.masteryLevel == 1 || w.wrongCount == 1), hasLength(5));
+  });
+
+  testWidgets('a new set is saved, and leaving with changes asks first', (tester) async {
+    await start(tester);
+    await tester.tap(find.byTooltip('Yeni Set'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Benim Setim');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Değişiklikler silinsin mi?'), findsOneWidget);
+    await tap(tester, 'İptal');
+    await tap(tester, 'Kelime Ekle');
+    expect(find.text('Kelimeler (1)'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(1), 'keep');
+    await tester.enterText(find.byType(TextField).at(2), 'saklamak');
+    await tester.pumpAndSettle();
+    await tap(tester, 'Kaydet');
+    expect(find.text('Benim Setim'), findsOneWidget);
+    expect(store.sets.last.cards.single.meaning, 'saklamak');
+  });
+
+  testWidgets('switching to English changes the whole app', (tester) async {
+    await start(tester);
+    await tester.tap(find.byTooltip('Ayarlar'));
+    await tester.pumpAndSettle();
+    await tap(tester, 'English');
+    expect(find.text('Settings'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('My Sets'), findsWidgets);
+  });
+
+  testWidgets('an unreadable file shows the recovery screen', (tester) async {
+    File('${directory.path}/${SetStorage.fileName}').writeAsStringSync('damaged');
+    await start(tester);
+    expect(find.text('Setlerin okunamadı'), findsOneWidget);
+    await tap(tester, 'Yeni Başla');
+    await tap(tester, 'Yeni Başla');
+    expect(find.text('YDS Essential Vocabulary'), findsOneWidget);
+  });
+
+  testWidgets('nothing overflows on a small phone with large text', (tester) async {
+    await start(tester, size: const Size(320, 568), textScale: 1.6);
+    for (final tab in ['YDS Kelimeleri', 'Test', 'İlerleme']) {
+      await tap(tester, tab);
+    }
+    await tap(tester, 'Setlerim');
+    await tap(tester, 'YDS Essential Vocabulary');
+    await tap(tester, 'Çalış');
+    await tester.tapAt(const Offset(160, 250));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+}

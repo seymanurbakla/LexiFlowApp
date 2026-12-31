@@ -1,0 +1,28 @@
+import 'package:flutter/widgets.dart';
+
+import 'settings.dart';
+import 'speech.dart';
+import 'stats.dart';
+import 'study_set_store.dart';
+
+/// Gives every screen the shared objects and rebuilds it when one of them changes.
+class AppScope extends InheritedNotifier<Listenable> {
+  AppScope({
+    super.key,
+    required this.store,
+    required this.stats,
+    required this.settings,
+    required this.speech,
+    required super.child,
+  }) : super(notifier: Listenable.merge([store, stats, settings]));
+
+  final StudySetStore store;
+  final StudyStats stats;
+  final AppSettings settings;
+  final Speech speech;
+
+  static AppScope of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppScope>()!;
+
+  /// For callbacks, where the widget must not start listening.
+  static AppScope read(BuildContext context) => context.getInheritedWidgetOfExactType<AppScope>()!;
+}
