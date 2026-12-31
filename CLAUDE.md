@@ -16,7 +16,9 @@ A'da alınan kararlar: "Bugünün tekrarı" yalnızca en az bir kez çalışılm
 
 B'de alınan kararlar: Kelimeler `app/assets/yds_words.json` içinde, internetsiz gelir. Bu sekmede çalışma ve test yoktur. Bir kelime kullanıcının herhangi bir setinde varsa (büyük/küçük harf fark etmez) tekrar eklenmez. Eklenen kelime sıfır ilerlemeyle başlar. 23 örnek kelime kaldırıldı: yeni kullanıcı boş listeyle başlar, eski kullanıcının örnek setleri durur. ÖSYM kitapçıklarından yalnızca kelime sayıldı, soru veya cümle alınmaz. Örnek cümleler özgün yazılır.
 
-Tekrar kuralları (`app/`): (1) Doğru cevap seviyeyi yalnızca kelimenin tekrar günü geldiyse yükseltir. Yanlış cevap her zaman sıfırlar. (2) Test önce günü gelenleri, sonra hiç çalışılmamışları, en son bekleyenleri sorar. Grup içi sıra rastgeledir. (3) 3+ yanlışlı kelime seviye 3'e ulaşınca "zor" listesinden çıkar, yanlış sayısı silinmez. Eski seviyeler geri alınmaz.
+Tekrar kuralları (`app/`): (1) Doğru cevap seviyeyi yalnızca kelimenin tekrar günü geldiyse yükseltir. Yanlış cevap her zaman sıfırlar. (2) Test önce günü gelenleri, sonra hiç çalışılmamışları, en son bekleyenleri sorar. Grup içi sıra rastgeledir. (3) 3+ yanlışlı kelime seviye 3'e ulaşınca "zor" listesinden çıkar, yanlış sayısı silinmez. Eski seviyeler geri alınmaz. (4) "Zor Kelimelerim"deki "Çalış", günü gelmemiş zor kelimeleri de açar. Kural 1 orada da geçerlidir.
+
+Eş anlamlılar ve kalıp, kartın arkasında ve test açıklamasında görünür (`wordDetails`, `widgets.dart`). Boş alanın başlığı da gösterilmez.
 
 ## Yapı
 - `app/`: **asıl uygulama.** Flutter ile tek kod, iki telefon. Yeni işler burada yapılır. Mantık `lib/`, ekranlar `lib/screens/`, renkler `lib/theme.dart`, testler `test/` içinde. Kelime okuma sistem sesini kullanır (`AppDelegate.swift`, `MainActivity.kt`).
@@ -45,11 +47,12 @@ Sanal Android telefonu: `emulator -avd lexiflow_pixel`. CocoaPods kurulu değil,
 - Yeni özellik eklemeden önce sor: kapsam, benchmarking ve kullanıcı araştırmasından sonra belirlenecek.
 
 ## Durum (31 Aralık 2026)
-- Aktif branch: `feat/yds-words` (`feat/flutter-app` üzerinden). O, `feat/flutter-app` ve `feat/v2-srs-quiz-analytics` push edildi, PR'ları açılmadı.
+- Aktif branch: `feat/word-details-hard-study` (`feat/yds-words` üzerinden, henüz push edilmedi). `feat/yds-words`, `feat/flutter-app` ve `feat/v2-srs-quiz-analytics` push edildi, PR'ları açılmadı.
 - Uygulama Flutter'a taşındı (React Native ve Skip ile karşılaştırılarak seçildi). Zor Mod taşınmadı, kodu ilk sürümde duruyor.
 - iPhone 17 (iOS 26.2) simülatöründe ve Android 16 (API 36) emülatöründe denendi. İlk sürümün verisi üzerine kurulumda korundu, iPhone yedeği Android'de açıldı. Gerçek cihazda, sesin duyulması ve yapay zekâ cümlesi denenmedi.
 - YDS Kelimeleri sekmesi iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe denendi: boş başlangıç, tümünü ekleme (iPhone), kalanları ve seçilenleri ekleme (Android), yeniden açılınca kaydın durması, Android'de eski setlerin güncellemede korunması.
-- `flutter test`: 42 test geçiyor (saklama, tekrar, soru üretimi, hazır kelimeler, istatistik, ekran akışları).
+- Zor kelime çalışması, kartın arkası ve test açıklaması iPhone 17 (iOS 26.2) simülatöründe denendi. Android'de denenmedi.
+- `flutter test`: 49 test geçiyor (saklama, tekrar, soru üretimi, hazır kelimeler, istatistik, ekran akışları).
 - Android release paketi şu an geçici (debug) anahtarla imzalanıyor. Google Play'den önce kalıcı imza anahtarı gerekir.
 - README, PRD ve UAT hâlâ sadeleştirme öncesi arayüzü anlatıyor.
 - Sorun 1-3 iki sürümde, 4 ve 5 (tekrar mantığı ve soru seçimi) yalnızca Flutter sürümünde düzeltildi (31 Aralık 2026). Okunamayan dosyanın üzerine yazılmıyor, `DataRecoveryView` açılıyor.
