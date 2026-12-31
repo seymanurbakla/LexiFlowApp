@@ -45,7 +45,7 @@ Sanal Android telefonu: `emulator -avd lexiflow_pixel`. CocoaPods kurulu değil,
 - Yeni özellik eklemeden önce sor: kapsam, benchmarking ve kullanıcı araştırmasından sonra belirlenecek.
 
 ## Durum (31 Aralık 2026)
-- Aktif branch: `feat/yds-words` (`feat/flutter-app` üzerinden, push edilmedi). `feat/flutter-app` ve `feat/v2-srs-quiz-analytics` push edildi, PR'ları açılmadı.
+- Aktif branch: `feat/yds-words` (`feat/flutter-app` üzerinden). O, `feat/flutter-app` ve `feat/v2-srs-quiz-analytics` push edildi, PR'ları açılmadı.
 - Uygulama Flutter'a taşındı (React Native ve Skip ile karşılaştırılarak seçildi). Zor Mod taşınmadı, kodu ilk sürümde duruyor.
 - iPhone 17 (iOS 26.2) simülatöründe ve Android 16 (API 36) emülatöründe denendi. İlk sürümün verisi üzerine kurulumda korundu, iPhone yedeği Android'de açıldı. Gerçek cihazda, sesin duyulması ve yapay zekâ cümlesi denenmedi.
 - YDS Kelimeleri sekmesi iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe denendi: boş başlangıç, tümünü ekleme (iPhone), kalanları ve seçilenleri ekleme (Android), yeniden açılınca kaydın durması, Android'de eski setlerin güncellemede korunması.
