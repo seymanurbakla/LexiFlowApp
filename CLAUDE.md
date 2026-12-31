@@ -5,14 +5,16 @@ Kullanıcıyla Türkçe konuş, teknik kavramları kısa ve sade anlat. Commit m
 
 ## Büyük resim ve kapsam
 Sade bir YDS kelime uygulaması: "Hazır YDS kelimelerinden setini kur, cümle içinde öğren, günü gelince tekrar et."
-- **A) Sadeleştirme (ŞİMDİ):** 4 sekme, her sekme tek bir soruya cevap verir: Setlerim (bugün ne çalışacağım?), YDS Kelimeleri (yeni kelimeyi nereden bulurum?), Test (ne kadar biliyorum?), İlerleme (ne durumdayım?). Aynı bilgi veya işlem iki yerde durmaz. Zor Mod (yapay zekâ testi) arayüzde yok, ama servis kodları ve veri alanları silinmez.
-- **B) YDS Kelimeleri:** Temel/Orta/İleri hazır setler. Setin tümü veya seçilen kelimeler kullanıcının setine eklenir.
+- **A) Sadeleştirme (yapıldı):** 4 sekme, her sekme tek bir soruya cevap verir: Setlerim (bugün ne çalışacağım?), YDS Kelimeleri (yeni kelimeyi nereden bulurum?), Test (ne kadar biliyorum?), İlerleme (ne durumdayım?). Aynı bilgi veya işlem iki yerde durmaz. Zor Mod (yapay zekâ testi) arayüzde yok, ama servis kodları ve veri alanları silinmez.
+- **B) YDS Kelimeleri (ŞİMDİ):** Temel/Orta/İleri hazır setler. Setin tümü veya seçilen kelimeler kullanıcının setine eklenir. İlk 60 kelime eklendi (seviye başına 20), hedef 300. Yeni kelimeler `docs/yds-kelime-sayimi.csv` içinden seçilir ve uygulamaya girmeden önce kullanıcı onaylar.
 - **C) Sıfırdan set:** Örnek cümle önce hazır listeden, yoksa yapay zekâdan gelir ve kaydedilir.
 - **D) Diğer özellikler:** Yalnızca kullanıcı ihtiyacı kanıtlanırsa.
 
 Kullanıcı istemeden sonraki adıma geçme. Anlatırken bütünden parçaya git: önce büyük resim, sonra hangi adımda olduğumuz, sonra detay.
 
 A'da alınan kararlar: "Bugünün tekrarı" yalnızca en az bir kez çalışılmış ve günü gelmiş kelimeleri sayar. Yeni kelimeler setteki "Çalış" ile başlar. Uygulamada tek bir test vardır (`TestSetupView` → `YDSQuizView`): önce kelimeler ve soru türü seçilir. Setin içindeki "Test" aynı ekranı o set seçili açar. Renkler tek yerde, `Theme.swift` içinde durur (gece mavisi ve şeftali). Yeşil ve kırmızı yalnızca doğru ve yanlış cevap içindir. "Hata Oranı %" grafiği uydurma katsayılarla hesaplandığı için gösterilmez.
+
+B'de alınan kararlar: Kelimeler `app/assets/yds_words.json` içinde, internetsiz gelir. Bu sekmede çalışma ve test yoktur. Bir kelime kullanıcının herhangi bir setinde varsa (büyük/küçük harf fark etmez) tekrar eklenmez. Eklenen kelime sıfır ilerlemeyle başlar. 23 örnek kelime kaldırıldı: yeni kullanıcı boş listeyle başlar, eski kullanıcının örnek setleri durur. ÖSYM kitapçıklarından yalnızca kelime sayıldı, soru veya cümle alınmaz. Örnek cümleler özgün yazılır.
 
 Tekrar kuralları (`app/`): (1) Doğru cevap seviyeyi yalnızca kelimenin tekrar günü geldiyse yükseltir. Yanlış cevap her zaman sıfırlar. (2) Test önce günü gelenleri, sonra hiç çalışılmamışları, en son bekleyenleri sorar. Grup içi sıra rastgeledir. (3) 3+ yanlışlı kelime seviye 3'e ulaşınca "zor" listesinden çıkar, yanlış sayısı silinmez. Eski seviyeler geri alınmaz.
 
@@ -43,17 +45,17 @@ Sanal Android telefonu: `emulator -avd lexiflow_pixel`. CocoaPods kurulu değil,
 - Yeni özellik eklemeden önce sor: kapsam, benchmarking ve kullanıcı araştırmasından sonra belirlenecek.
 
 ## Durum (31 Aralık 2026)
-- Aktif branch: `feat/flutter-app` (`feat/simplify-ui` commit'lerini de içerir). O ve `feat/v2-srs-quiz-analytics` push edildi, PR'ları açılmadı.
+- Aktif branch: `feat/yds-words` (`feat/flutter-app` üzerinden, push edilmedi). `feat/flutter-app` ve `feat/v2-srs-quiz-analytics` push edildi, PR'ları açılmadı.
 - Uygulama Flutter'a taşındı (React Native ve Skip ile karşılaştırılarak seçildi). Zor Mod taşınmadı, kodu ilk sürümde duruyor.
 - iPhone 17 (iOS 26.2) simülatöründe ve Android 16 (API 36) emülatöründe denendi. İlk sürümün verisi üzerine kurulumda korundu, iPhone yedeği Android'de açıldı. Gerçek cihazda, sesin duyulması ve yapay zekâ cümlesi denenmedi.
-- `flutter test`: 36 test geçiyor (saklama, tekrar, soru üretimi, istatistik, ekran akışları).
+- YDS Kelimeleri sekmesi iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe denendi: boş başlangıç, tümünü ekleme (iPhone), kalanları ve seçilenleri ekleme (Android), yeniden açılınca kaydın durması, Android'de eski setlerin güncellemede korunması.
+- `flutter test`: 42 test geçiyor (saklama, tekrar, soru üretimi, hazır kelimeler, istatistik, ekran akışları).
 - Android release paketi şu an geçici (debug) anahtarla imzalanıyor. Google Play'den önce kalıcı imza anahtarı gerekir.
 - README, PRD ve UAT hâlâ sadeleştirme öncesi arayüzü anlatıyor.
 - Sorun 1-3 iki sürümde, 4 ve 5 (tekrar mantığı ve soru seçimi) yalnızca Flutter sürümünde düzeltildi (31 Aralık 2026). Okunamayan dosyanın üzerine yazılmıyor, `DataRecoveryView` açılıyor.
 - `docs/03_TEST_AND_RELEASE_NOTES.md` içindeki 8 "PASS" sonucu doğrulanmadı.
 
 ## Bilinen sorunlar (kod okunarak bulundu, önce tekrar üret)
-6. **Örnek içerik:** Sadece 23 kelime var. Yeni eklenen örnekler sıfır ilerlemeyle geliyor.
 7. **Doküman:** Metinlerde "SM-2" yazıyor, kod sabit aralıklı Leitner kullanıyor (1, 3, 7, 14, 30 gün).
 
 ## Sıradaki adımlar

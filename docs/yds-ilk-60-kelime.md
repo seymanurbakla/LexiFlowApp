@@ -1,6 +1,6 @@
 # İlk 60 YDS kelimesi
 
-Durum: kelime seçimi onaylandı (31 Aralık 2026). Örnek cümleler, eş anlamlılar ve kalıplar kontrol bekliyor. Uygulamaya eklenmedi.
+Durum: onaylandı ve uygulamaya eklendi (31 Aralık 2026).
 
 - **Sınav:** Kelimenin geçtiği YDS oturumu sayısı (en çok 30: 17 tam kitapçık, 13 tane 8 soruluk kitapçık).
 - **Kelime sorusu:** İlk 6 sorunun (kelime soruları) şıklarında geçtiği oturum sayısı. Doğru cevap olup olmadığını göstermez.
