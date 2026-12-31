@@ -8,8 +8,8 @@ typealias FlashcardView = FlashcardCardView
 struct FlashcardSessionView: View {
     @EnvironmentObject var store: StudySetStore
     @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.dismiss) private var dismiss
     @StateObject private var viewModel: FlashcardSessionViewModel
-    @ObservedObject private var speechService = SpeechService.shared
     @State private var offset: CGSize = .zero
     @State private var flipped: Bool = false
     
@@ -24,21 +24,19 @@ struct FlashcardSessionView: View {
                     Image(systemName: "party.popper.fill")
                         .font(.system(size: 60))
                         .foregroundColor(.blue)
-                    Text(L("Bu setteki tüm tekrar kartlarını tamamladın!", "You've studied all due cards in this set!"))
+                    Text(L("Bugünlük bu kadar! Günü gelen kelime kalmadı.", "Done for today! No words are due."))
                         .font(.title2)
                         .fontWeight(.bold)
                         .multilineTextAlignment(.center)
                     
-                    Button(L("Kartları Sıfırla", "Reset Flashcards")) {
-                        withAnimation {
-                            viewModel.resetProgress()
-                        }
+                    Button(L("Tamam", "Done")) {
+                        dismiss()
                     }
                     .buttonStyle(.borderedProminent)
                 }
                 .padding()
             } else {
-                // Progress Counter & Accent Pill Centered
+                // Progress Counter
                 HStack {
                     Spacer()
                     Text("\(viewModel.currentIndex + 1) / \(viewModel.totalCardsInRound)")
@@ -181,39 +179,10 @@ struct FlashcardSessionView: View {
                 .padding(.bottom, 15)
             }
         }
-        .navigationTitle(L("Kelime Kartları", "Flashcards"))
+        .navigationTitle(L("Çalış", "Study"))
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear {
             SpeechService.shared.stopSpeaking()
-        }
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                HStack(spacing: 10) {
-                    Menu {
-                        Picker(L("Aksan Seçimi", "Accent"), selection: $speechService.selectedAccent) {
-                            ForEach(SpeechAccent.allCases) { accent in
-                                Text(accent.displayName).tag(accent)
-                            }
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "speaker.wave.2.circle.fill")
-                            Text(speechService.selectedAccent.shortTitle)
-                                .font(.caption.weight(.bold))
-                        }
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color.blue.opacity(0.12))
-                        .clipShape(Capsule())
-                    }
-                    
-                    Button(L("Sıfırla", "Reset")) {
-                        withAnimation {
-                            viewModel.resetProgress()
-                        }
-                    }
-                }
-            }
         }
     }
     
@@ -267,20 +236,6 @@ struct FlashcardCardView: View {
     @Binding var flipped: Bool
     @ObservedObject private var speechService = SpeechService.shared
     
-    private var trimmedCollocation: String? {
-        guard let collocation = card.collocation?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !collocation.isEmpty else {
-            return nil
-        }
-        return collocation
-    }
-    
-    private var cleanedSynonyms: [String] {
-        card.synonyms
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-    }
-    
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -288,38 +243,6 @@ struct FlashcardCardView: View {
                 .shadow(radius: 5)
             
             VStack(spacing: 12) {
-                // Top Header Bar: Part of Speech Badge & SRS Status
-                HStack(spacing: 8) {
-                    PartOfSpeechBadge(category: card.partOfSpeech)
-                    
-                    if card.isLeech {
-                        HStack(spacing: 4) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.system(size: 10, weight: .bold))
-                            Text(L("Zor Kelime", "Hard"))
-                                .font(.caption2.weight(.semibold))
-                        }
-                        .foregroundColor(.red)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color.red.opacity(0.12))
-                        .clipShape(Capsule())
-                    }
-                    
-                    Spacer()
-                    
-                    // Minimalist SRS Mastery Dots (0-5)
-                    HStack(spacing: 4) {
-                        ForEach(1...5, id: \.self) { level in
-                            Circle()
-                                .fill(level <= card.masteryLevel ? Color.green : Color.secondary.opacity(0.25))
-                                .frame(width: 6, height: 6)
-                        }
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 18)
-                
                 Spacer()
                 
                 if !flipped {
@@ -344,18 +267,6 @@ struct FlashcardCardView: View {
                             .buttonStyle(PlainButtonStyle())
                         }
                         .padding(.horizontal)
-                        
-                        // Collocation Badge (if present)
-                        if let collocation = trimmedCollocation {
-                            CollocationBadge(collocation: collocation)
-                                .padding(.horizontal, 16)
-                        }
-                        
-                        // Synonyms Tags (if present)
-                        if !cleanedSynonyms.isEmpty {
-                            SynonymsTagRow(synonyms: cleanedSynonyms)
-                                .padding(.horizontal, 16)
-                        }
                     }
                 } else {
                     VStack(spacing: 12) {
@@ -378,16 +289,6 @@ struct FlashcardCardView: View {
                             .buttonStyle(PlainButtonStyle())
                         }
                         .padding(.horizontal)
-                        
-                        if let collocation = trimmedCollocation {
-                            CollocationBadge(collocation: collocation)
-                                .padding(.horizontal, 16)
-                        }
-                        
-                        if !cleanedSynonyms.isEmpty {
-                            SynonymsTagRow(synonyms: cleanedSynonyms)
-                                .padding(.horizontal, 16)
-                        }
                         
                         if !card.exampleSentence.isEmpty {
                             Divider()
@@ -441,7 +342,7 @@ struct FlashcardCardView: View {
     }
 }
 
-// MARK: - Minimalist Badge Components
+// MARK: - Badge used by the hidden quiz and analytics screens
 
 struct PartOfSpeechBadge: View {
     let category: WordCategory
@@ -467,55 +368,5 @@ struct PartOfSpeechBadge: View {
             .padding(.vertical, 4)
             .background(badgeColor.opacity(0.12))
             .clipShape(Capsule())
-    }
-}
-
-struct CollocationBadge: View {
-    let collocation: String
-    
-    var body: some View {
-        HStack(spacing: 5) {
-            Image(systemName: "link")
-                .font(.system(size: 11, weight: .semibold))
-            Text(collocation)
-                .font(.caption.weight(.medium))
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
-        }
-        .foregroundColor(.primary.opacity(0.8))
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color(UIColor.tertiarySystemFill))
-        )
-    }
-}
-
-struct SynonymsTagRow: View {
-    let synonyms: [String]
-    
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                ForEach(synonyms, id: \.self) { synonym in
-                    HStack(spacing: 3) {
-                        Text("≈")
-                            .font(.caption2.bold())
-                            .foregroundColor(.secondary)
-                        Text(synonym)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 4)
-                    .background(
-                        Capsule()
-                            .strokeBorder(Color.secondary.opacity(0.25), lineWidth: 1)
-                            .background(Capsule().fill(Color(UIColor.systemBackground).opacity(0.6)))
-                    )
-                }
-            }
-        }
     }
 }
