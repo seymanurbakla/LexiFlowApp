@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_scope.dart';
+import 'open_test.dart';
 import 'screens/progress_screen.dart';
 import 'screens/recovery_screen.dart';
 import 'screens/sets_screen.dart';
@@ -22,7 +23,7 @@ import 'yds_catalog.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // No prefix and the same folder as the first iOS version, so an update keeps the user's data.
-  SharedPreferences.setPrefix('', allowList: {...StudyStats.keys, ...AppSettings.keys});
+  SharedPreferences.setPrefix('', allowList: {...StudyStats.keys, ...AppSettings.keys, ...OpenTest.keys});
   final prefs = await SharedPreferences.getInstance();
   final support = await getApplicationSupportDirectory();
   final settings = AppSettings(prefs);
@@ -32,6 +33,7 @@ Future<void> main() async {
       store: StudySetStore(SetStorage(Directory('${support.path}/AppStorage'))),
       stats: StudyStats(prefs),
       settings: settings,
+      openTest: OpenTest(prefs),
       speech: Speech(settings),
       catalog: catalog,
       child: const LexiFlowApp(),

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexiflow/flashcard_session.dart';
 import 'package:lexiflow/models.dart';
+import 'package:lexiflow/open_test.dart';
 import 'package:lexiflow/quiz_generator.dart';
 import 'package:lexiflow/quiz_session.dart';
 import 'package:lexiflow/settings.dart';
@@ -314,6 +315,68 @@ void main() {
     expect(session.percent, 100);
     session.restart();
     expect(session.questions, hasLength(3));
+  });
+
+  group('an open test', () {
+    Future<OpenTest> openTest([Map<String, Object> saved = const {}]) async {
+      SharedPreferences.setMockInitialValues(saved);
+      return OpenTest(await SharedPreferences.getInstance());
+    }
+
+    test('keeps every question and answer', () async {
+      final saved = await openTest();
+      expect(saved.restore(words), isNull);
+      for (final mode in QuizMode.values) {
+        final session = QuizSession(pool: words, mode: mode);
+        final first = session.answer(session.question.correctAnswer)!;
+        session.next();
+        final second = session.answer(
+          session.question.options.firstWhere((o) => o != session.question.correctAnswer),
+        )!;
+        saved.save(session);
+        final now = [for (final w in words) w.id == first.id ? first : (w.id == second.id ? second : w)];
+        final restored = saved.restore(now)!;
+        expect((restored.mode, restored.index, restored.score, restored.isAnswered), (mode, 2, 1, false));
+        expect(restored.wrongWords.single.wrongCount, 1);
+        expect(restored.pool.map((w) => w.id), session.pool.map((w) => w.id));
+        for (final (i, q) in restored.questions.indexed) {
+          final old = session.questions[i];
+          expect(
+            (q.word.id, q.mode, q.prompt, q.correctAnswer),
+            (old.word.id, old.mode, old.prompt, old.correctAnswer),
+          );
+          expect(q.options, old.options);
+          expect(q.optionNotes, old.optionNotes);
+        }
+      }
+    });
+
+    test('skips deleted words and counts only what is left', () async {
+      final saved = await openTest();
+      final session = QuizSession(pool: words, mode: QuizMode.meaning);
+      for (var i = 0; i < 3; i++) {
+        session.answer(session.question.correctAnswer);
+        session.next();
+      }
+      saved.save(session);
+      final asked = [for (final q in session.questions) q.word.id];
+      List<Word> without(Set<String> ids) => words.where((w) => !ids.contains(w.id)).toList();
+      final restored = saved.restore(without({asked[0], asked[3]}))!;
+      expect((restored.questions.length, restored.index, restored.score), (8, 2, 2));
+      expect(restored.question.word.id, asked[4]);
+      // All the open questions are gone: only the results are left.
+      final done = saved.restore(without(asked.skip(3).toSet()))!;
+      expect((done.isFinished, done.score, done.percent), (true, 3, 100));
+      expect(saved.restore(without(asked.toSet())), isNull);
+      saved.clear();
+      expect(saved.restore(words), isNull);
+    });
+
+    test('unreadable data counts as no test', () async {
+      for (final text in ['', '{', '[]', '{"mode":"other"}', '{"mode":"cloze","pool":[],"questions":[]}']) {
+        expect((await openTest({OpenTest.key: text})).restore(words), isNull, reason: text);
+      }
+    });
   });
 
   test('due reviews all come first, then new words up to the limit', () {
