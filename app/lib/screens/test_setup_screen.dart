@@ -28,7 +28,7 @@ class _TestSetupScreenState extends State<TestSetupScreen> {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final store = scope.store;
-    final saved = scope.openTest.restore(store.allWords);
+    final saved = scope.openTest.restore(store.allWords, scope.testSentences);
     final p = Palette.of(context);
     final chosen = store.sets.where((s) => _setIds.contains(s.id)).toList();
     final words = [for (final set in chosen.isEmpty ? store.sets : chosen) ...set.cards];
@@ -118,7 +118,7 @@ class _TestSetupScreenState extends State<TestSetupScreen> {
                 : () => open(
                     context,
                     QuizScreen(
-                      session: QuizSession(pool: words, mode: _mode),
+                      session: QuizSession(pool: words, mode: _mode, sentences: scope.testSentences),
                     ),
                   ),
             child: Text(L('Testi Başlat', 'Start Test')),

@@ -1,17 +1,19 @@
 import 'models.dart';
 import 'quiz_generator.dart';
 import 'srs_engine.dart';
+import 'test_sentence.dart';
 
 class QuizSession {
-  QuizSession({required this.pool, required this.mode}) {
+  QuizSession({required this.pool, required this.mode, this.sentences = const TestSentences()}) {
     _start(pool);
   }
 
-  QuizSession._(this.pool, this.mode);
+  QuizSession._(this.pool, this.mode, this.sentences);
 
   /// Words the questions and the wrong options come from.
   List<Word> pool;
   final QuizMode mode;
+  final TestSentences sentences;
 
   List<QuizQuestion> questions = [];
   List<Word> wrongWords = [];
@@ -70,6 +72,7 @@ class QuizSession {
           'options': q.options,
           'correctAnswer': q.correctAnswer,
           'optionNotes': q.optionNotes,
+          ...?q.sentence?.toJson(),
           if (i < answers.length) 'answer': answers[i],
         },
     ],
@@ -77,11 +80,17 @@ class QuizSession {
 
   /// Continues a saved test at its first open question, or at the results if there is none.
   /// Uses the words as they are now and skips the questions of deleted ones. Returns null if none is left.
-  static QuizSession? fromJson(Map<String, dynamic> json, List<Word> words) {
+  static QuizSession? fromJson(
+    Map<String, dynamic> json,
+    List<Word> words, [
+    TestSentences sentences = const TestSentences(),
+  ]) {
     final byId = {for (final w in words) w.id: w};
-    final session = QuizSession._([
-      for (final id in json['pool'] as List) ?byId[id],
-    ], QuizMode.values.byName(json['mode'] as String))..isRetry = json['isRetry'] == true;
+    final session = QuizSession._(
+      [for (final id in json['pool'] as List) ?byId[id]],
+      QuizMode.values.byName(json['mode'] as String),
+      sentences,
+    )..isRetry = json['isRetry'] == true;
     for (final saved in (json['questions'] as List).cast<Map<String, dynamic>>()) {
       final word = byId[saved['word']];
       if (word == null) continue;
@@ -92,6 +101,7 @@ class QuizSession {
         options: (saved['options'] as List).cast<String>().toList(),
         correctAnswer: saved['correctAnswer'] as String,
         optionNotes: (saved['optionNotes'] as Map).cast<String, String>(),
+        sentence: TestSentence.fromJson(saved),
       );
       session.questions.add(question);
       if (saved['answer'] case final String answer) {
@@ -107,7 +117,7 @@ class QuizSession {
 
   void _start(List<Word> words, {bool isRetry = false}) {
     this.isRetry = isRetry;
-    questions = QuizGenerator.generate(words, mode: mode, distractorPool: pool);
+    questions = QuizGenerator.generate(words, mode: mode, distractorPool: pool, sentences: sentences);
     wrongWords = [];
     answers = [];
     index = 0;

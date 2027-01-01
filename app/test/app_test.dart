@@ -23,6 +23,7 @@ void main() {
   late StudyStats stats;
   late AppSettings settings;
   late OpenTest openTest;
+  final ydsWords = File('assets/yds_words.json').readAsStringSync();
 
   setUp(() => directory = Directory.systemTemp.createTempSync('lexiflow_app_test'));
   tearDown(() => directory.deleteSync(recursive: true));
@@ -59,7 +60,8 @@ void main() {
         settings: settings,
         openTest: openTest,
         speech: Speech(settings),
-        catalog: parseYdsCatalog(File('assets/yds_words.json').readAsStringSync()),
+        catalog: parseYdsCatalog(ydsWords),
+        testSentences: parseTestSentences(ydsWords),
         child: const LexiFlowApp(),
       ),
     );
@@ -389,6 +391,50 @@ void main() {
     expect(find.text('Testi Başlat'), findsOneWidget);
     expect(find.textContaining('Son testin'), findsNothing);
     expect(find.textContaining('Devam et'), findsNothing);
+  });
+
+  testWidgets('a test asks a different sentence than the card and explains its words', (tester) async {
+    // Words added before the test sentences existed have no sign of them in the saved set.
+    final word = parseYdsCatalog(ydsWords).first.words.firstWhere((w) => w.word == 'unless').asNew();
+    await start(
+      tester,
+      size: const Size(320, 568),
+      textScale: 1.6,
+      sets: [
+        StudySet(title: 'Set', cards: [word]),
+      ],
+    );
+    await tap(tester, 'Test');
+    await tester.scrollUntilVisible(
+      find.text('Testi Başlat'),
+      100,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    await tap(tester, 'Testi Başlat');
+    expect(
+      find.text('Most plants soon die boşluk they get enough water and sunlight.', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.text('Cümledeki önemli kelimeler', skipOffstage: false), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('unless'),
+      100,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    await tester.ensureVisible(find.text('unless'));
+    await tester.pumpAndSettle();
+    await tap(tester, 'unless');
+    for (final text in [
+      'Most plants soon die unless they get enough water and sunlight. '
+          '(Çoğu bitki, yeterince su ve güneş ışığı almazsa kısa sürede ölür.)',
+      'Cümledeki önemli kelimeler',
+      'plant: bitki',
+      'sunlight: güneş ışığı',
+    ]) {
+      expect(find.text(text, findRichText: true, skipOffstage: false), findsOneWidget, reason: text);
+    }
+    expect(find.text(word.exampleSentence, skipOffstage: false), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the progress shows test accuracy by type, without the retry round', (tester) async {

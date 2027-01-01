@@ -4,12 +4,14 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexiflow/models.dart';
 import 'package:lexiflow/quiz_generator.dart';
+import 'package:lexiflow/quiz_session.dart';
 import 'package:lexiflow/yds_catalog.dart';
 
 void main() {
   final json = File('assets/yds_words.json').readAsStringSync();
   final catalog = parseYdsCatalog(json);
   final words = [for (final set in catalog) ...set.words];
+  final sentences = parseTestSentences(json);
 
   test('every level has sets of 20 words', () {
     expect(catalog.map((s) => s.level).toSet(), YdsLevel.values.toSet());
@@ -38,6 +40,67 @@ void main() {
     expect(words.map((w) => w.word).toSet(), hasLength(words.length));
   });
 
+  test('every word has a complete test sentence of its own', () {
+    final seen = <String>{for (final w in words) w.englishSentence};
+    for (final w in words) {
+      final sentence = sentences[w]!;
+      expect(sentence.text, matches(RegExp(r'^[^()]+[.?!] \([^()]+[.?!]\)$')), reason: w.word);
+      expect(seen.add(sentence.english), isTrue, reason: w.word);
+      expect(
+        QuizGenerator.blank.allMatches(QuizGenerator.maskWord(w.word, sentence.english)!),
+        hasLength(1),
+        reason: w.word,
+      );
+      expect(sentence.keyWords.length, inInclusiveRange(2, 3), reason: w.word);
+      for (final MapEntry(key: word, value: meaning) in sentence.keyWords.entries) {
+        expect(QuizGenerator.maskWord(word, sentence.english), isNotNull, reason: '${w.word}: $word');
+        expect(word, isNot(w.word));
+        expect(meaning.trim(), isNotEmpty, reason: '${w.word}: $word');
+      }
+    }
+  });
+
+  test('fill-in-the-blank questions use the test sentence, also for words added earlier', () {
+    final own = Word(
+      word: 'zebra',
+      meaning: 'zebra',
+      exampleSentence: 'A zebra has stripes. (Zebra çizgilidir.)',
+    );
+    final verb = Word(
+      word: 'Access',
+      meaning: 'erişmek',
+      partOfSpeech: WordCategory.verb,
+      exampleSentence: 'You can access the file here. (Dosyaya buradan erişebilirsin.)',
+    );
+    final added = words.take(5).map((w) => Word.fromJson(w.toJson())).toList();
+    List<QuizQuestion> ask(QuizMode mode) =>
+        QuizGenerator.generate([...added, own, verb], mode: mode, sentences: sentences);
+    for (final q in ask(QuizMode.cloze)) {
+      if (added.contains(q.word)) {
+        expect(q.sentence, same(sentences[q.word]));
+        expect(q.prompt, QuizGenerator.maskWord(q.word.word, sentences[q.word]!.english));
+      } else {
+        // No test sentence, or one for another word type.
+        expect(q.sentence, isNull);
+        expect(q.prompt, QuizGenerator.maskWord(q.word.word, q.word.englishSentence));
+      }
+    }
+    for (final mode in [QuizMode.synonym, QuizMode.meaning]) {
+      expect(ask(mode).map((q) => q.sentence), everyElement(isNull));
+    }
+  });
+
+  test('a continued test and its next round keep the test sentences', () {
+    final session = QuizSession(pool: words.take(4).toList(), mode: QuizMode.cloze, sentences: sentences);
+    final saved = jsonDecode(jsonEncode(session.toJson())) as Map<String, dynamic>;
+    final restored = QuizSession.fromJson(saved, words, sentences)!;
+    for (final (i, q) in restored.questions.indexed) {
+      expect(q.sentence!.toJson(), session.questions[i].sentence!.toJson());
+    }
+    restored.restart();
+    expect(restored.questions.map((q) => q.sentence), everyElement(isNotNull));
+  });
+
   test('no wrong option fits as well as the answer, even over all sets', () {
     final byName = {for (final w in words) w.word: w};
     for (final mode in QuizMode.values) {
@@ -57,7 +120,12 @@ void main() {
   test('every word can be asked in every question type', () {
     for (final set in catalog) {
       for (final mode in QuizMode.values) {
-        final questions = QuizGenerator.generate(set.words, mode: mode, count: set.words.length);
+        final questions = QuizGenerator.generate(
+          set.words,
+          mode: mode,
+          count: set.words.length,
+          sentences: sentences,
+        );
         for (final q in questions) {
           expect(q.mode, mode, reason: q.word.word);
           expect(q.options.toSet(), hasLength(4), reason: q.word.word);

@@ -1,5 +1,6 @@
 import 'models.dart';
 import 'settings.dart';
+import 'test_sentence.dart';
 
 enum QuizMode {
   cloze,
@@ -21,6 +22,7 @@ class QuizQuestion {
     required this.options,
     required this.correctAnswer,
     this.optionNotes = const {},
+    this.sentence,
   });
 
   final Word word;
@@ -31,6 +33,9 @@ class QuizQuestion {
 
   /// What each option means, for after the answer. An option without a known meaning is left out.
   final Map<String, String> optionNotes;
+
+  /// The sentence in the prompt, if it is not the one on the card.
+  final TestSentence? sentence;
 }
 
 /// An option and what it means.
@@ -44,6 +49,7 @@ abstract final class QuizGenerator {
     required QuizMode mode,
     int count = 10,
     List<Word>? distractorPool,
+    TestSentences sentences = const TestSentences(),
   }) {
     var pool = words;
     if (mode == QuizMode.synonym) {
@@ -51,7 +57,7 @@ abstract final class QuizGenerator {
       if (withSynonyms.isNotEmpty) pool = withSynonyms;
     }
     final others = distractorPool ?? words;
-    return [for (final word in prioritize(pool).take(count)) _build(word, mode, others)];
+    return [for (final word in prioritize(pool).take(count)) _build(word, mode, others, sentences[word])];
   }
 
   static Set<String> _names(Word word) => {
@@ -68,7 +74,7 @@ abstract final class QuizGenerator {
 
   /// The word itself and the words linked to it by a synonym would also be right, so neither they nor their
   /// synonyms can be wrong options.
-  static QuizQuestion _build(Word word, QuizMode mode, List<Word> words) {
+  static QuizQuestion _build(Word word, QuizMode mode, List<Word> words, TestSentence? sentence) {
     final names = _names(word);
     final pool = <Word>[];
     final close = {...names};
@@ -81,16 +87,17 @@ abstract final class QuizGenerator {
       }
     }
     return switch (mode) {
-      QuizMode.cloze => _cloze(word, pool, close) ?? _meaning(word, pool),
+      QuizMode.cloze => _cloze(word, pool, close, sentence) ?? _meaning(word, pool),
       QuizMode.synonym => _synonym(word, pool, close) ?? _meaning(word, pool),
       QuizMode.meaning => _meaning(word, pool),
     };
   }
 
-  static QuizQuestion? _cloze(Word word, List<Word> pool, Set<String> close) {
+  static QuizQuestion? _cloze(Word word, List<Word> pool, Set<String> close, TestSentence? sentence) {
     // Only the English part is shown, the translation would give the answer away.
-    final masked = maskWord(word.word, word.englishSentence);
-    if (masked == null) return null;
+    final masked = maskWord(word.word, sentence?.english ?? word.englishSentence);
+    // Words without a test sentence use the one on the card.
+    if (masked == null) return sentence == null ? null : _cloze(word, pool, close, null);
     // Every option is lowercase, so capital letters do not give the answer away.
     final answer = word.word.trim().toLowerCase();
     String lower(Word w) => w.word.trim().toLowerCase();
@@ -108,6 +115,7 @@ abstract final class QuizGenerator {
         [for (final w in pool) (lower(w), w.meaning)],
       ],
       forbidden: close,
+      sentence: sentence,
     );
   }
 
@@ -160,6 +168,7 @@ abstract final class QuizGenerator {
     _Option answer,
     List<List<_Option>> sources, {
     Set<String> forbidden = const {},
+    TestSentence? sentence,
   }) {
     final seen = {answer.$1.trim().toLowerCase(), ...forbidden};
     final options = [answer];
@@ -175,6 +184,7 @@ abstract final class QuizGenerator {
       mode: mode,
       prompt: prompt,
       correctAnswer: answer.$1,
+      sentence: sentence,
       options: [for (final (text, _) in options) text],
       optionNotes: {
         for (final (text, note) in options)
