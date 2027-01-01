@@ -1,6 +1,6 @@
 # Üçüncü 60 YDS kelimesi
 
-Durum: **onay bekliyor**, uygulamaya eklenmedi (1 Ocak 2027).
+Durum: kullanıcı onayladı, uygulamaya eklendi (1 Ocak 2027).
 
 - **Sınav:** Kelimenin geçtiği YDS oturumu sayısı (en çok 30: 17 tam kitapçık, 13 tane 8 soruluk kitapçık).
 - **Kelime sorusu:** İlk 6 sorunun (kelime soruları) şıklarında geçtiği oturum sayısı. Doğru cevap olup olmadığını göstermez.
