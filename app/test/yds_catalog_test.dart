@@ -38,6 +38,22 @@ void main() {
     expect(words.map((w) => w.word).toSet(), hasLength(words.length));
   });
 
+  test('no wrong option fits as well as the answer, even over all sets', () {
+    final byName = {for (final w in words) w.word: w};
+    for (final mode in QuizMode.values) {
+      for (final q in QuizGenerator.generate(words, mode: mode, count: words.length)) {
+        final names = {q.word.word, ...q.word.synonyms};
+        for (final option in q.options.where((o) => o != q.correctAnswer)) {
+          final other = byName[option];
+          expect(names, isNot(contains(option)), reason: q.word.word);
+          if (other != null) {
+            expect(names.intersection({other.word, ...other.synonyms}), isEmpty, reason: q.word.word);
+          }
+        }
+      }
+    }
+  });
+
   test('every word can be asked in every question type', () {
     for (final set in catalog) {
       for (final mode in QuizMode.values) {

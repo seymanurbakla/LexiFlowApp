@@ -163,6 +163,32 @@ void main() {
       }
     });
 
+    test('a word with a shared meaning is never a wrong option', () {
+      Word word(String name, String meaning, List<String> synonyms) => Word(
+        word: name,
+        meaning: meaning,
+        synonyms: synonyms,
+        partOfSpeech: WordCategory.preposition,
+        exampleSentence: 'The match was stopped $name heavy rain.',
+      );
+      final pool = [
+        word('due to', 'nedeniyle', ['because of']),
+        // Linked only through a shared synonym, and only from one side.
+        word('on account of', 'yüzünden', ['because of']),
+        word('as a result of', 'sonucunda', ['due to']),
+        word('despite', '-e rağmen', ['in spite of']),
+      ];
+      for (final mode in QuizMode.values) {
+        for (var i = 0; i < 30; i++) {
+          final q = QuizGenerator.generate([pool.first], mode: mode, distractorPool: pool).single;
+          expect(q.options.toSet(), hasLength(4));
+          for (final close in ['on account of', 'as a result of', 'yüzünden', 'sonucunda']) {
+            expect(q.options, isNot(contains(close)), reason: mode.name);
+          }
+        }
+      }
+    });
+
     test('inflected and irregular forms are hidden', () {
       expect(QuizGenerator.maskWord('Bring about', 'It brought about change.'), 'It ________ change.');
       expect(QuizGenerator.maskWord('Mitigate', 'Mitigating risk is hard.'), '________ risk is hard.');
