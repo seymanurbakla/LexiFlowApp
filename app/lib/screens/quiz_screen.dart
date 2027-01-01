@@ -97,8 +97,10 @@ class _QuizScreenState extends State<QuizScreen> {
     return PageList(
       controller: _scroll,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        // The score moves to its own line when large text leaves no room beside it.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 12,
           children: [
             Text(
               L(
@@ -128,6 +130,7 @@ class _QuizScreenState extends State<QuizScreen> {
             child: _OptionButton(
               letter: 'ABCD'[index],
               text: option,
+              note: _session.isAnswered ? question.optionNotes[option] : null,
               state: !_session.isAnswered
                   ? _OptionState.open
                   : option == question.correctAnswer
@@ -217,10 +220,19 @@ class _QuizScreenState extends State<QuizScreen> {
 enum _OptionState { open, right, wrong, other }
 
 class _OptionButton extends StatelessWidget {
-  const _OptionButton({required this.letter, required this.text, required this.state, required this.onTap});
+  const _OptionButton({
+    required this.letter,
+    required this.text,
+    required this.note,
+    required this.state,
+    required this.onTap,
+  });
 
   final String letter;
   final String text;
+
+  /// What the option means, once the question is answered.
+  final String? note;
   final _OptionState state;
   final VoidCallback onTap;
 
@@ -249,6 +261,7 @@ class _OptionButton extends StatelessWidget {
           child: Text(letter, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         ),
         title: Text(text, style: TextStyle(color: state == _OptionState.other ? p.secondaryText : p.text)),
+        subtitle: note == null ? null : Text(note!, style: TextStyle(color: p.secondaryText)),
         trailing: switch (state) {
           _OptionState.right => Icon(
             Icons.check_circle_rounded,
