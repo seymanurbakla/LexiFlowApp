@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_scope.dart';
-import '../models.dart';
 import '../settings.dart';
+import '../stats.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'flashcard_screen.dart';
@@ -19,11 +19,7 @@ class ProgressScreen extends StatelessWidget {
     int atLevels(int from, int to) =>
         words.where((w) => w.masteryLevel >= from && w.masteryLevel <= to).length;
 
-    final types = [
-      for (final category in WordCategory.values)
-        if (words.where((w) => w.partOfSpeech == category).toList() case final list when list.isNotEmpty)
-          (category.displayName, list.fold(0, (sum, w) => sum + w.masteryLevel) * 20 / list.length),
-    ]..sort((a, b) => b.$2.compareTo(a.$2));
+    final types = scope.stats.accuracyByType;
 
     return Scaffold(
       appBar: tabBar(context, L('İlerleme', 'Progress')),
@@ -65,17 +61,35 @@ class ProgressScreen extends StatelessWidget {
               ],
             ),
             Section(
-              title: L('Hangi türde iyiyim?', 'Which word types am I good at?'),
-              footer: L(
-                'Kelimelerinin ortalama seviyesi. %100, hepsi en üst seviyede demek.',
-                'The average level of your words. 100% means all are at the top level.',
-              ),
+              title: L('Hangi türde zorlanıyorum?', 'Which word types are hard for me?'),
+              footer: types.isEmpty
+                  ? null
+                  : L(
+                      'Testlerdeki doğru cevapların. En zorlandığın tür en üstte. '
+                          'Yüzde, ${TypeAccuracy.minimum} sorudan sonra görünür.',
+                      'Your right answers in tests, hardest type first. '
+                          'The percentage appears after ${TypeAccuracy.minimum} questions.',
+                    ),
               padded: true,
               children: [
-                _Bars([
-                  for (final (name, percent) in types)
-                    _Bar(name, percent / 100, L('%${percent.round()}', '${percent.round()}%'), p.primary),
-                ]),
+                if (types.isEmpty)
+                  Text(
+                    L('Test çözdükçe burada göreceksin.', 'You will see this here as you take tests.'),
+                    style: TextStyle(color: p.secondaryText),
+                  )
+                else
+                  _Bars([
+                    for (final type in types)
+                      _Bar(
+                        type.category.displayName,
+                        type.isReliable ? type.fraction : 0,
+                        type.isReliable
+                            ? L('%${(type.fraction * 100).round()}', '${(type.fraction * 100).round()}%')
+                            : L('henüz az soru', 'too few questions yet'),
+                        p.primary,
+                        detail: L('${type.total} soru', '${type.total} asked'),
+                      ),
+                  ]),
               ],
             ),
             Section(
@@ -133,12 +147,15 @@ class _Figure extends StatelessWidget {
 }
 
 class _Bar {
-  const _Bar(this.name, this.fraction, this.label, this.color);
+  const _Bar(this.name, this.fraction, this.label, this.color, {this.detail});
 
   final String name;
   final double fraction;
   final String label;
   final Color color;
+
+  /// Shown across from the name.
+  final String? detail;
 }
 
 /// Horizontal bars with the name above and the value at the end of each bar.
@@ -158,21 +175,35 @@ class _Bars extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 4,
             children: [
-              Text(bar.name, style: const TextStyle(fontSize: 15)),
+              Row(
+                children: [
+                  Expanded(child: Text(bar.name, style: const TextStyle(fontSize: 15))),
+                  if (bar.detail case final detail?)
+                    Text(detail, style: TextStyle(fontSize: 14, color: Palette.of(context).secondaryText)),
+                ],
+              ),
               LayoutBuilder(
                 builder: (context, constraints) => Row(
                   spacing: 8,
                   children: [
-                    Container(
-                      // Leaves room for the value beside the longest bar.
-                      width: (constraints.maxWidth - 60) * bar.fraction,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        color: bar.color,
-                        borderRadius: const BorderRadius.horizontal(right: Radius.circular(4)),
+                    if (bar.fraction > 0)
+                      Container(
+                        // Leaves room for "%100" beside the longest bar, also with large text.
+                        width:
+                            (constraints.maxWidth - 8 - MediaQuery.textScalerOf(context).scale(60)) *
+                            bar.fraction,
+                        height: 16,
+                        decoration: BoxDecoration(
+                          color: bar.color,
+                          borderRadius: const BorderRadius.horizontal(right: Radius.circular(4)),
+                        ),
+                      ),
+                    Flexible(
+                      child: Text(
+                        bar.label,
+                        style: TextStyle(fontSize: 15, color: Palette.of(context).secondaryText),
                       ),
                     ),
-                    Text(bar.label, style: TextStyle(fontSize: 15, color: Palette.of(context).secondaryText)),
                   ],
                 ),
               ),

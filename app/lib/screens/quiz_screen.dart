@@ -43,6 +43,7 @@ class _QuizScreenState extends State<QuizScreen> {
     if (updated == null) return;
     _session.isCorrect ? HapticFeedback.lightImpact() : HapticFeedback.heavyImpact();
     if (_session.isCorrect) scope.stats.logCorrectAnswer();
+    if (!_session.isRetry) scope.stats.logTestAnswer(updated.partOfSpeech, isCorrect: _session.isCorrect);
     scope.store.updateWord(updated);
     scope.openTest.save(_session);
     setState(() {});

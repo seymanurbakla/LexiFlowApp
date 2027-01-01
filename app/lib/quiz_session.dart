@@ -23,6 +23,9 @@ class QuizSession {
   String? selected;
   bool isFinished = false;
 
+  /// True while the missed words are asked again, right after their answers were shown.
+  bool isRetry = false;
+
   QuizQuestion get question => questions[index];
   bool get isAnswered => selected != null;
   bool get isCorrect => selected == question.correctAnswer;
@@ -52,10 +55,11 @@ class QuizSession {
 
   void restart() => _start(pool);
 
-  void retryWrong() => _start(wrongWords);
+  void retryWrong() => _start(wrongWords, isRetry: true);
 
   Map<String, dynamic> toJson() => {
     'mode': mode.name,
+    'isRetry': isRetry,
     'pool': [for (final w in pool) w.id],
     'questions': [
       for (final (i, q) in questions.indexed)
@@ -77,7 +81,7 @@ class QuizSession {
     final byId = {for (final w in words) w.id: w};
     final session = QuizSession._([
       for (final id in json['pool'] as List) ?byId[id],
-    ], QuizMode.values.byName(json['mode'] as String));
+    ], QuizMode.values.byName(json['mode'] as String))..isRetry = json['isRetry'] == true;
     for (final saved in (json['questions'] as List).cast<Map<String, dynamic>>()) {
       final word = byId[saved['word']];
       if (word == null) continue;
@@ -101,7 +105,8 @@ class QuizSession {
     return session;
   }
 
-  void _start(List<Word> words) {
+  void _start(List<Word> words, {bool isRetry = false}) {
+    this.isRetry = isRetry;
     questions = QuizGenerator.generate(words, mode: mode, distractorPool: pool);
     wrongWords = [];
     answers = [];

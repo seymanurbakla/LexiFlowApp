@@ -351,6 +351,27 @@ void main() {
       }
     });
 
+    test('remembers that the missed words are asked again', () async {
+      final saved = await openTest();
+      final session = QuizSession(pool: words.take(2).toList(), mode: QuizMode.meaning);
+      for (var i = 0; i < 2; i++) {
+        session.answer(session.question.options.firstWhere((o) => o != session.question.correctAnswer));
+        session.next();
+      }
+      expect(session.isRetry, isFalse);
+      session
+        ..retryWrong()
+        ..answer(session.question.correctAnswer);
+      saved.save(session);
+      final restored = saved.restore(words)!;
+      expect(restored.isRetry, isTrue);
+      restored.restart();
+      expect(restored.isRetry, isFalse);
+      // A test saved before this was stored.
+      final old = session.toJson()..remove('isRetry');
+      expect(QuizSession.fromJson(old, words)!.isRetry, isFalse);
+    });
+
     test('skips deleted words and counts only what is left', () async {
       final saved = await openTest();
       final session = QuizSession(pool: words, mode: QuizMode.meaning);
@@ -447,11 +468,48 @@ void main() {
       expect(s.newWordsLeft(5), 5);
     });
 
+    test('test answers are counted by type, the hardest first', () async {
+      final s = await stats(DateTime.now);
+      expect(s.accuracyByType, isEmpty);
+      void log(WordCategory type, int right, int total) {
+        for (var i = 0; i < total; i++) {
+          s.logTestAnswer(type, isCorrect: i < right);
+        }
+      }
+
+      log(WordCategory.noun, 9, 10);
+      log(WordCategory.preposition, 9, 20);
+      log(WordCategory.verb, 0, 9);
+      log(WordCategory.adverb, 0, 2);
+      List<Object> rows(StudyStats s) => [
+        for (final t in s.accuracyByType) (t.category, t.right, t.total, t.isReliable),
+      ];
+      final expected = [
+        (WordCategory.preposition, 9, 20, true),
+        (WordCategory.noun, 9, 10, true),
+        (WordCategory.verb, 0, 9, false),
+        (WordCategory.adverb, 0, 2, false),
+      ];
+      expect(rows(s), expected);
+      expect(rows(StudyStats(await SharedPreferences.getInstance())), expected);
+      log(WordCategory.verb, 0, 1);
+      expect(s.accuracyByType.first.category, WordCategory.verb);
+    });
+
+    test('unreadable answers by type count as none and can be counted again', () async {
+      for (final text in ['', '{', '[]', '{"noun":3}', '{"noun":[1]}']) {
+        final s = await stats(DateTime.now, {'testAnswersByType': text});
+        expect(s.accuracyByType, isEmpty, reason: text);
+        s.logTestAnswer(WordCategory.noun, isCorrect: true);
+        expect(s.accuracyByType.single.total, 1, reason: text);
+      }
+    });
+
     test('every saved key may be read and written by the app', () {
       expect(AppSettings.keys, contains(AppSettings.dailyNewWordsKey));
       expect(
         StudyStats.keys,
-        containsAll(['newWordsToday', 'newWordsAllowedToday', 'lastNewWordsDateString']),
+        containsAll(['testAnswersByType', 'newWordsToday', 'newWordsAllowedToday', 'lastNewWordsDateString']),
       );
     });
 
