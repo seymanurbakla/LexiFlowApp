@@ -90,9 +90,22 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
   void _studyMore(int count) {
     AppScope.read(context).stats.allowMoreNewWords(count);
     setState(() {
-      _session = FlashcardSession(_waitingWords().take(count).toList());
+      _session = FlashcardSession((_waitingWords()..shuffle()).take(count).toList());
       _shown = _session.current;
       _label = _position;
+    });
+  }
+
+  void _shuffle() {
+    if (_isLeaving) return;
+    HapticFeedback.mediumImpact();
+    _speech.stop();
+    setState(() {
+      _session.shuffle();
+      _isFlipped = false;
+      _offset = 0;
+      _cardCount++;
+      _shown = _session.current;
     });
   }
 
@@ -106,7 +119,19 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
     final p = Palette.of(context);
     final word = _shown;
     return Scaffold(
-      appBar: AppBar(title: Text(L('Çalış', 'Study')), centerTitle: true),
+      appBar: AppBar(
+        title: Text(L('Çalış', 'Study')),
+        centerTitle: true,
+        actions: [
+          if (!_session.isFinished)
+            IconButton(
+              tooltip: L('Karıştır', 'Shuffle'),
+              onPressed: _session.remaining > 1 ? _shuffle : null,
+              icon: const Icon(Icons.shuffle_rounded),
+            ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

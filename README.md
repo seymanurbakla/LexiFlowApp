@@ -24,7 +24,7 @@ Hobi projesi ve aynı zamanda iş analizi portföyü. Uygulama henüz mağazalar
 - **Hazır YDS kelimeleri:** Temel, Orta ve İleri seviyede toplam 300 kelime. Setin tamamını ya da yalnızca seçtiklerini ekleyebilirsin.
 - **Kendi setin:** Kelimeyi, anlamını, eş anlamlılarını, kalıbını ve örnek cümlesini kendin yazabilirsin.
 - **Kartla çalışma:** Kartı çevir, biliyorsan sağa, bilmiyorsan sola kaydır. Kelimeyi ve cümleyi Amerikan veya İngiliz aksanıyla dinleyebilirsin.
-- **Üç soru türüyle test:** Boşluk doldurma, eş anlam ve anlam. Her cevaptan sonra kısa bir açıklama çıkar.
+- **Üç soru türüyle test:** Boşluk doldurma, eş anlam ve anlam. Her cevaptan sonra tüm şıkların anlamı ve kısa bir açıklama çıkar.
 - **Günlük yeni kelime sınırı:** 5, 10 veya 20. Günü gelen tekrarlar bu sınıra girmez.
 - **Zor kelimeler:** 3 veya daha çok kez yanlış yaptığın kelimeleri ayrıca çalışabilirsin.
 - **Yedekleme:** Setlerini dosya olarak dışa ve içe aktarabilirsin.
@@ -84,9 +84,9 @@ LexiFlowApp/
 
 ## Ne kadar denendi?
 
-- 57 otomatik test geçiyor (1 Ocak 2027).
+- 67 otomatik test geçiyor (2 Ocak 2027).
 - iPhone 17 simülatöründe (iOS 26.2) ve Android 16 emülatöründe denendi.
-- Gerçek telefonda, sesli okumanın duyulması ve yapay zekâ cümlesi henüz denenmedi.
+- Gerçek telefonda denendi, sesli okuma çalışıyor (2 Ocak 2027). Yapay zekâ cümlesi henüz denenmedi.
 
 ## İş analizi dokümanları
 

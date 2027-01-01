@@ -6,9 +6,10 @@ Kullanıcıyla Türkçe konuş, teknik kavramları kısa ve sade anlat. Commit m
 ## Büyük resim ve kapsam
 Sade bir YDS kelime uygulaması: "Hazır YDS kelimelerinden setini kur, cümle içinde öğren, günü gelince tekrar et."
 - **A) Sadeleştirme (yapıldı):** 4 sekme, her sekme tek bir soruya cevap verir: Setlerim (bugün ne çalışacağım?), YDS Kelimeleri (yeni kelimeyi nereden bulurum?), Test (ne kadar biliyorum?), İlerleme (ne durumdayım?). Aynı bilgi veya işlem iki yerde durmaz. Zor Mod (yapay zekâ testi) arayüzde yok, ama servis kodları ve veri alanları silinmez.
-- **B) YDS Kelimeleri (ŞİMDİ):** Temel/Orta/İleri hazır setler. Setin tümü veya seçilen kelimeler kullanıcının setine eklenir. 300 kelime hedefi tamamlandı (120 Temel, 100 Orta, 80 İleri). Kelimeler `docs/yds-kelime-sayimi.csv` içinden seçildi. İlk 180 kelimeyi kullanıcı onayladı, son 120 için kararı Claude'a bıraktı.
+- **B) YDS Kelimeleri (yapıldı):** Temel/Orta/İleri hazır setler. Setin tümü veya seçilen kelimeler kullanıcının setine eklenir. 300 kelime hedefi tamamlandı (120 Temel, 100 Orta, 80 İleri). Kelimeler `docs/yds-kelime-sayimi.csv` içinden seçildi. İlk 180 kelimeyi kullanıcı onayladı, son 120 için kararı Claude'a bıraktı.
 - **C) Sıfırdan set:** Örnek cümle önce hazır listeden, yoksa yapay zekâdan gelir ve kaydedilir.
 - **D) Diğer özellikler:** Yalnızca kullanıcı ihtiyacı kanıtlanırsa.
+- **Test ve çalışma iyileştirmeleri (ŞİMDİ, C'den önce):** Kullanıcı gerçek telefonda deneyip istedi, 4 adım: (1) şıkların anlamı ve kart karıştırma, (2) yarım testin kaldığı yerden devam etmesi, (3) türlere göre doğruluk ve soru sayısı ("Hangi türde iyiyim?" grafiğinin yerine, yalnızca test cevapları, 10 sorudan azsa yüzde yok), (4) hazır kelimelere yalnızca testte çıkan ikinci cümle ve cümledeki önemli kelimeler.
 
 Kullanıcı istemeden sonraki adıma geçme. Anlatırken bütünden parçaya git: önce büyük resim, sonra hangi adımda olduğumuz, sonra detay.
 
@@ -16,7 +17,7 @@ A'da alınan kararlar: "Bugünün tekrarı" yalnızca en az bir kez çalışılm
 
 B'de alınan kararlar: Kelimeler `app/assets/yds_words.json` içinde, internetsiz gelir. Bu sekmede çalışma ve test yoktur. Bir kelime kullanıcının herhangi bir setinde varsa (büyük/küçük harf fark etmez) tekrar eklenmez. Eklenen kelime sıfır ilerlemeyle başlar. 23 örnek kelime kaldırıldı: yeni kullanıcı boş listeyle başlar, eski kullanıcının örnek setleri durur. ÖSYM kitapçıklarından yalnızca kelime sayıldı, soru veya cümle alınmaz. Örnek cümleler özgün yazılır.
 
-Tekrar kuralları (`app/`): (1) Doğru cevap seviyeyi yalnızca kelimenin tekrar günü geldiyse yükseltir. Yanlış cevap her zaman sıfırlar. (2) Test önce günü gelenleri, sonra hiç çalışılmamışları, en son bekleyenleri sorar. Grup içi sıra rastgeledir. Doğru cevabın eş anlamlısı olan veya onunla ortak eş anlamlısı bulunan kelime yanlış şık olmaz. (3) 3+ yanlışlı kelime seviye 3'e ulaşınca "zor" listesinden çıkar, yanlış sayısı silinmez. Eski seviyeler geri alınmaz. (4) "Zor Kelimelerim"deki "Çalış", günü gelmemiş zor kelimeleri de açar. Kural 1 orada da geçerlidir. (5) Günlük yeni kelime sınırı (Ayarlar: 5, 10, 20, varsayılan 5) tüm setler için ortaktır ve yalnızca setteki "Çalış"ta hiç çalışılmamış kelimeleri kapsar. Günü gelen tekrarlar kısıtlanmaz. Kelime, kartta ilk cevabını alınca sayılır, test sayılmaz. "5 kelime daha" o günün toplamını artırır. Sayaç ve sınır `shared_preferences` içindedir, set yedeğine girmez. Yeni bir ayar anahtarı `StudyStats.keys` veya `AppSettings.keys` içine yazılmazsa uygulama onu saklayamaz.
+Tekrar kuralları (`app/`): (1) Doğru cevap seviyeyi yalnızca kelimenin tekrar günü geldiyse yükseltir. Yanlış cevap her zaman sıfırlar. (2) Test önce günü gelenleri, sonra hiç çalışılmamışları, en son bekleyenleri sorar. Grup içi sıra rastgeledir. Doğru cevabın eş anlamlısı olan veya onunla ortak eş anlamlısı bulunan kelime ve onun eş anlamlıları yanlış şık olmaz. (3) 3+ yanlışlı kelime seviye 3'e ulaşınca "zor" listesinden çıkar, yanlış sayısı silinmez. Eski seviyeler geri alınmaz. (4) "Zor Kelimelerim"deki "Çalış", günü gelmemiş zor kelimeleri de açar. Kural 1 orada da geçerlidir. (5) Günlük yeni kelime sınırı (Ayarlar: 5, 10, 20, varsayılan 5) tüm setler için ortaktır ve yalnızca setteki "Çalış"ta hiç çalışılmamış kelimeleri kapsar. Günü gelen tekrarlar kısıtlanmaz. Kelime, kartta ilk cevabını alınca sayılır, test sayılmaz. "5 kelime daha" o günün toplamını artırır. Sayaç ve sınır `shared_preferences` içindedir, set yedeğine girmez. (6) Kartlar her çalışmada rastgele sırayla gelir, çalışılmış kelimeler hep yenilerden önce. Günün yeni kelimeleri setten rastgele seçilir. Yeni bir ayar anahtarı `StudyStats.keys` veya `AppSettings.keys` içine yazılmazsa uygulama onu saklayamaz.
 
 Eş anlamlılar ve kalıp, kartın arkasında ve test açıklamasında görünür (`wordDetails`, `widgets.dart`). Boş alanın başlığı da gösterilmez.
 
@@ -46,15 +47,16 @@ Sanal Android telefonu: `emulator -avd lexiflow_pixel`. CocoaPods kurulu değil,
 - Denenmemiş bir şeyi "çalışıyor" ya da "PASS" diye yazma.
 - Yeni özellik eklemeden önce sor: kapsam, benchmarking ve kullanıcı araştırmasından sonra belirlenecek.
 
-## Durum (1 Ocak 2027)
-- PR #3 (Flutter uygulaması, YDS kelimeleri, zor kelime çalışması, günlük sınır) ve PR #5 (ikinci 60 kelime, çift doğru şık düzeltmesi) `main`'e birleşti (1 Ocak 2027). PR #7 ile üçüncü 60 kelime birleşti. Aktif branch: `feat/yds-words-4` (issue #8: son 120 kelime, `docs/yds-son-120-kelime.md`).
+## Durum (2 Ocak 2027)
+- PR #3 (Flutter uygulaması, YDS kelimeleri, zor kelime çalışması, günlük sınır) ve PR #5 (ikinci 60 kelime, çift doğru şık düzeltmesi) `main`'e birleşti (1 Ocak 2027). PR #7 ve PR #9 ile 300 kelime tamamlandı. Aktif branch: `feat/option-meanings-shuffle` (issue #10: iyileştirmelerin 1. adımı).
 - Uygulama Flutter'a taşındı (React Native ve Skip ile karşılaştırılarak seçildi). Zor Mod taşınmadı, kodu ilk sürümde duruyor.
-- iPhone 17 (iOS 26.2) simülatöründe ve Android 16 (API 36) emülatöründe denendi. İlk sürümün verisi üzerine kurulumda korundu, iPhone yedeği Android'de açıldı. Gerçek cihazda, sesin duyulması ve yapay zekâ cümlesi denenmedi.
+- iPhone 17 (iOS 26.2) simülatöründe ve Android 16 (API 36) emülatöründe denendi. İlk sürümün verisi üzerine kurulumda korundu, iPhone yedeği Android'de açıldı. Kullanıcı uygulamayı gerçek telefonda denedi, sesler çalışıyor (2 Ocak 2027). Yapay zekâ cümlesi denenmedi.
+- Şıkların anlamı ve karıştırma düğmesi iPhone 17 (iOS 26.2) simülatöründe denendi. Android'de denenmedi.
 - YDS Kelimeleri sekmesi iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe denendi: boş başlangıç, tümünü ekleme (iPhone), kalanları ve seçilenleri ekleme (Android), yeniden açılınca kaydın durması, Android'de eski setlerin güncellemede korunması.
 - Zor kelime çalışması, kartın arkası ve test açıklaması iPhone 17 (iOS 26.2) simülatöründe denendi. Android'de denenmedi.
 - İkinci 60 kelime iPhone 17 (iOS 26.2) simülatöründe denendi: liste ve "YDS Temel 2"yi ekleme. 300 kelimelik sürümde 15 setin listede göründüğüne bakıldı. Android 16 emülatöründe aynı sürüm eski verinin üzerine kuruldu, "YDS Temel 4" eklendi ve test başlatıldı.
 - Günlük sınır iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe denendi: iki set, kapatıp açma, "5 kelime daha", ayar değişikliği. Gün değişimi Android'de kayıtlı tarih bir gün geri alınarak denendi.
-- `flutter test`: 59 test geçiyor (saklama, tekrar, soru üretimi, hazır kelimeler, istatistik, ekran akışları).
+- `flutter test`: 67 test geçiyor (saklama, tekrar, soru üretimi, hazır kelimeler, istatistik, ekran akışları).
 - Android release paketi şu an geçici (debug) anahtarla imzalanıyor. Google Play'den önce kalıcı imza anahtarı gerekir.
 - README güncel uygulamayı anlatıyor. Gap analizi, PRD ve UAT hâlâ ilk sürümü anlatıyor.
 - Sorun 1-3 iki sürümde, 4 ve 5 (tekrar mantığı ve soru seçimi) yalnızca Flutter sürümünde düzeltildi (31 Aralık 2026). Okunamayan dosyanın üzerine yazılmıyor, `DataRecoveryView` açılıyor.

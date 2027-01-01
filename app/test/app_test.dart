@@ -10,6 +10,7 @@ import 'package:lexiflow/speech.dart';
 import 'package:lexiflow/stats.dart';
 import 'package:lexiflow/storage.dart';
 import 'package:lexiflow/study_set_store.dart';
+import 'package:lexiflow/widgets.dart';
 import 'package:lexiflow/yds_catalog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -275,14 +276,21 @@ void main() {
     await tap(tester, 'Set');
     await tap(tester, 'Çalış');
     expect(find.textContaining('Eş anlamlı'), findsNothing);
-    await tap(tester, 'impact');
-    expect(find.text('Eş anlamlı: effect\nKalıp: have an impact on'), findsOneWidget);
-    await tester.tap(find.byTooltip('Biliyorum'));
-    await tester.pumpAndSettle();
-    await tap(tester, 'keep');
-    expect(find.text('saklamak'), findsOneWidget);
-    expect(find.textContaining('Eş anlamlı'), findsNothing);
-    expect(find.textContaining('Kalıp'), findsNothing);
+    // The cards come in a random order.
+    for (var i = 0; i < 2; i++) {
+      if (find.text('impact').evaluate().isNotEmpty) {
+        await tap(tester, 'impact');
+        expect(find.text('Eş anlamlı: effect\nKalıp: have an impact on'), findsOneWidget);
+      } else {
+        await tap(tester, 'keep');
+        expect(find.text('saklamak'), findsOneWidget);
+        expect(find.textContaining('Eş anlamlı'), findsNothing);
+        expect(find.textContaining('Kalıp'), findsNothing);
+      }
+      await tester.tap(find.byTooltip('Biliyorum'));
+      await tester.pumpAndSettle();
+    }
+    expect(store.allWords.every((w) => w.isStudied), isTrue);
   });
 
   for (final hasDetails in [true, false]) {
@@ -320,6 +328,71 @@ void main() {
       expect(find.textContaining('Kalıp'), hasDetails ? findsOneWidget : findsNothing);
     });
   }
+
+  testWidgets('the options show what they mean only after the answer', (tester) async {
+    await start(
+      tester,
+      sets: [
+        StudySet(
+          title: 'Set',
+          cards: [
+            for (final (word, meaning) in [
+              ('keep', 'saklamak'),
+              ('find', 'bulmak'),
+              ('lose', 'kaybetmek'),
+              ('buy', 'almak'),
+            ])
+              Word(
+                word: word,
+                meaning: meaning,
+                partOfSpeech: WordCategory.verb,
+                exampleSentence: 'I $word it.',
+              ),
+          ],
+        ),
+      ],
+      size: const Size(320, 568),
+      textScale: 1.6,
+    );
+    await tap(tester, 'Test');
+    await tester.scrollUntilVisible(find.text('Testi Başlat'), 200);
+    await tap(tester, 'Testi Başlat');
+    const meanings = ['saklamak', 'bulmak', 'kaybetmek', 'almak'];
+    for (final meaning in meanings) {
+      expect(find.text(meaning, skipOffstage: false), findsNothing);
+    }
+    await tester.tap(find.text('A'));
+    await tester.pumpAndSettle();
+    final list = find.byType(PageList);
+    for (final meaning in meanings) {
+      // The options are in a random order, so each search starts at the top.
+      await tester.drag(list, const Offset(0, 5000));
+      await tester.pumpAndSettle();
+      await tester.dragUntilVisible(find.text(meaning), list, const Offset(0, -60));
+    }
+  });
+
+  testWidgets('the shuffle button changes the card and turns it back to the front', (tester) async {
+    await start(tester, sets: makeSampleSets());
+    await tap(tester, 'YDS Essential Vocabulary');
+    await tap(tester, 'Çalış');
+    final words = store.sets.first.cards;
+    Word shown() => words.singleWhere((w) => find.text(w.word).evaluate().isNotEmpty);
+    final first = shown();
+    await tap(tester, first.word);
+    expect(find.text(first.meaning), findsOneWidget);
+    await tester.tap(find.byTooltip('Karıştır'));
+    await tester.pumpAndSettle();
+    expect(find.text(first.meaning), findsNothing);
+    expect(shown().id, isNot(first.id));
+    expect(find.text('1 / 5'), findsOneWidget);
+    expect(store.allWords.any((w) => w.isStudied), isFalse);
+    await answerCards(tester, 4);
+    expect(
+      tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.shuffle_rounded)).onPressed,
+      isNull,
+    );
+  });
 
   testWidgets('a new set is saved, and leaving with changes asks first', (tester) async {
     await start(tester, sets: makeSampleSets());

@@ -82,17 +82,109 @@ void main() {
     ];
     final session = FlashcardSession(early);
     expect(session.roundLength, 2);
+    final last = early.singleWhere((w) => w.id != session.current!.id);
     final known = session.answer(isKnown: true);
     expect((known.masteryLevel, known.wrongCount, known.nextReviewDate), (2, 4, later));
     final missed = session.answer(isKnown: false);
     expect((missed.masteryLevel, missed.wrongCount), (0, 5));
     expect(missed.isDue(DateTime.now()), isTrue);
-    expect((session.roundLength, session.current!.id), (1, early.last.id));
+    expect((session.roundLength, session.current!.id), (1, last.id));
     session.answer(isKnown: true);
     expect(session.isFinished, isTrue);
   });
 
+  group('card order', () {
+    final many = [
+      for (var i = 0; i < 12; i++) Word(word: 'review$i', meaning: '', masteryLevel: 1),
+      for (var i = 0; i < 12; i++) Word(word: 'new$i', meaning: ''),
+    ];
+    List<Word> cards(FlashcardSession session) => [
+      for (final count = session.roundLength; session.position <= count && !session.isFinished;)
+        session.answer(isKnown: true),
+    ];
+
+    test('every session has its own order, with reviews before new words', () {
+      final orders = <String>{};
+      for (var run = 0; run < 10; run++) {
+        final shown = cards(FlashcardSession(many));
+        expect(shown.map((w) => w.id).toSet(), many.map((w) => w.id).toSet());
+        expect(shown.take(12).every((w) => w.word.startsWith('review')), isTrue);
+        orders.add(shown.map((w) => w.word).join());
+      }
+      expect(orders.length, greaterThan(1));
+    });
+
+    test('the button mixes only the cards that are left and changes the one on screen', () {
+      for (var run = 0; run < 30; run++) {
+        final session = FlashcardSession(many);
+        final done = [for (var i = 0; i < 3; i++) session.answer(isKnown: true).id];
+        final shown = session.current!.id;
+        session.shuffle();
+        expect((session.position, session.remaining, session.known), (4, 21, 3));
+        expect(session.current!.id, isNot(shown));
+        final rest = cards(session).map((w) => w.id).toList();
+        expect(rest, hasLength(21));
+        expect({...done, ...rest}, many.map((w) => w.id).toSet());
+      }
+    });
+
+    test('a card that was just missed does not open the next round', () {
+      for (var run = 0; run < 30; run++) {
+        final session = FlashcardSession(many.take(3).toList());
+        late String last;
+        for (var i = 0; i < 3; i++) {
+          last = session.answer(isKnown: false).id;
+        }
+        expect(session.current!.id, isNot(last));
+      }
+    });
+
+    test('the new words of the day come from the whole set', () {
+      final picked = {
+        for (var run = 0; run < 40; run++)
+          for (final w in SrsEngine.studyWords(many, newLimit: 5))
+            if (!w.isStudied) w.word,
+      };
+      expect(picked.length, greaterThan(5));
+    });
+  });
+
   group('questions', () {
+    test('a close word does not come back as the synonym of another word', () {
+      Word word(String name, List<String> synonyms) =>
+          Word(word: name, meaning: '$name-tr', synonyms: synonyms, partOfSpeech: WordCategory.verb);
+      final pool = [
+        word('reduce', ['decrease']),
+        word('decline', ['decrease']),
+        word('deteriorate', ['decline']),
+      ];
+      for (var run = 0; run < 50; run++) {
+        final q = QuizGenerator.generate([pool.first], mode: QuizMode.synonym, distractorPool: pool).single;
+        expect(q.options, isNot(contains('decline')));
+      }
+    });
+
+    test('every option is explained, also the ones that fill up a small set', () {
+      for (final pool in [words, words.take(1).toList()]) {
+        for (final mode in QuizMode.values) {
+          for (final q in QuizGenerator.generate(pool, mode: mode)) {
+            // The made-up meanings that fill up a small meaning test have no English word.
+            final explained = q.mode == QuizMode.meaning && pool.length == 1 ? [q.correctAnswer] : q.options;
+            expect(q.optionNotes.keys, unorderedEquals(explained), reason: '${q.word.word} ${mode.name}');
+            expect(q.optionNotes[q.correctAnswer], q.mode == QuizMode.meaning ? q.word.word : q.word.meaning);
+            for (final w in pool) {
+              if (q.mode == QuizMode.cloze && q.options.contains(w.word.toLowerCase())) {
+                expect(q.optionNotes[w.word.toLowerCase()], w.meaning);
+              }
+              if (q.mode == QuizMode.meaning && q.options.contains(w.meaning)) {
+                expect(q.optionNotes[w.meaning], w.word);
+              }
+            }
+          }
+        }
+      }
+    });
+
     test('every type has four different options with the answer among them', () {
       for (final mode in QuizMode.values) {
         for (var run = 0; run < 50; run++) {

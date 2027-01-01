@@ -34,10 +34,11 @@ abstract final class SrsEngine {
     );
   }
 
-  /// All due reviews, then at most [newLimit] words that were never studied.
+  /// All due reviews, then at most [newLimit] words that were never studied, picked at random.
   static List<Word> studyWords(Iterable<Word> words, {required int newLimit, DateTime? now}) {
     final due = dueWords(words, now: now);
-    return [...due.where((w) => w.isStudied), ...due.where((w) => !w.isStudied).take(newLimit)];
+    final fresh = due.where((w) => !w.isStudied).toList()..shuffle();
+    return [...due.where((w) => w.isStudied), ...fresh.take(newLimit)];
   }
 
   /// Words whose review date has come, most missed first.
