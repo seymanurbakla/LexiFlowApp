@@ -1,0 +1,676 @@
+[
+  {
+    "level": "basic",
+    "words": [
+      {
+        "word": "contribute",
+        "meaning": "katkıda bulunmak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "add to",
+          "play a part in"
+        ],
+        "collocation": "contribute to something",
+        "exampleSentence": "Regular exercise and good sleep contribute to a longer and healthier life. (Düzenli egzersiz ve iyi uyku, daha uzun ve sağlıklı bir yaşama katkıda bulunur.)"
+      },
+      {
+        "word": "affect",
+        "meaning": "etkilemek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "influence",
+          "have an effect on"
+        ],
+        "collocation": "affect somebody badly",
+        "exampleSentence": "Lack of sleep can seriously affect how well students remember new information. (Uykusuzluk, öğrencilerin yeni bilgileri ne kadar iyi hatırladığını ciddi biçimde etkileyebilir.)"
+      },
+      {
+        "word": "maintain",
+        "meaning": "sürdürmek, korumak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "preserve",
+          "sustain"
+        ],
+        "collocation": "maintain a balance",
+        "exampleSentence": "It is difficult to maintain a healthy weight without changing your eating habits. (Yeme alışkanlıklarını değiştirmeden sağlıklı bir kiloyu korumak zordur.)"
+      },
+      {
+        "word": "overcome",
+        "meaning": "üstesinden gelmek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "conquer",
+          "get over"
+        ],
+        "collocation": "overcome a difficulty",
+        "exampleSentence": "With the support of her teachers, she managed to overcome her fear of public speaking. (Öğretmenlerinin desteğiyle topluluk önünde konuşma korkusunun üstesinden gelmeyi başardı.)"
+      },
+      {
+        "word": "ensure",
+        "meaning": "sağlamak, garanti etmek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "guarantee",
+          "make sure"
+        ],
+        "collocation": "ensure that",
+        "exampleSentence": "Pilots go through a long checklist to ensure that the aircraft is safe to fly. (Pilotlar, uçağın uçuşa uygun olduğundan emin olmak için uzun bir kontrol listesini gözden geçirir.)"
+      },
+      {
+        "word": "estimate",
+        "meaning": "tahmin etmek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "calculate roughly",
+          "guess"
+        ],
+        "collocation": "estimate the cost",
+        "exampleSentence": "Experts estimate that the new bridge will cost about two million dollars. (Uzmanlar, yeni köprünün yaklaşık iki milyon dolara mal olacağını tahmin ediyor.)"
+      },
+      {
+        "word": "occur",
+        "meaning": "meydana gelmek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "happen",
+          "take place"
+        ],
+        "collocation": "occur frequently",
+        "exampleSentence": "Most household accidents occur in the kitchen, often while people are cooking. (Ev kazalarının çoğu mutfakta, genellikle insanlar yemek yaparken meydana gelir.)"
+      },
+      {
+        "word": "access",
+        "meaning": "erişim",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "entry",
+          "admission"
+        ],
+        "collocation": "have access to",
+        "exampleSentence": "Many villages in the region still have no access to clean drinking water. (Bölgedeki birçok köyün hâlâ temiz içme suyuna erişimi yok.)"
+      },
+      {
+        "word": "benefit",
+        "meaning": "yarar, fayda",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "advantage",
+          "gain"
+        ],
+        "collocation": "the benefits of",
+        "exampleSentence": "One major benefit of working from home is that people no longer waste time in traffic. (Evden çalışmanın büyük bir yararı, insanların artık trafikte vakit kaybetmemesidir.)"
+      },
+      {
+        "word": "evidence",
+        "meaning": "kanıt",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "proof",
+          "indication"
+        ],
+        "collocation": "find evidence of",
+        "exampleSentence": "The police could not find enough evidence to prove that the man was guilty. (Polis, adamın suçlu olduğunu kanıtlayacak yeterli delil bulamadı.)"
+      },
+      {
+        "word": "tendency",
+        "meaning": "eğilim",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "inclination",
+          "leaning"
+        ],
+        "collocation": "have a tendency to",
+        "exampleSentence": "He has a tendency to interrupt people when he gets excited. (Heyecanlandığında insanların sözünü kesme eğilimi vardır.)"
+      },
+      {
+        "word": "potential",
+        "meaning": "olası, potansiyel",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "possible",
+          "likely"
+        ],
+        "collocation": "a potential risk",
+        "exampleSentence": "Before signing the contract, the lawyers warned the company about potential risks. (Avukatlar, sözleşme imzalanmadan önce şirketi olası riskler konusunda uyardı.)"
+      },
+      {
+        "word": "effective",
+        "meaning": "etkili",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "successful",
+          "efficient"
+        ],
+        "collocation": "highly effective",
+        "exampleSentence": "The new vaccine is highly effective against the virus and has very few side effects. (Yeni aşı virüse karşı son derece etkilidir ve çok az yan etkisi vardır.)"
+      },
+      {
+        "word": "eventually",
+        "meaning": "sonunda, en sonunda",
+        "partOfSpeech": "adverb",
+        "synonyms": [
+          "finally",
+          "in the end"
+        ],
+        "collocation": "eventually become",
+        "exampleSentence": "After years of failed experiments, the team eventually found a solution. (Ekip, yıllar süren başarısız deneylerin ardından sonunda bir çözüm buldu.)"
+      },
+      {
+        "word": "increasingly",
+        "meaning": "giderek daha fazla",
+        "partOfSpeech": "adverb",
+        "synonyms": [
+          "more and more",
+          "progressively"
+        ],
+        "collocation": "increasingly popular",
+        "exampleSentence": "As fuel prices rise, electric cars are becoming increasingly popular. (Yakıt fiyatları yükseldikçe elektrikli arabalar giderek daha popüler hâle geliyor.)"
+      },
+      {
+        "word": "lead to",
+        "meaning": "yol açmak, neden olmak",
+        "partOfSpeech": "phrasalVerb",
+        "synonyms": [
+          "cause",
+          "result in"
+        ],
+        "collocation": "lead to problems",
+        "exampleSentence": "Heavy rain in the mountains can lead to sudden floods in the valley. (Dağlardaki şiddetli yağmur, vadide ani sellere yol açabilir.)"
+      },
+      {
+        "word": "depend on",
+        "meaning": "bağlı olmak",
+        "partOfSpeech": "phrasalVerb",
+        "synonyms": [
+          "be determined by",
+          "rely on"
+        ],
+        "collocation": "depend on the weather",
+        "exampleSentence": "The price of a plane ticket often depends on how early you book it. (Uçak biletinin fiyatı çoğu zaman ne kadar erken aldığınıza bağlıdır.)"
+      },
+      {
+        "word": "carry out",
+        "meaning": "gerçekleştirmek, yürütmek",
+        "partOfSpeech": "phrasalVerb",
+        "synonyms": [
+          "conduct",
+          "perform"
+        ],
+        "collocation": "carry out research",
+        "exampleSentence": "The university will carry out a survey to learn what students think about online courses. (Üniversite, öğrencilerin çevrim içi dersler hakkında ne düşündüğünü öğrenmek için bir anket yapacak.)"
+      },
+      {
+        "word": "unless",
+        "meaning": "-medikçe, -mezse",
+        "partOfSpeech": "conjunction",
+        "synonyms": [
+          "if not",
+          "except if"
+        ],
+        "collocation": "not ... unless",
+        "exampleSentence": "You will not improve your pronunciation unless you practise speaking regularly. (Düzenli olarak konuşma pratiği yapmazsan telaffuzunu geliştiremezsin.)"
+      },
+      {
+        "word": "despite",
+        "meaning": "-e rağmen",
+        "partOfSpeech": "preposition",
+        "synonyms": [
+          "in spite of",
+          "notwithstanding"
+        ],
+        "collocation": "despite the fact that",
+        "exampleSentence": "Despite studying hard for weeks, he could not pass the driving test. (Haftalarca sıkı çalışmasına rağmen ehliyet sınavını geçemedi.)"
+      }
+    ]
+  },
+  {
+    "level": "intermediate",
+    "words": [
+      {
+        "word": "identify",
+        "meaning": "belirlemek, saptamak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "recognize",
+          "determine"
+        ],
+        "collocation": "identify the cause",
+        "exampleSentence": "Before you can solve a problem, you need to identify what is causing it. (Bir sorunu çözebilmek için önce ona neyin yol açtığını belirlemen gerekir.)"
+      },
+      {
+        "word": "threaten",
+        "meaning": "tehdit etmek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "endanger",
+          "put at risk"
+        ],
+        "collocation": "threaten the survival of",
+        "exampleSentence": "Rising sea levels threaten the homes of millions of people living on the coast. (Yükselen deniz seviyesi, kıyıda yaşayan milyonlarca insanın evini tehdit ediyor.)"
+      },
+      {
+        "word": "enhance",
+        "meaning": "geliştirmek, artırmak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "improve",
+          "strengthen"
+        ],
+        "collocation": "enhance the quality of",
+        "exampleSentence": "The photographer used special software to enhance the quality of the old, blurry pictures. (Fotoğrafçı, eski ve bulanık resimlerin kalitesini artırmak için özel bir yazılım kullandı.)"
+      },
+      {
+        "word": "detect",
+        "meaning": "saptamak, fark etmek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "notice",
+          "discover"
+        ],
+        "collocation": "detect a problem early",
+        "exampleSentence": "The new alarm can detect even a tiny amount of smoke in the air. (Yeni alarm, havadaki çok az miktarda dumanı bile fark edebilir.)"
+      },
+      {
+        "word": "alter",
+        "meaning": "değiştirmek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "change",
+          "modify"
+        ],
+        "collocation": "alter the course of",
+        "exampleSentence": "The tailor had to alter the dress because it was too long for her. (Elbise ona fazla uzun geldiği için terzi onu değiştirmek zorunda kaldı.)"
+      },
+      {
+        "word": "boost",
+        "meaning": "artırmak, güçlendirmek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "increase",
+          "raise"
+        ],
+        "collocation": "boost the economy",
+        "exampleSentence": "The government cut taxes in order to boost sales before the end of the year. (Hükümet, yıl sonundan önce satışları artırmak için vergileri düşürdü.)"
+      },
+      {
+        "word": "relieve",
+        "meaning": "hafifletmek, rahatlatmak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "ease",
+          "alleviate"
+        ],
+        "collocation": "relieve pain",
+        "exampleSentence": "A warm bath and a short massage may relieve back pain after a long journey. (Uzun bir yolculuktan sonra ılık bir banyo ve kısa bir masaj sırt ağrısını hafifletebilir.)"
+      },
+      {
+        "word": "factor",
+        "meaning": "etken",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "element",
+          "component"
+        ],
+        "collocation": "a key factor in",
+        "exampleSentence": "Cost was the most important factor in their decision to move to a smaller city. (Daha küçük bir şehre taşınma kararlarında en önemli etken maliyetti.)"
+      },
+      {
+        "word": "decade",
+        "meaning": "on yıl",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "ten years"
+        ],
+        "collocation": "over the last decade",
+        "exampleSentence": "The town grew so fast that its population doubled in just one decade, from 2016 to 2026. (Kasaba o kadar hızlı büyüdü ki nüfusu yalnızca on yılda, 2016'dan 2026'ya kadar iki katına çıktı.)"
+      },
+      {
+        "word": "incentive",
+        "meaning": "teşvik",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "motivation",
+          "encouragement"
+        ],
+        "collocation": "offer an incentive",
+        "exampleSentence": "The company offers a cash bonus as an incentive for employees to work harder. (Şirket, çalışanların daha çok çalışması için teşvik olarak nakit ikramiye veriyor.)"
+      },
+      {
+        "word": "outcome",
+        "meaning": "sonuç",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "result",
+          "consequence"
+        ],
+        "collocation": "the outcome of",
+        "exampleSentence": "Nobody could predict the outcome of the election until the last votes were counted. (Son oylar sayılana kadar kimse seçimin sonucunu tahmin edemedi.)"
+      },
+      {
+        "word": "beneficial",
+        "meaning": "yararlı",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "helpful",
+          "advantageous"
+        ],
+        "collocation": "beneficial to health",
+        "exampleSentence": "Drinking enough water is beneficial to both your skin and your general health. (Yeterince su içmek hem cildinize hem de genel sağlığınıza yararlıdır.)"
+      },
+      {
+        "word": "excessive",
+        "meaning": "aşırı",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "extreme",
+          "immoderate"
+        ],
+        "collocation": "excessive use of",
+        "exampleSentence": "Excessive use of salt can raise your blood pressure to dangerous levels. (Aşırı tuz kullanımı, kan basıncınızı tehlikeli seviyelere çıkarabilir.)"
+      },
+      {
+        "word": "considerably",
+        "meaning": "önemli ölçüde",
+        "partOfSpeech": "adverb",
+        "synonyms": [
+          "significantly",
+          "substantially"
+        ],
+        "collocation": "considerably higher",
+        "exampleSentence": "Rents in the city centre are considerably higher than those in the suburbs. (Şehir merkezindeki kiralar, banliyölerdekinden önemli ölçüde yüksektir.)"
+      },
+      {
+        "word": "sophisticated",
+        "meaning": "gelişmiş, karmaşık",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "advanced",
+          "complex"
+        ],
+        "collocation": "sophisticated technology",
+        "exampleSentence": "Modern telescopes use sophisticated technology that did not exist thirty years ago. (Modern teleskoplar, otuz yıl önce var olmayan gelişmiş bir teknoloji kullanıyor.)"
+      },
+      {
+        "word": "cope with",
+        "meaning": "başa çıkmak",
+        "partOfSpeech": "phrasalVerb",
+        "synonyms": [
+          "deal with",
+          "manage"
+        ],
+        "collocation": "cope with stress",
+        "exampleSentence": "Some students find it hard to cope with stress during the exam period. (Bazı öğrenciler sınav döneminde stresle başa çıkmakta zorlanır.)"
+      },
+      {
+        "word": "make up",
+        "meaning": "oluşturmak",
+        "partOfSpeech": "phrasalVerb",
+        "synonyms": [
+          "constitute",
+          "form"
+        ],
+        "collocation": "make up a large part of",
+        "exampleSentence": "Women make up nearly two thirds of the students in our department. (Bölümümüzdeki öğrencilerin yaklaşık üçte ikisini kadınlar oluşturur.)"
+      },
+      {
+        "word": "bring about",
+        "meaning": "neden olmak, meydana getirmek",
+        "partOfSpeech": "phrasalVerb",
+        "synonyms": [
+          "cause",
+          "lead to"
+        ],
+        "collocation": "bring about change",
+        "exampleSentence": "The invention of the printing press brought about great changes in education. (Matbaanın icadı, eğitimde büyük değişimler meydana getirdi.)"
+      },
+      {
+        "word": "whereas",
+        "meaning": "oysa, -iken",
+        "partOfSpeech": "conjunction",
+        "synonyms": [
+          "while",
+          "but"
+        ],
+        "collocation": "whereas others",
+        "exampleSentence": "My brother loves crowded cities, whereas I prefer quiet villages. (Kardeşim kalabalık şehirleri sever, oysa ben sessiz köyleri tercih ederim.)"
+      },
+      {
+        "word": "regardless of",
+        "meaning": "-e bakılmaksızın",
+        "partOfSpeech": "preposition",
+        "synonyms": [
+          "irrespective of",
+          "no matter"
+        ],
+        "collocation": "regardless of age",
+        "exampleSentence": "The museum is free for all visitors, regardless of their age. (Müze, yaşlarına bakılmaksızın tüm ziyaretçilere ücretsizdir.)"
+      }
+    ]
+  },
+  {
+    "level": "advanced",
+    "words": [
+      {
+        "word": "hinder",
+        "meaning": "engellemek, zorlaştırmak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "hamper",
+          "impede"
+        ],
+        "collocation": "hinder progress",
+        "exampleSentence": "Strong winds continued to hinder the firefighters, who could not reach the burning forest. (Şiddetli rüzgâr, yanan ormana ulaşamayan itfaiyecileri engellemeyi sürdürdü.)"
+      },
+      {
+        "word": "accelerate",
+        "meaning": "hızlandırmak, hızlanmak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "speed up",
+          "quicken"
+        ],
+        "collocation": "accelerate the process",
+        "exampleSentence": "Adding heat will accelerate the reaction, so it will finish in minutes instead of hours. (Isı eklemek tepkimeyi hızlandırır; böylece tepkime saatler yerine dakikalar içinde biter.)"
+      },
+      {
+        "word": "foster",
+        "meaning": "teşvik etmek, geliştirmek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "encourage",
+          "promote"
+        ],
+        "collocation": "foster cooperation",
+        "exampleSentence": "Group projects foster cooperation among students who would not normally talk to each other. (Grup projeleri, normalde birbiriyle konuşmayacak öğrenciler arasında iş birliğini teşvik eder.)"
+      },
+      {
+        "word": "undermine",
+        "meaning": "zayıflatmak, baltalamak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "weaken",
+          "damage"
+        ],
+        "collocation": "undermine confidence",
+        "exampleSentence": "Constant criticism from parents can undermine a child's self-confidence. (Ebeveynlerin sürekli eleştirisi, bir çocuğun öz güvenini zayıflatabilir.)"
+      },
+      {
+        "word": "alleviate",
+        "meaning": "hafifletmek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "ease",
+          "relieve"
+        ],
+        "collocation": "alleviate poverty",
+        "exampleSentence": "The charity sends food and medicine to alleviate the suffering of earthquake victims. (Yardım kuruluşu, depremzedelerin acısını hafifletmek için yiyecek ve ilaç gönderiyor.)"
+      },
+      {
+        "word": "devise",
+        "meaning": "tasarlamak, geliştirmek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "invent",
+          "formulate"
+        ],
+        "collocation": "devise a plan",
+        "exampleSentence": "The engineers had only two days to devise a plan for rescuing the miners. (Mühendislerin, madencileri kurtarmaya yönelik bir plan geliştirmek için yalnızca iki günü vardı.)"
+      },
+      {
+        "word": "comprise",
+        "meaning": "-den oluşmak, kapsamak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "consist of",
+          "include"
+        ],
+        "collocation": "comprise several parts",
+        "exampleSentence": "The course comprises ten lessons, two short tests and a final exam. (Kurs; on ders, iki kısa test ve bir final sınavından oluşur.)"
+      },
+      {
+        "word": "precaution",
+        "meaning": "önlem, tedbir",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "safety measure",
+          "safeguard"
+        ],
+        "collocation": "take precautions",
+        "exampleSentence": "As a precaution, the school was closed until the storm had passed. (Önlem olarak okul, fırtına geçene kadar kapatıldı.)"
+      },
+      {
+        "word": "deterioration",
+        "meaning": "kötüleşme, bozulma",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "decline",
+          "worsening"
+        ],
+        "collocation": "a deterioration in",
+        "exampleSentence": "Doctors were worried by the sudden deterioration in the patient's condition. (Doktorlar, hastanın durumundaki ani kötüleşmeden endişe duydu.)"
+      },
+      {
+        "word": "exploitation",
+        "meaning": "sömürü; (kaynak) kullanma",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "misuse",
+          "abuse"
+        ],
+        "collocation": "the exploitation of workers",
+        "exampleSentence": "The new law protects children from exploitation by employers who pay them almost nothing. (Yeni yasa, çocukları onlara neredeyse hiç ücret ödemeyen işverenlerin sömürüsünden koruyor.)"
+      },
+      {
+        "word": "exposure",
+        "meaning": "maruz kalma",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "contact",
+          "being exposed"
+        ],
+        "collocation": "exposure to sunlight",
+        "exampleSentence": "Long exposure to the sun without protection increases the risk of skin cancer. (Korunmadan uzun süre güneşe maruz kalmak, cilt kanseri riskini artırır.)"
+      },
+      {
+        "word": "vulnerable",
+        "meaning": "savunmasız, kolay etkilenen",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "defenceless",
+          "at risk"
+        ],
+        "collocation": "a vulnerable group",
+        "exampleSentence": "Elderly people who live alone are a particularly vulnerable group in very hot weather. (Yalnız yaşayan yaşlılar, çok sıcak havalarda özellikle savunmasız bir gruptur.)"
+      },
+      {
+        "word": "prone",
+        "meaning": "yatkın, eğilimli",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "inclined",
+          "liable"
+        ],
+        "collocation": "prone to error",
+        "exampleSentence": "Tired drivers are more prone to making mistakes than those who have rested. (Yorgun sürücüler, dinlenmiş olanlara göre hata yapmaya daha yatkındır.)"
+      },
+      {
+        "word": "sustainable",
+        "meaning": "sürdürülebilir",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "viable",
+          "renewable"
+        ],
+        "collocation": "sustainable development",
+        "exampleSentence": "Wind and solar power are sustainable sources of energy because they never run out. (Rüzgâr ve güneş enerjisi hiç tükenmedikleri için sürdürülebilir enerji kaynaklarıdır.)"
+      },
+      {
+        "word": "equivalent",
+        "meaning": "eşdeğer",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "equal",
+          "comparable"
+        ],
+        "collocation": "equivalent to",
+        "exampleSentence": "One mile is roughly equivalent to 1.6 kilometres. (Bir mil, kabaca 1,6 kilometreye eşdeğerdir.)"
+      },
+      {
+        "word": "stem from",
+        "meaning": "-den kaynaklanmak",
+        "partOfSpeech": "phrasalVerb",
+        "synonyms": [
+          "arise from",
+          "result from"
+        ],
+        "collocation": "stem from a lack of",
+        "exampleSentence": "Many arguments between neighbours stem from a simple lack of communication. (Komşular arasındaki birçok tartışma, basit bir iletişim eksikliğinden kaynaklanır.)"
+      },
+      {
+        "word": "take over",
+        "meaning": "devralmak, ele geçirmek",
+        "partOfSpeech": "phrasalVerb",
+        "synonyms": [
+          "take control of",
+          "assume control of"
+        ],
+        "collocation": "take over a company",
+        "exampleSentence": "When the manager retires next month, her assistant will take over the department. (Müdür gelecek ay emekli olduğunda bölümü yardımcısı devralacak.)"
+      },
+      {
+        "word": "put forward",
+        "meaning": "öne sürmek",
+        "partOfSpeech": "phrasalVerb",
+        "synonyms": [
+          "propose",
+          "suggest"
+        ],
+        "collocation": "put forward an idea",
+        "exampleSentence": "At the meeting, a young engineer put forward a plan to reduce the city's traffic. (Toplantıda genç bir mühendis, şehrin trafiğini azaltacak bir plan öne sürdü.)"
+      },
+      {
+        "word": "provided that",
+        "meaning": "-mesi şartıyla",
+        "partOfSpeech": "conjunction",
+        "synonyms": [
+          "as long as",
+          "on condition that"
+        ],
+        "collocation": "provided that",
+        "exampleSentence": "You may borrow my car, provided that you bring it back before six o'clock. (Saat altıdan önce geri getirmen şartıyla arabamı ödünç alabilirsin.)"
+      },
+      {
+        "word": "as opposed to",
+        "meaning": "-in aksine, -den farklı olarak",
+        "partOfSpeech": "preposition",
+        "synonyms": [
+          "rather than",
+          "in contrast to"
+        ],
+        "collocation": "as opposed to",
+        "exampleSentence": "She prefers printed books, as opposed to the digital ones her friends read. (Arkadaşlarının okuduğu dijital kitapların aksine basılı kitapları tercih eder.)"
+      }
+    ]
+  }
+]

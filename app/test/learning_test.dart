@@ -1,0 +1,289 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lexiflow/flashcard_session.dart';
+import 'package:lexiflow/models.dart';
+import 'package:lexiflow/quiz_generator.dart';
+import 'package:lexiflow/quiz_session.dart';
+import 'package:lexiflow/settings.dart';
+import 'package:lexiflow/srs_engine.dart';
+import 'package:lexiflow/stats.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'sample_sets.dart';
+
+void main() {
+  final words = [for (final set in makeSampleSets()) ...set.cards];
+
+  group('review', () {
+    final start = DateTime(2027, 3, 1, 21, 30);
+    int daysBetween(DateTime a, DateTime b) =>
+        DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+
+    test('right answers on the due day wait 1, 3, 7, 14 and 30 days', () {
+      var word = words.first.copyWith(nextReviewDate: start);
+      final days = <int>[];
+      for (var i = 0; i < 6; i++) {
+        final now = word.nextReviewDate;
+        word = SrsEngine.review(word, isKnown: true, now: now);
+        days.add(daysBetween(now, word.nextReviewDate));
+        expect(word.nextReviewDate.hour, 21);
+      }
+      expect(days, [1, 3, 7, 14, 30, 30]);
+      expect(word.masteryLevel, 5);
+    });
+
+    test('five right answers on the same day raise the level only once', () {
+      var word = words.first.copyWith(nextReviewDate: start);
+      for (var i = 0; i < 5; i++) {
+        word = SrsEngine.review(word, isKnown: true, now: start.add(Duration(minutes: i)));
+      }
+      expect(word.masteryLevel, 1);
+      expect(word.nextReviewDate, DateTime(2027, 3, 2, 21, 30));
+    });
+
+    test('a wrong answer counts even before the due day', () {
+      final early = words.first.copyWith(masteryLevel: 4, nextReviewDate: DateTime(2027, 3, 9));
+      final word = SrsEngine.review(early, isKnown: false, now: start);
+      expect((word.masteryLevel, word.nextReviewDate), (0, start));
+    });
+
+    test('a hard word leaves the list at level 3 and returns when missed', () {
+      final hard = words.first.copyWith(wrongCount: 5, nextReviewDate: start);
+      expect(hard.copyWith(masteryLevel: 2).isHard, isTrue);
+      final learned = hard.copyWith(masteryLevel: 3);
+      expect(learned.isHard, isFalse);
+      expect(SrsEngine.review(learned, isKnown: false, now: start).isHard, isTrue);
+      expect(words.first.copyWith(wrongCount: 2).isHard, isFalse);
+    });
+
+    test('a wrong answer goes back to level 0 and is due at once', () {
+      final now = DateTime(2027, 3, 1);
+      final word = SrsEngine.review(words.first.copyWith(masteryLevel: 4), isKnown: false, now: now);
+      expect((word.masteryLevel, word.wrongCount, word.isKnown, word.nextReviewDate), (0, 1, false, now));
+    });
+  });
+
+  test('missed cards come back until they are known', () {
+    final session = FlashcardSession(words.take(2).toList());
+    final missed = session.current!;
+    session.answer(isKnown: false);
+    session.answer(isKnown: true);
+    expect(session.isFinished, isFalse);
+    expect(session.roundLength, 1);
+    expect(session.current!.id, missed.id);
+    session.answer(isKnown: true);
+    expect(session.isFinished, isTrue);
+    expect((session.known, session.unknown), (2, 1));
+  });
+
+  test('words that are not due can be practised without moving up', () {
+    final later = DateTime.now().add(const Duration(days: 3));
+    final early = [
+      for (final w in words.take(2)) w.copyWith(masteryLevel: 2, wrongCount: 4, nextReviewDate: later),
+    ];
+    final session = FlashcardSession(early);
+    expect(session.roundLength, 2);
+    final known = session.answer(isKnown: true);
+    expect((known.masteryLevel, known.wrongCount, known.nextReviewDate), (2, 4, later));
+    final missed = session.answer(isKnown: false);
+    expect((missed.masteryLevel, missed.wrongCount), (0, 5));
+    expect(missed.isDue(DateTime.now()), isTrue);
+    expect((session.roundLength, session.current!.id), (1, early.last.id));
+    session.answer(isKnown: true);
+    expect(session.isFinished, isTrue);
+  });
+
+  group('questions', () {
+    test('every type has four different options with the answer among them', () {
+      for (final mode in QuizMode.values) {
+        for (var run = 0; run < 50; run++) {
+          final questions = QuizGenerator.generate(words, mode: mode);
+          expect(questions, hasLength(10));
+          for (final q in questions) {
+            expect(
+              q.options.map((o) => o.toLowerCase()).toSet(),
+              hasLength(4),
+              reason: '$mode ${q.word.word}',
+            );
+            expect(q.options, contains(q.correctAnswer));
+          }
+        }
+      }
+    });
+
+    test('due words come first, then new ones, then words that can wait', () {
+      final past = DateTime.now().subtract(const Duration(hours: 1));
+      final future = DateTime.now().add(const Duration(days: 5));
+      final waiting = [
+        for (var i = 0; i < 5; i++)
+          Word(
+            word: 'waiting',
+            meaning: '',
+            masteryLevel: 2,
+            isKnown: true,
+            wrongCount: 9,
+            nextReviewDate: future,
+          ),
+      ];
+      final fresh = [for (var i = 0; i < 5; i++) Word(word: 'new', meaning: '', nextReviewDate: past)];
+      final due = [
+        Word(word: 'due', meaning: '', masteryLevel: 1, isKnown: true, nextReviewDate: past),
+        Word(word: 'due', meaning: '', wrongCount: 1, nextReviewDate: past),
+      ];
+      final order = QuizGenerator.prioritize([...waiting, ...fresh, ...due]).map((w) => w.word).toList();
+      expect(order, [...List.filled(2, 'due'), ...List.filled(5, 'new'), ...List.filled(5, 'waiting')]);
+    });
+
+    test('the same words do not lead every test', () {
+      final past = DateTime.now().subtract(const Duration(hours: 1));
+      final due = [
+        for (var i = 0; i < 20; i++) Word(word: '$i', meaning: '', wrongCount: i + 1, nextReviewDate: past),
+      ];
+      final asked = <String>{};
+      for (var run = 0; run < 50; run++) {
+        asked.addAll(QuizGenerator.prioritize(due).take(10).map((w) => w.word));
+      }
+      expect(asked, hasLength(20));
+    });
+
+    test('a single word still gets four options', () {
+      for (final mode in QuizMode.values) {
+        expect(QuizGenerator.generate([words.first], mode: mode).single.options, hasLength(4));
+      }
+    });
+
+    test('every sample sentence can be asked without giving the answer away', () {
+      final questions = QuizGenerator.generate(words, mode: QuizMode.cloze, count: words.length);
+      expect(questions, hasLength(23));
+      for (final q in questions) {
+        expect(q.mode, QuizMode.cloze, reason: q.word.word);
+        expect(q.prompt, contains(QuizGenerator.blank));
+        expect(q.prompt.toLowerCase(), isNot(contains(q.correctAnswer)));
+        expect(q.prompt, isNot(contains('(')));
+        expect(q.options, [for (final o in q.options) o.toLowerCase()]);
+      }
+    });
+
+    test('inflected and irregular forms are hidden', () {
+      expect(QuizGenerator.maskWord('Bring about', 'It brought about change.'), 'It ________ change.');
+      expect(QuizGenerator.maskWord('Mitigate', 'Mitigating risk is hard.'), '________ risk is hard.');
+      expect(QuizGenerator.maskWord('Rule out', 'He called.'), isNull);
+    });
+
+    test('a word without a sentence or synonyms is asked by its meaning', () {
+      final word = Word(word: 'plain', meaning: 'sade');
+      for (final mode in QuizMode.values) {
+        expect(QuizGenerator.generate([word], mode: mode).single.mode, QuizMode.meaning);
+      }
+    });
+  });
+
+  test('a test counts the score and can retry the wrong words', () {
+    final session = QuizSession(pool: words.take(3).toList(), mode: QuizMode.meaning);
+    final missed = session.question.word;
+    session.answer(session.question.options.firstWhere((o) => o != session.question.correctAnswer));
+    expect(session.answer(session.question.correctAnswer), isNull, reason: 'one answer per question');
+    session.next();
+    while (!session.isFinished) {
+      session.answer(session.question.correctAnswer);
+      session.next();
+    }
+    expect((session.score, session.percent), (2, 66));
+    session.retryWrong();
+    expect(session.questions.single.word.id, missed.id);
+    expect(session.questions.single.word.wrongCount, 1);
+    session.answer(session.question.correctAnswer);
+    session.next();
+    expect(session.percent, 100);
+    session.restart();
+    expect(session.questions, hasLength(3));
+  });
+
+  test('due reviews all come first, then new words up to the limit', () {
+    final now = DateTime(2027, 3, 1);
+    final past = now.subtract(const Duration(days: 1));
+    Word word(String name, int level, DateTime date) =>
+        Word(word: name, meaning: '', masteryLevel: level, nextReviewDate: date);
+    final mixed = [
+      for (var i = 0; i < 20; i++) word('new', 0, past),
+      for (var i = 0; i < 12; i++) word('review', 2, past),
+      word('waiting', 2, now.add(const Duration(days: 1))),
+    ];
+    List<String> names(int limit) => [
+      for (final w in SrsEngine.studyWords(mixed, newLimit: limit, now: now)) w.word,
+    ];
+    expect(names(5), [...List.filled(12, 'review'), ...List.filled(5, 'new')]);
+    expect(names(0), List.filled(12, 'review'));
+  });
+
+  group('stats', () {
+    Future<StudyStats> stats(DateTime Function() clock, [Map<String, Object> saved = const {}]) async {
+      SharedPreferences.setMockInitialValues(saved);
+      return StudyStats(await SharedPreferences.getInstance(), clock: clock);
+    }
+
+    test('the streak grows by day and ends after a missed one', () async {
+      var now = DateTime(2027, 2, 28, 23);
+      final s = await stats(() => now);
+      s
+        ..logCorrectAnswer()
+        ..logCorrectAnswer();
+      expect((s.streak, s.correctToday), (1, 2));
+      now = DateTime(2027, 3, 1, 1);
+      expect((s.streak, s.correctToday), (1, 0));
+      s.logCorrectAnswer();
+      expect((s.streak, s.correctToday), (2, 1));
+      now = DateTime(2027, 3, 3);
+      expect(s.streak, 0);
+      s.logCorrectAnswer();
+      expect(s.streak, 1);
+    });
+
+    test('new words and the extra ones start again the next day, the streak goes on', () async {
+      var now = DateTime(2027, 2, 28, 23, 59);
+      final s = await stats(() => now);
+      s.logCorrectAnswer();
+      for (var i = 0; i < 5; i++) {
+        s.logNewWord();
+      }
+      expect((s.newWordsToday, s.newWordsLeft(5), s.newWordsLeft(10)), (5, 0, 5));
+      s.allowMoreNewWords(5);
+      expect(s.newWordsLeft(5), 5);
+      s.logNewWord();
+      expect((s.newWordsToday, s.newWordsLeft(5)), (6, 4));
+      now = DateTime(2027, 3, 1);
+      expect((s.newWordsToday, s.newWordsLeft(5), s.streak), (0, 5, 1));
+      s.logNewWord();
+      expect((s.newWordsToday, s.newWordsLeft(5)), (1, 4));
+    });
+
+    test('more new words can be taken after the limit was lowered', () async {
+      final s = await stats(() => DateTime(2027, 3, 1));
+      for (var i = 0; i < 12; i++) {
+        s.logNewWord();
+      }
+      expect(s.newWordsLeft(5), 0);
+      s.allowMoreNewWords(5);
+      expect(s.newWordsLeft(5), 5);
+    });
+
+    test('every saved key may be read and written by the app', () {
+      expect(AppSettings.keys, contains(AppSettings.dailyNewWordsKey));
+      expect(
+        StudyStats.keys,
+        containsAll(['newWordsToday', 'newWordsAllowedToday', 'lastNewWordsDateString']),
+      );
+    });
+
+    test('values saved by the first iOS version continue', () async {
+      final s = await stats(() => DateTime(2027, 1, 1), {
+        'currentStreak': 6,
+        'lastStudyDateString': '2026-12-31',
+        'wordsLearnedToday': 9,
+        'lastWordLearnedDateString': '2026-12-31',
+      });
+      expect((s.streak, s.correctToday), (6, 0));
+      s.logCorrectAnswer();
+      expect(s.streak, 7);
+    });
+  });
+}

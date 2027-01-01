@@ -1,0 +1,496 @@
+import 'dart:io';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lexiflow/app_scope.dart';
+import 'package:lexiflow/main.dart';
+import 'package:lexiflow/models.dart';
+import 'package:lexiflow/settings.dart';
+import 'package:lexiflow/speech.dart';
+import 'package:lexiflow/stats.dart';
+import 'package:lexiflow/storage.dart';
+import 'package:lexiflow/study_set_store.dart';
+import 'package:lexiflow/yds_catalog.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'sample_sets.dart';
+
+void main() {
+  late Directory directory;
+  late StudySetStore store;
+  late StudyStats stats;
+  late AppSettings settings;
+
+  setUp(() => directory = Directory.systemTemp.createTempSync('lexiflow_app_test'));
+  tearDown(() => directory.deleteSync(recursive: true));
+
+  Future<void> start(
+    WidgetTester tester, {
+    List<StudySet>? sets,
+    Size size = const Size(390, 844),
+    double textScale = 1,
+    bool reopen = false,
+    DateTime Function()? clock,
+  }) async {
+    if (sets != null) SetStorage(directory).save(sets);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    if (reopen) {
+      await tester.pumpWidget(const SizedBox());
+    } else {
+      SharedPreferences.setMockInitialValues({});
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+    stats = StudyStats(prefs, clock: clock);
+    settings = AppSettings(prefs)..language = AppLanguage.turkish;
+    store = StudySetStore(SetStorage(directory));
+    await tester.pumpWidget(
+      AppScope(
+        store: store,
+        stats: stats,
+        settings: settings,
+        speech: Speech(settings),
+        catalog: parseYdsCatalog(File('assets/yds_words.json').readAsStringSync()),
+        child: const LexiFlowApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester tester, String text) async {
+    final finder = find.text(text).hitTestable().last;
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('studying a card updates the review and the progress', (tester) async {
+    await start(tester, sets: makeSampleSets());
+    expect(find.textContaining('Bugünün tekrarı'), findsNothing);
+    await tap(tester, 'YDS Essential Vocabulary');
+    await tap(tester, 'Çalış');
+    expect(find.text('1 / 5'), findsOneWidget);
+    await tester.tap(find.byTooltip('Bilmiyorum'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Biliyorum'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 / 5'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Bugünün tekrarı: 1 kelime'), findsOneWidget);
+    await tap(tester, 'İlerleme');
+    expect(find.text('bugün doğru'), findsOneWidget);
+    expect(store.allWords.where((w) => w.masteryLevel == 1), hasLength(1));
+  });
+
+  List<Word> newWords(String prefix, int count) => [
+    for (var i = 1; i <= count; i++) Word(word: '$prefix$i', meaning: 'anlam $prefix$i'),
+  ];
+
+  Future<void> answerCards(WidgetTester tester, int count) async {
+    for (var i = 0; i < count; i++) {
+      await tester.tap(find.byTooltip('Biliyorum'));
+      await tester.pumpAndSettle();
+    }
+  }
+
+  Future<void> goBack(WidgetTester tester) async {
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+  }
+
+  const limitReached = 'Bugünün yeni kelimeleri bitti';
+
+  testWidgets('two sets share the daily limit, and more words can be taken', (tester) async {
+    await start(
+      tester,
+      sets: [
+        StudySet(title: 'Birinci', cards: newWords('a', 3)),
+        StudySet(title: 'İkinci', cards: newWords('b', 9)),
+      ],
+    );
+    await tap(tester, 'Birinci');
+    await tap(tester, 'Çalış');
+    expect(find.text('1 / 3'), findsOneWidget);
+    await answerCards(tester, 3);
+    expect(find.text(limitReached), findsNothing);
+    await tap(tester, 'Tamam');
+    await goBack(tester);
+    await tap(tester, 'İkinci');
+    await tap(tester, 'Çalış');
+    expect(find.text('1 / 2'), findsOneWidget);
+    // A missed word counts once, although it comes back.
+    await tester.tap(find.byTooltip('Bilmiyorum'));
+    await tester.pumpAndSettle();
+    await answerCards(tester, 2);
+    expect(stats.newWordsToday, 5);
+    expect(find.text(limitReached), findsOneWidget);
+    await tap(tester, '5 kelime daha');
+    expect(find.text('1 / 5'), findsOneWidget);
+    await answerCards(tester, 5);
+    expect(stats.newWordsToday, 10);
+    expect(find.text(limitReached), findsOneWidget);
+    await tap(tester, '2 kelime daha');
+    await answerCards(tester, 2);
+    expect(find.textContaining('Bugünlük bu kadar!'), findsOneWidget);
+    expect(find.textContaining('kelime daha'), findsNothing);
+  });
+
+  testWidgets('the count, the extra words and the setting survive closing the app until the next day', (
+    tester,
+  ) async {
+    var now = DateTime(2027, 3, 1, 22);
+    await start(
+      tester,
+      sets: [StudySet(title: 'Set', cards: newWords('a', 30))],
+      clock: () => now,
+    );
+    await tap(tester, 'Set');
+    await tap(tester, 'Çalış');
+    await answerCards(tester, 5);
+    await tap(tester, '5 kelime daha');
+    await answerCards(tester, 1);
+
+    await start(tester, reopen: true, clock: () => now);
+    expect((stats.newWordsToday, settings.dailyNewWords), (6, 5));
+    await tap(tester, 'Set');
+    await tap(tester, 'Çalış');
+    expect(find.text('1 / 4'), findsOneWidget);
+    await answerCards(tester, 4);
+    expect(find.text(limitReached), findsOneWidget);
+    await tap(tester, 'Tamam');
+    await goBack(tester);
+    await tester.tap(find.byTooltip('Ayarlar'));
+    await tester.pumpAndSettle();
+    await tap(tester, '20 kelime');
+
+    await start(tester, reopen: true, clock: () => now);
+    expect((stats.newWordsToday, settings.dailyNewWords), (10, 20));
+    await tap(tester, 'Set');
+    await tap(tester, 'Çalış');
+    expect(find.text('1 / 10'), findsOneWidget);
+    await goBack(tester);
+    await goBack(tester);
+
+    settings.dailyNewWords = 5;
+    now = DateTime(2027, 3, 2, 8);
+    await start(tester, reopen: true, clock: () => now);
+    expect((stats.newWordsToday, stats.streak), (0, 1));
+    await tap(tester, 'Set');
+    await tap(tester, 'Çalış');
+    expect(find.text('1 / 5'), findsOneWidget);
+    expect(store.allWords.where((w) => w.masteryLevel == 1), hasLength(10));
+  });
+
+  testWidgets('the setting changes the limit at once, and reviews are never held back', (tester) async {
+    final past = DateTime.now().subtract(const Duration(days: 1));
+    await start(
+      tester,
+      sets: [
+        StudySet(
+          title: 'Set',
+          cards: [
+            ...newWords('a', 15),
+            for (var i = 0; i < 8; i++)
+              Word(word: 'r$i', meaning: 'tekrar', masteryLevel: 1, nextReviewDate: past),
+          ],
+        ),
+      ],
+    );
+    await tester.tap(find.byTooltip('Ayarlar'));
+    await tester.pumpAndSettle();
+    await tap(tester, '10 kelime');
+    await goBack(tester);
+    await tap(tester, 'Set');
+    await tap(tester, 'Çalış');
+    expect(find.text('1 / 18'), findsOneWidget);
+    await answerCards(tester, 8);
+    expect(stats.newWordsToday, 0);
+    await answerCards(tester, 10);
+    expect(stats.newWordsToday, 10);
+    expect(find.text(limitReached), findsOneWidget);
+  });
+
+  testWidgets('the end of the daily limit fits a small phone with large text', (tester) async {
+    await start(
+      tester,
+      sets: [StudySet(title: 'Set', cards: newWords('a', 9))],
+      size: const Size(320, 568),
+      textScale: 1.6,
+    );
+    for (var i = 0; i < 5; i++) {
+      stats.logNewWord();
+    }
+    await tester.pumpAndSettle();
+    await tap(tester, 'Set');
+    await tap(tester, 'Çalış');
+    expect(find.text(limitReached), findsOneWidget);
+    await tap(tester, '5 kelime daha');
+    expect(find.text('1 / 5'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a test can be finished from inside a set', (tester) async {
+    await start(tester, sets: makeSampleSets());
+    await tap(tester, 'YDS Phrasal Verbs & Prepositions');
+    await tap(tester, 'Test');
+    expect(find.text('YDS Phrasal Verbs & Prepositions'), findsOneWidget);
+    await tap(tester, 'Testi Başlat');
+    for (var i = 1; i <= 5; i++) {
+      expect(find.text('Soru $i / 5'), findsOneWidget);
+      await tester.tap(find.text('A'));
+      await tester.pumpAndSettle();
+      await tap(tester, i < 5 ? 'Sonraki Soru' : 'Sonuçları Gör');
+    }
+    expect(find.text('Test Tamamlandı!'), findsOneWidget);
+    expect(store.allWords.where((w) => w.masteryLevel == 1 || w.wrongCount == 1), hasLength(5));
+    expect(stats.newWordsToday, 0);
+  });
+
+  testWidgets('synonyms and the phrase are on the back of the card, and only when they exist', (
+    tester,
+  ) async {
+    await start(
+      tester,
+      sets: [
+        StudySet(
+          title: 'Set',
+          cards: [
+            Word(
+              word: 'impact',
+              meaning: 'etki',
+              synonyms: ['effect', ' '],
+              collocation: 'have an impact on',
+            ),
+            Word(word: 'keep', meaning: 'saklamak', synonyms: [' '], collocation: ''),
+          ],
+        ),
+      ],
+    );
+    await tap(tester, 'Set');
+    await tap(tester, 'Çalış');
+    expect(find.textContaining('Eş anlamlı'), findsNothing);
+    await tap(tester, 'impact');
+    expect(find.text('Eş anlamlı: effect\nKalıp: have an impact on'), findsOneWidget);
+    await tester.tap(find.byTooltip('Biliyorum'));
+    await tester.pumpAndSettle();
+    await tap(tester, 'keep');
+    expect(find.text('saklamak'), findsOneWidget);
+    expect(find.textContaining('Eş anlamlı'), findsNothing);
+    expect(find.textContaining('Kalıp'), findsNothing);
+  });
+
+  for (final hasDetails in [true, false]) {
+    testWidgets('the test explanation ${hasDetails ? 'shows' : 'leaves out'} synonyms and the phrase', (
+      tester,
+    ) async {
+      await start(
+        tester,
+        sets: [
+          StudySet(
+            title: 'Set',
+            cards: [
+              Word(
+                word: 'impact',
+                meaning: 'etki',
+                synonyms: hasDetails ? ['effect'] : [],
+                collocation: hasDetails ? 'have an impact on' : null,
+              ),
+            ],
+          ),
+        ],
+      );
+      await tap(tester, 'Set');
+      await tap(tester, 'Test');
+      await tap(tester, 'Testi Başlat');
+      expect(find.textContaining('Kalıp'), findsNothing);
+      await tester.tap(find.text('A'));
+      await tester.pumpAndSettle();
+      expect(find.text('impact: etki'), findsOneWidget);
+      expect(
+        find.text('Eş anlamlı: effect\nKalıp: have an impact on'),
+        hasDetails ? findsOneWidget : findsNothing,
+      );
+      expect(find.textContaining('Eş anlamlı'), hasDetails ? findsOneWidget : findsNothing);
+      expect(find.textContaining('Kalıp'), hasDetails ? findsOneWidget : findsNothing);
+    });
+  }
+
+  testWidgets('a new set is saved, and leaving with changes asks first', (tester) async {
+    await start(tester, sets: makeSampleSets());
+    await tester.tap(find.byTooltip('Yeni Set'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Benim Setim');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Değişiklikler silinsin mi?'), findsOneWidget);
+    await tap(tester, 'İptal');
+    await tap(tester, 'Kelime Ekle');
+    expect(find.text('Kelimeler (1)'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(1), 'keep');
+    await tester.enterText(find.byType(TextField).at(2), 'saklamak');
+    await tester.pumpAndSettle();
+    await tap(tester, 'Kaydet');
+    expect(find.text('Benim Setim'), findsOneWidget);
+    expect(store.sets.last.cards.single.meaning, 'saklamak');
+  });
+
+  testWidgets('a ready-made set is added once, as a new set', (tester) async {
+    await start(tester);
+    await tap(tester, 'YDS kelimelerine göz at');
+    await tap(tester, 'YDS Temel 1');
+    await tap(tester, 'Tümünü ekle (20)');
+    expect(find.text('Hepsi setlerinde var'), findsOneWidget);
+    expect(store.sets, hasLength(1));
+    expect(store.sets.last.title, 'YDS Temel 1');
+    expect(store.sets.last.cards, hasLength(20));
+    expect(store.sets.last.cards.every((w) => !w.isStudied), isTrue);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('20 kelime, hepsi setlerinde'), findsOneWidget);
+  });
+
+  testWidgets('ticked words can join an existing set', (tester) async {
+    await start(tester, sets: makeSampleSets());
+    store.saveSet(
+      StudySet(
+        title: 'Benim Setim',
+        cards: [Word(word: 'Contribute', meaning: 'x')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'YDS Kelimeleri');
+    await tap(tester, 'YDS Temel 1');
+    expect(find.text('Setinde var'), findsOneWidget);
+    expect(find.text('Kalanları ekle (19)'), findsOneWidget);
+    await tap(tester, 'affect');
+    await tap(tester, 'Seçilenleri ekle (1)');
+    await tap(tester, 'Benim Setim');
+    expect(store.sets.last.cards.map((w) => w.word), ['Contribute', 'affect']);
+    expect(store.sets.where((s) => s.title == 'YDS Temel 1'), isEmpty);
+    expect(find.text('Kalanları ekle (18)'), findsOneWidget);
+  });
+
+  testWidgets('only the hard words are studied from their list, due or not', (tester) async {
+    final later = DateTime.now().add(const Duration(days: 3));
+    await start(
+      tester,
+      sets: [
+        StudySet(
+          title: 'Set',
+          cards: [
+            Word(word: 'hard', meaning: 'zor', masteryLevel: 2, wrongCount: 4, nextReviewDate: later),
+            Word(word: 'easy', meaning: 'kolay'),
+            Word(word: 'learned', meaning: 'öğrenilmiş', masteryLevel: 3, wrongCount: 4),
+          ],
+        ),
+      ],
+    );
+    await tap(tester, 'İlerleme');
+    await tester.scrollUntilVisible(find.text('Zor kelimelerim'), 200);
+    await tap(tester, 'Zor kelimelerim');
+    await tap(tester, 'Çalış (1)');
+    expect(find.text('1 / 1'), findsOneWidget);
+    expect(find.text('hard'), findsOneWidget);
+    await tester.tap(find.byTooltip('Biliyorum'));
+    await tester.pumpAndSettle();
+    expect(find.text('Zor kelimelerini bitirdin!'), findsOneWidget);
+    final word = store.allWords.first;
+    expect((word.masteryLevel, word.wrongCount), (2, 4));
+    expect(word.nextReviewDate.difference(later).inSeconds, 0);
+    await tap(tester, 'Tamam');
+    expect(find.text('Çalış (1)'), findsOneWidget);
+  });
+
+  testWidgets('without hard words there is nothing to study', (tester) async {
+    await start(tester, sets: makeSampleSets());
+    await tap(tester, 'İlerleme');
+    await tester.scrollUntilVisible(find.text('Zor kelimelerim'), 200);
+    await tap(tester, 'Zor kelimelerim');
+    expect(find.text('Zor kelimen yok.'), findsOneWidget);
+    expect(find.textContaining('Çalış'), findsNothing);
+  });
+
+  testWidgets('hard words and card details fit a small phone with large text', (tester) async {
+    await start(
+      tester,
+      size: const Size(320, 568),
+      textScale: 1.6,
+      sets: [
+        StudySet(
+          title: 'Set',
+          cards: [
+            Word(
+              word: 'take over',
+              meaning: 'devralmak, ele geçirmek',
+              synonyms: ['take control of', 'assume control of'],
+              collocation: 'take over a company',
+              exampleSentence: 'Her assistant will take over the department. (Bölümü yardımcısı devralacak.)',
+              wrongCount: 3,
+            ),
+          ],
+        ),
+      ],
+    );
+    await tap(tester, 'İlerleme');
+    await tester.scrollUntilVisible(find.text('Zor kelimelerim'), 200);
+    await tester.pumpAndSettle();
+    await tap(tester, 'Zor kelimelerim');
+    await tap(tester, 'Çalış (1)');
+    await tap(tester, 'take over');
+    expect(find.textContaining('Kalıp: take over a company'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('switching to English changes the whole app', (tester) async {
+    await start(tester);
+    await tester.tap(find.byTooltip('Ayarlar'));
+    await tester.pumpAndSettle();
+    await tap(tester, 'English');
+    expect(find.text('Settings'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('My Sets'), findsWidgets);
+  });
+
+  testWidgets('an unreadable file shows the recovery screen', (tester) async {
+    File('${directory.path}/${SetStorage.fileName}').writeAsStringSync('damaged');
+    await start(tester);
+    expect(find.text('Setlerin okunamadı'), findsOneWidget);
+    await tap(tester, 'Yeni Başla');
+    await tap(tester, 'Yeni Başla');
+    expect(find.text('YDS kelimelerine göz at'), findsOneWidget);
+  });
+
+  testWidgets('nothing overflows on a small phone with large text', (tester) async {
+    await start(tester, sets: makeSampleSets(), size: const Size(320, 568), textScale: 1.6);
+    for (final tab in ['YDS Kelimeleri', 'Test', 'İlerleme']) {
+      await tap(tester, tab);
+    }
+    await tap(tester, 'YDS Kelimeleri');
+    await tap(tester, 'YDS Temel 1');
+    await tap(tester, 'contribute');
+    await tap(tester, 'Seçilenleri ekle (1)');
+    await tap(tester, 'Yeni set: YDS Temel 1');
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tap(tester, 'Setlerim');
+    await tap(tester, 'YDS Essential Vocabulary');
+    await tap(tester, 'Çalış');
+    await tester.tapAt(const Offset(160, 250));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the empty start fits a small phone with large text', (tester) async {
+    await start(tester, size: const Size(320, 568), textScale: 1.6);
+    expect(find.text('YDS kelimelerine göz at'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

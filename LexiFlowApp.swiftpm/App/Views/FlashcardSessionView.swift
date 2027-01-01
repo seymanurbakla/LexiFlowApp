@@ -1,0 +1,345 @@
+import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
+
+typealias FlashcardView = FlashcardCardView
+
+struct FlashcardSessionView: View {
+    @EnvironmentObject var store: StudySetStore
+    @EnvironmentObject var languageManager: LanguageManager
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var viewModel: FlashcardSessionViewModel
+    @State private var offset: CGSize = .zero
+    @State private var flipped: Bool = false
+    
+    init(studySet: StudySet, store: StudySetStore, isShuffled: Bool) {
+        _viewModel = StateObject(wrappedValue: FlashcardSessionViewModel(studySet: studySet, store: store, isShuffled: isShuffled))
+    }
+    
+    var body: some View {
+        VStack {
+            if viewModel.isFinished {
+                VStack(spacing: 20) {
+                    Image(systemName: "party.popper.fill")
+                        .font(.system(size: 60))
+                        .foregroundColor(Theme.onPrimarySoft)
+                    Text(L("Bugünlük bu kadar! Günü gelen kelime kalmadı.", "Done for today! No words are due."))
+                        .font(.title2)
+                        .fontWeight(.bold)
+                        .multilineTextAlignment(.center)
+                    
+                    Button(L("Tamam", "Done")) {
+                        dismiss()
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+                .padding()
+            } else {
+                // Progress Counter
+                HStack {
+                    Spacer()
+                    Text("\(viewModel.currentIndex + 1) / \(viewModel.totalCardsInRound)")
+                        .font(.headline)
+                        .foregroundColor(.secondary)
+                    Spacer()
+                }
+                .padding(.top, 8)
+                
+                ZStack {
+                    if let card = viewModel.currentCard {
+                        FlashcardCardView(card: card, flipped: $flipped)
+                            .frame(maxWidth: 600)
+                            .overlay(
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                        .fill(offset.width > 0 ? Color.green : Color.red)
+                                        .opacity(min(Double(abs(offset.width) / 300.0), 0.4))
+                                    
+                                    if offset.width > 40 {
+                                        VStack {
+                                            Text(L("BİLİYORUM", "I KNOW"))
+                                                .font(.system(size: 36, weight: .heavy, design: .rounded))
+                                                .foregroundColor(.green)
+                                                .padding(12)
+                                                .background(
+                                                    RoundedRectangle(cornerRadius: 12)
+                                                        .stroke(Color.green, lineWidth: 4)
+                                                )
+                                                .rotationEffect(.degrees(-15))
+                                            Spacer()
+                                        }
+                                        .padding(.top, 40)
+                                        .opacity(min(Double(abs(offset.width) / 100.0), 1.0))
+                                    } else if offset.width < -40 {
+                                        VStack {
+                                            Text(L("BİLMİYORUM", "DON'T KNOW"))
+                                                .font(.system(size: 36, weight: .heavy, design: .rounded))
+                                                .foregroundColor(.red)
+                                                .padding(12)
+                                                .background(
+                                                    RoundedRectangle(cornerRadius: 12)
+                                                        .stroke(Color.red, lineWidth: 4)
+                                                )
+                                                .rotationEffect(.degrees(15))
+                                            Spacer()
+                                        }
+                                        .padding(.top, 40)
+                                        .opacity(min(Double(abs(offset.width) / 100.0), 1.0))
+                                    }
+                                }
+                                .frame(maxWidth: 600)
+                            )
+                            .zIndex(1)
+                            .offset(x: offset.width, y: offset.height)
+                            .rotationEffect(.degrees(Double(offset.width / 10)))
+                            .gesture(
+                                DragGesture()
+                                    .onChanged { gesture in
+                                        offset = gesture.translation
+                                    }
+                                    .onEnded { gesture in
+                                        handleSwipe(for: card, translation: gesture.translation)
+                                    }
+                            )
+                            .animation(.spring(), value: offset)
+                    }
+                }
+                .padding()
+                
+                HStack {
+                    // Left counter (Don't Know)
+                    VStack {
+                        Text("\(viewModel.sessionUnknownCount)")
+                            .font(.title2.bold())
+                            .foregroundColor(.red)
+                        Text(L("Bilmiyorum", "Don't Know"))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    .frame(width: 80)
+                    
+                    Spacer()
+                    
+                    HStack(spacing: 30) {
+                        Button(action: {
+                            if let card = viewModel.currentCard {
+                                triggerSwipeImpact(isRightSwipe: false)
+                                SpeechService.shared.stopSpeaking()
+                                withAnimation {
+                                    offset = CGSize(width: -500, height: 0)
+                                }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                    viewModel.swipeLeft(on: card)
+                                    offset = .zero
+                                    flipped = false
+                                }
+                            }
+                        }) {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 50))
+                                .foregroundColor(.red)
+                        }
+                        
+                        Button(action: {
+                            if let card = viewModel.currentCard {
+                                triggerSwipeImpact(isRightSwipe: true)
+                                SpeechService.shared.stopSpeaking()
+                                withAnimation {
+                                    offset = CGSize(width: 500, height: 0)
+                                }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                    viewModel.swipeRight(on: card)
+                                    offset = .zero
+                                    flipped = false
+                                }
+                            }
+                        }) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 50))
+                                .foregroundColor(.green)
+                        }
+                    }
+                    
+                    Spacer()
+                    
+                    // Right Counter (I Know)
+                    VStack {
+                        Text("\(viewModel.sessionKnownCount)")
+                            .font(.title2.bold())
+                            .foregroundColor(.green)
+                        Text(L("Biliyorum", "I Know"))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    .frame(width: 80)
+                }
+                .frame(maxWidth: 600)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 15)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .themedBackground()
+        .navigationTitle(L("Çalış", "Study"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onDisappear {
+            SpeechService.shared.stopSpeaking()
+        }
+    }
+    
+    private func handleSwipe(for card: Word, translation: CGSize) {
+        let swipeThreshold: CGFloat = 100
+        
+        if translation.width > swipeThreshold {
+            // Swiped right - "Known"
+            triggerSwipeImpact(isRightSwipe: true)
+            SpeechService.shared.stopSpeaking()
+            withAnimation {
+                offset = CGSize(width: 500, height: 0)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                viewModel.swipeRight(on: card)
+                offset = .zero
+                flipped = false
+            }
+        } else if translation.width < -swipeThreshold {
+            // Swiped left - "Don't know"
+            triggerSwipeImpact(isRightSwipe: false)
+            SpeechService.shared.stopSpeaking()
+            withAnimation {
+                offset = CGSize(width: -500, height: 0)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                viewModel.swipeLeft(on: card)
+                offset = .zero
+                flipped = false
+            }
+        } else {
+            // Return to center
+            withAnimation(.spring()) {
+                offset = .zero
+            }
+        }
+    }
+    
+    private func triggerSwipeImpact(isRightSwipe: Bool) {
+        #if canImport(UIKit)
+        let generator = UIImpactFeedbackGenerator(style: isRightSwipe ? .medium : .rigid)
+        generator.prepare()
+        generator.impactOccurred()
+        #endif
+    }
+}
+
+// Subview for the individual card
+struct FlashcardCardView: View {
+    let card: Word
+    @Binding var flipped: Bool
+    @ObservedObject private var speechService = SpeechService.shared
+    
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(Theme.card)
+                .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
+            
+            VStack(spacing: 12) {
+                Spacer()
+                
+                if !flipped {
+                    VStack(spacing: 14) {
+                        // Word + Minimalist Speaker Button
+                        HStack(alignment: .center, spacing: 10) {
+                            Text(card.word)
+                                .font(.largeTitle)
+                                .fontWeight(.bold)
+                                .multilineTextAlignment(.center)
+                            
+                            Button(action: {
+                                speechService.speak(card.word)
+                            }) {
+                                Image(systemName: "speaker.wave.2.fill")
+                                    .font(.title3)
+                                    .foregroundColor(Theme.onPrimarySoft)
+                                    .padding(10)
+                                    .background(Theme.primarySoft)
+                                    .clipShape(Circle())
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                        }
+                        .padding(.horizontal)
+                    }
+                } else {
+                    VStack(spacing: 12) {
+                        HStack(alignment: .center, spacing: 8) {
+                            Text(card.meaning)
+                                .font(.title2)
+                                .fontWeight(.semibold)
+                                .multilineTextAlignment(.center)
+                            
+                            Button(action: {
+                                speechService.speak(card.word)
+                            }) {
+                                Image(systemName: "speaker.wave.2.fill")
+                                    .font(.subheadline)
+                                    .foregroundColor(Theme.onPrimarySoft)
+                                    .padding(8)
+                                    .background(Theme.primarySoft)
+                                    .clipShape(Circle())
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                        }
+                        .padding(.horizontal)
+                        
+                        if !card.exampleSentence.isEmpty {
+                            Divider()
+                                .padding(.vertical, 6)
+                                .padding(.horizontal)
+                            
+                            let englishPart = card.exampleSentence.components(separatedBy: " (").first ?? card.exampleSentence
+                            
+                            // Example Sentence + Minimalist Speaker Button
+                            HStack(alignment: .center, spacing: 10) {
+                                Text(card.exampleSentence)
+                                    .font(.callout)
+                                    .italic()
+                                    .foregroundColor(.secondary)
+                                    .multilineTextAlignment(.leading)
+                                
+                                Button(action: {
+                                    speechService.speak(englishPart)
+                                }) {
+                                    Image(systemName: "speaker.wave.2.fill")
+                                        .font(.subheadline)
+                                        .foregroundColor(Theme.onPrimarySoft)
+                                        .padding(9)
+                                        .background(Theme.primarySoft)
+                                        .clipShape(Circle())
+                                }
+                                .buttonStyle(PlainButtonStyle())
+                            }
+                            .padding(.horizontal, 18)
+                        }
+                    }
+                }
+                
+                Spacer()
+            }
+            .rotation3DEffect(
+                .degrees(flipped ? 180 : 0),
+                axis: (x: 0.0, y: 1.0, z: 0.0)
+            )
+        }
+        .frame(height: 420)
+        .rotation3DEffect(
+            .degrees(flipped ? 180 : 0),
+            axis: (x: 0.0, y: 1.0, z: 0.0)
+        )
+        .onTapGesture {
+            withAnimation(.spring()) {
+                flipped.toggle()
+            }
+        }
+    }
+}
