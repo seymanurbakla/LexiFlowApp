@@ -391,6 +391,60 @@ void main() {
     expect(find.textContaining('Devam et'), findsNothing);
   });
 
+  testWidgets('the progress shows test accuracy by type, without the retry round', (tester) async {
+    Word noun(int i) => Word(word: 'word$i', meaning: 'anlam$i', partOfSpeech: WordCategory.noun);
+    await start(
+      tester,
+      sets: [
+        StudySet(title: 'Set', cards: [for (var i = 0; i < 10; i++) noun(i)]),
+      ],
+    );
+    await tap(tester, 'İlerleme');
+    expect(find.text('Test çözdükçe burada göreceksin.'), findsOneWidget);
+    await tap(tester, 'Test');
+    await tap(tester, 'Anlam');
+    await tap(tester, 'Testi Başlat');
+    for (var i = 1; i < 10; i++) {
+      await answerQuestion(tester, right: i > 2);
+      await tap(tester, 'Sonraki Soru');
+    }
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tap(tester, 'İlerleme');
+    expect(find.text('9 soru'), findsOneWidget);
+    expect(find.text('henüz az soru'), findsOneWidget);
+    expect(find.textContaining('%'), findsNothing);
+
+    await tap(tester, 'Test');
+    await tap(tester, 'Devam et: Soru 10 / 10');
+    await answerQuestion(tester, right: true);
+    await tap(tester, 'Sonuçları Gör');
+    await tap(tester, 'Yanlışları Tekrar Çöz (2)');
+    await answerQuestion(tester, right: true);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tap(tester, 'İlerleme');
+    expect(find.text('10 soru'), findsOneWidget);
+    expect(find.text('%80'), findsOneWidget);
+    expect(find.text('henüz az soru'), findsNothing);
+  });
+
+  testWidgets('the accuracy by type fits a small phone with large text', (tester) async {
+    await start(tester, sets: makeSampleSets(), size: const Size(320, 568), textScale: 1.6);
+    for (final (i, type) in WordCategory.values.indexed) {
+      for (var n = 0; n < (i.isEven ? 120 : 3); n++) {
+        stats.logTestAnswer(type, isCorrect: true);
+      }
+    }
+    await tap(tester, 'İlerleme');
+    await tester.scrollUntilVisible(
+      find.text('Zor kelimelerim'),
+      200,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a new test replaces the open one with its first answer', (tester) async {
     await start(tester, sets: makeSampleSets());
     await tap(tester, 'Test');
