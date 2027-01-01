@@ -6,7 +6,7 @@ Kullanıcıyla Türkçe konuş, teknik kavramları kısa ve sade anlat. Commit m
 ## Büyük resim ve kapsam
 Sade bir YDS kelime uygulaması: "Hazır YDS kelimelerinden setini kur, cümle içinde öğren, günü gelince tekrar et."
 - **A) Sadeleştirme (yapıldı):** 4 sekme, her sekme tek bir soruya cevap verir: Setlerim (bugün ne çalışacağım?), YDS Kelimeleri (yeni kelimeyi nereden bulurum?), Test (ne kadar biliyorum?), İlerleme (ne durumdayım?). Aynı bilgi veya işlem iki yerde durmaz. Zor Mod (yapay zekâ testi) arayüzde yok, ama servis kodları ve veri alanları silinmez.
-- **B) YDS Kelimeleri (ŞİMDİ):** Temel/Orta/İleri hazır setler. Setin tümü veya seçilen kelimeler kullanıcının setine eklenir. 120 kelime eklendi (seviye başına 40), hedef 300. Yeni kelimeler `docs/yds-kelime-sayimi.csv` içinden seçilir ve uygulamaya girmeden önce kullanıcı onaylar.
+- **B) YDS Kelimeleri (ŞİMDİ):** Temel/Orta/İleri hazır setler. Setin tümü veya seçilen kelimeler kullanıcının setine eklenir. 180 kelime eklendi (seviye başına 60), hedef 300. Yeni kelimeler `docs/yds-kelime-sayimi.csv` içinden seçilir ve uygulamaya girmeden önce kullanıcı onaylar.
 - **C) Sıfırdan set:** Örnek cümle önce hazır listeden, yoksa yapay zekâdan gelir ve kaydedilir.
 - **D) Diğer özellikler:** Yalnızca kullanıcı ihtiyacı kanıtlanırsa.
 
@@ -47,12 +47,12 @@ Sanal Android telefonu: `emulator -avd lexiflow_pixel`. CocoaPods kurulu değil,
 - Yeni özellik eklemeden önce sor: kapsam, benchmarking ve kullanıcı araştırmasından sonra belirlenecek.
 
 ## Durum (1 Ocak 2027)
-- PR #3 ile Flutter uygulaması, YDS kelimeleri, zor kelime çalışması ve günlük sınır `main`'e birleşti (1 Ocak 2027). Aktif branch: `feat/yds-words-2` (issue #4: ikinci 60 kelime, `docs/yds-ikinci-60-kelime.md`, ve testte çift doğru şık düzeltmesi).
+- PR #3 (Flutter uygulaması, YDS kelimeleri, zor kelime çalışması, günlük sınır) ve PR #5 (ikinci 60 kelime, çift doğru şık düzeltmesi) `main`'e birleşti (1 Ocak 2027). Aktif branch: `feat/yds-words-3` (issue #6: üçüncü 60 kelime, `docs/yds-ucuncu-60-kelime.md`).
 - Uygulama Flutter'a taşındı (React Native ve Skip ile karşılaştırılarak seçildi). Zor Mod taşınmadı, kodu ilk sürümde duruyor.
 - iPhone 17 (iOS 26.2) simülatöründe ve Android 16 (API 36) emülatöründe denendi. İlk sürümün verisi üzerine kurulumda korundu, iPhone yedeği Android'de açıldı. Gerçek cihazda, sesin duyulması ve yapay zekâ cümlesi denenmedi.
 - YDS Kelimeleri sekmesi iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe denendi: boş başlangıç, tümünü ekleme (iPhone), kalanları ve seçilenleri ekleme (Android), yeniden açılınca kaydın durması, Android'de eski setlerin güncellemede korunması.
 - Zor kelime çalışması, kartın arkası ve test açıklaması iPhone 17 (iOS 26.2) simülatöründe denendi. Android'de denenmedi.
-- İkinci 60 kelime iPhone 17 (iOS 26.2) simülatöründe denendi: liste ve "YDS Temel 2"yi ekleme. Android'de denenmedi.
+- İkinci 60 kelime iPhone 17 (iOS 26.2) simülatöründe denendi: liste ve "YDS Temel 2"yi ekleme. Üçüncü 60 kelimenin yalnızca listede göründüğüne bakıldı. İkisi de Android'de denenmedi.
 - Günlük sınır iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe denendi: iki set, kapatıp açma, "5 kelime daha", ayar değişikliği. Gün değişimi Android'de kayıtlı tarih bir gün geri alınarak denendi.
 - `flutter test`: 59 test geçiyor (saklama, tekrar, soru üretimi, hazır kelimeler, istatistik, ekran akışları).
 - Android release paketi şu an geçici (debug) anahtarla imzalanıyor. Google Play'den önce kalıcı imza anahtarı gerekir.

@@ -21,7 +21,7 @@ Hobi projesi ve aynı zamanda iş analizi portföyü. Uygulama henüz mağazalar
 
 ## Neler yapabilirsin?
 
-- **Hazır YDS kelimeleri:** Temel, Orta ve İleri seviyede toplam 120 kelime. Setin tamamını ya da yalnızca seçtiklerini ekleyebilirsin. Hedef 300 kelime.
+- **Hazır YDS kelimeleri:** Temel, Orta ve İleri seviyede toplam 180 kelime. Setin tamamını ya da yalnızca seçtiklerini ekleyebilirsin. Hedef 300 kelime.
 - **Kendi setin:** Kelimeyi, anlamını, eş anlamlılarını, kalıbını ve örnek cümlesini kendin yazabilirsin.
 - **Kartla çalışma:** Kartı çevir, biliyorsan sağa, bilmiyorsan sola kaydır. Kelimeyi ve cümleyi Amerikan veya İngiliz aksanıyla dinleyebilirsin.
 - **Üç soru türüyle test:** Boşluk doldurma, eş anlam ve anlam. Her cevaptan sonra kısa bir açıklama çıkar.
@@ -44,7 +44,7 @@ Uygulama sabit aralıklı **Leitner** yöntemini kullanır. Günü gelen bir kel
 
 ## Kelimeler nasıl seçildi?
 
-Kelimeler, ÖSYM'nin yayımladığı 30 YDS kitapçığında (2013–2026) kaç sınavda geçtikleri sayılarak belirlendi, sonra tek tek gözden geçirildi. Kitapçıklardan soru veya cümle alınmadı, örnek cümleler bu uygulama için yazıldı. Sayım sonuçları [`docs/yds-kelime-sayimi.csv`](docs/yds-kelime-sayimi.csv), listeler [`docs/yds-ilk-60-kelime.md`](docs/yds-ilk-60-kelime.md) ve [`docs/yds-ikinci-60-kelime.md`](docs/yds-ikinci-60-kelime.md) içinde.
+Kelimeler, ÖSYM'nin yayımladığı 30 YDS kitapçığında (2013–2026) kaç sınavda geçtikleri sayılarak belirlendi, sonra tek tek gözden geçirildi. Kitapçıklardan soru veya cümle alınmadı, örnek cümleler bu uygulama için yazıldı. Sayım sonuçları [`docs/yds-kelime-sayimi.csv`](docs/yds-kelime-sayimi.csv), listeler [`docs/yds-ilk-60-kelime.md`](docs/yds-ilk-60-kelime.md), [`docs/yds-ikinci-60-kelime.md`](docs/yds-ikinci-60-kelime.md) ve [`docs/yds-ucuncu-60-kelime.md`](docs/yds-ucuncu-60-kelime.md) içinde.
 
 Bu uygulamanın ÖSYM ile bağlantısı yoktur. Seviyeler için *CEFR-J Wordlist 1.5* (Yukio Tono, Tokyo University of Foreign Studies) kullanıldı.
 
@@ -98,6 +98,6 @@ Bu üç doküman ilk SwiftUI sürümü için yazıldı ve henüz güncellenmedi.
 
 ## Sırada ne var?
 
-- Hazır kelimeleri 120'den 300'e çıkarmak.
+- Hazır kelimeleri 180'den 300'e çıkarmak.
 - Kabul testlerini gerçek telefonlarda yapmak.
 - Dokümanları kullanıcı araştırmasının sonuçlarıyla güncellemek.
