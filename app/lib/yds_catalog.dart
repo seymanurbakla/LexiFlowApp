@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'models.dart';
 import 'settings.dart';
+import 'test_sentence.dart';
 
 enum YdsLevel {
   basic,
@@ -27,6 +28,13 @@ class YdsSet {
 
   String get title => 'YDS ${level.title} $number';
 }
+
+/// Reads the test sentences from the same list.
+TestSentences parseTestSentences(String json) => TestSentences({
+  for (final set in (jsonDecode(json) as List).cast<Map<String, dynamic>>())
+    for (final word in (set['words'] as List).cast<Map<String, dynamic>>())
+      TestSentences.keyOf(Word.fromJson(word)): ?TestSentence.fromJson(word),
+});
 
 /// Reads the word list that ships inside the app.
 List<YdsSet> parseYdsCatalog(String json) {

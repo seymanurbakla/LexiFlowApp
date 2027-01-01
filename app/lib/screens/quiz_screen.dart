@@ -169,6 +169,8 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Widget _explanation(QuizQuestion question, Palette p) {
+    final sentence = question.sentence?.text ?? question.word.exampleSentence;
+    final keyWords = question.sentence?.keyWords ?? const <String, String>{};
     final color = _session.isCorrect ? p.right : p.wrong;
     return Container(
       margin: const EdgeInsets.only(top: 4),
@@ -211,8 +213,25 @@ class _QuizScreenState extends State<QuizScreen> {
             style: const TextStyle(fontSize: 16),
           ),
           ...wordDetails(context, question.word),
-          if (question.word.exampleSentence.isNotEmpty)
-            Text(question.word.exampleSentence, style: TextStyle(color: p.secondaryText)),
+          if (sentence.isNotEmpty) Text(sentence, style: TextStyle(color: p.secondaryText)),
+          if (keyWords.isNotEmpty) ...[
+            Text(
+              L('Cümledeki önemli kelimeler', 'Important words in the sentence'),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: p.secondaryText),
+            ),
+            for (final MapEntry(key: word, value: meaning) in keyWords.entries)
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: word,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    TextSpan(text: ': $meaning'),
+                  ],
+                ),
+              ),
+          ],
         ],
       ),
     );

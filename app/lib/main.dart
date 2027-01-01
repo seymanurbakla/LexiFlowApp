@@ -27,7 +27,7 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final support = await getApplicationSupportDirectory();
   final settings = AppSettings(prefs);
-  final catalog = parseYdsCatalog(await rootBundle.loadString('assets/yds_words.json'));
+  final ydsWords = await rootBundle.loadString('assets/yds_words.json');
   runApp(
     AppScope(
       store: StudySetStore(SetStorage(Directory('${support.path}/AppStorage'))),
@@ -35,7 +35,8 @@ Future<void> main() async {
       settings: settings,
       openTest: OpenTest(prefs),
       speech: Speech(settings),
-      catalog: catalog,
+      catalog: parseYdsCatalog(ydsWords),
+      testSentences: parseTestSentences(ydsWords),
       child: const LexiFlowApp(),
     ),
   );
