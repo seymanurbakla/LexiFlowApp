@@ -86,7 +86,7 @@ LexiFlowApp/
 
 - 67 otomatik test geçiyor (2 Ocak 2027).
 - iPhone 17 simülatöründe (iOS 26.2) ve Android 16 emülatöründe denendi.
-- Gerçek telefonda, sesli okumanın duyulması ve yapay zekâ cümlesi henüz denenmedi.
+- Gerçek telefonda denendi, sesli okuma çalışıyor (2 Ocak 2027). Yapay zekâ cümlesi henüz denenmedi.
 
 ## İş analizi dokümanları
 
