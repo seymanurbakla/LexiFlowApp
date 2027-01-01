@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../app_scope.dart';
-import '../models.dart';
 import '../quiz_generator.dart';
 import '../quiz_session.dart';
 import '../settings.dart';
@@ -11,17 +10,17 @@ import '../theme.dart';
 import '../widgets.dart';
 
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key, required this.words, required this.mode});
+  const QuizScreen({super.key, required this.session});
 
-  final List<Word> words;
-  final QuizMode mode;
+  /// A new test, or a saved one to continue.
+  final QuizSession session;
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
 }
 
 class _QuizScreenState extends State<QuizScreen> {
-  late final _session = QuizSession(pool: widget.words, mode: widget.mode);
+  late final _session = widget.session;
   final _scroll = ScrollController();
   late final Speech _speech;
 
@@ -45,6 +44,7 @@ class _QuizScreenState extends State<QuizScreen> {
     _session.isCorrect ? HapticFeedback.lightImpact() : HapticFeedback.heavyImpact();
     if (_session.isCorrect) scope.stats.logCorrectAnswer();
     scope.store.updateWord(updated);
+    scope.openTest.save(_session);
     setState(() {});
     // Brings the explanation into view on small screens.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -61,6 +61,7 @@ class _QuizScreenState extends State<QuizScreen> {
   void _move(VoidCallback change) {
     _speech.stop();
     setState(change);
+    if (_session.isFinished) AppScope.read(context).openTest.clear();
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 

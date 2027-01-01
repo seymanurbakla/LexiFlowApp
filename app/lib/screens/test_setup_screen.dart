@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_scope.dart';
 import '../quiz_generator.dart';
+import '../quiz_session.dart';
 import '../settings.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -25,7 +26,9 @@ class _TestSetupScreenState extends State<TestSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final store = AppScope.of(context).store;
+    final scope = AppScope.of(context);
+    final store = scope.store;
+    final saved = scope.openTest.restore(store.allWords);
     final p = Palette.of(context);
     final chosen = store.sets.where((s) => _setIds.contains(s.id)).toList();
     final words = [for (final set in chosen.isEmpty ? store.sets : chosen) ...set.cards];
@@ -34,6 +37,35 @@ class _TestSetupScreenState extends State<TestSetupScreen> {
       appBar: widget.isTab ? tabBar(context, title) : AppBar(title: Text(title), centerTitle: true),
       body: PageList(
         children: [
+          if (saved != null)
+            Section(
+              children: [
+                ListTile(
+                  leading: Icon(Icons.play_circle_fill_rounded, color: p.onPrimarySoft, size: 32),
+                  title: Text(
+                    saved.isFinished
+                        ? L('Son testin sonuçlarını gör', 'See the results of your last test')
+                        : L(
+                            'Devam et: Soru ${saved.index + 1} / ${saved.questions.length}',
+                            'Continue: Question ${saved.index + 1} / ${saved.questions.length}',
+                          ),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    L(
+                      '${saved.mode.title} • ${saved.score} doğru, ${saved.wrongWords.length} yanlış',
+                      '${saved.mode.title} • ${saved.score} right, ${saved.wrongWords.length} wrong',
+                    ),
+                    style: TextStyle(color: p.secondaryText),
+                  ),
+                  trailing: Icon(Icons.chevron_right_rounded, color: p.secondaryText),
+                  onTap: () {
+                    if (saved.isFinished) scope.openTest.clear();
+                    open(context, QuizScreen(session: saved));
+                  },
+                ),
+              ],
+            ),
           Section(
             title: L('1. Hangi kelimeler?', '1. Which words?'),
             children: [
@@ -81,7 +113,14 @@ class _TestSetupScreenState extends State<TestSetupScreen> {
             ],
           ),
           FilledButton(
-            onPressed: words.isEmpty ? null : () => open(context, QuizScreen(words: words, mode: _mode)),
+            onPressed: words.isEmpty
+                ? null
+                : () => open(
+                    context,
+                    QuizScreen(
+                      session: QuizSession(pool: words, mode: _mode),
+                    ),
+                  ),
             child: Text(L('Testi Başlat', 'Start Test')),
           ),
           Padding(

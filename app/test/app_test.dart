@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexiflow/app_scope.dart';
 import 'package:lexiflow/main.dart';
 import 'package:lexiflow/models.dart';
+import 'package:lexiflow/open_test.dart';
 import 'package:lexiflow/settings.dart';
 import 'package:lexiflow/speech.dart';
 import 'package:lexiflow/stats.dart';
@@ -21,6 +22,7 @@ void main() {
   late StudySetStore store;
   late StudyStats stats;
   late AppSettings settings;
+  late OpenTest openTest;
 
   setUp(() => directory = Directory.systemTemp.createTempSync('lexiflow_app_test'));
   tearDown(() => directory.deleteSync(recursive: true));
@@ -48,12 +50,14 @@ void main() {
     await prefs.reload();
     stats = StudyStats(prefs, clock: clock);
     settings = AppSettings(prefs)..language = AppLanguage.turkish;
+    openTest = OpenTest(prefs);
     store = StudySetStore(SetStorage(directory));
     await tester.pumpWidget(
       AppScope(
         store: store,
         stats: stats,
         settings: settings,
+        openTest: openTest,
         speech: Speech(settings),
         catalog: parseYdsCatalog(File('assets/yds_words.json').readAsStringSync()),
         child: const LexiFlowApp(),
@@ -328,6 +332,88 @@ void main() {
       expect(find.textContaining('Kalıp'), hasDetails ? findsOneWidget : findsNothing);
     });
   }
+
+  /// Answers the meaning question on screen.
+  Future<void> answerQuestion(WidgetTester tester, {required bool right}) async {
+    final options = find.byWidgetPredicate(
+      (w) => w is CircleAvatar && w.child is Text && 'ABCD'.contains((w.child! as Text).data!),
+    );
+    expect(options, findsNWidgets(4));
+    final prompt = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? t.textSpan!.toPlainText())
+        .join(' ');
+    final word = store.allWords.singleWhere((w) => prompt.contains('"${w.word}"'));
+    final texts = [
+      for (final tile in tester.widgetList<ListTile>(
+        find.ancestor(of: options, matching: find.byType(ListTile)),
+      ))
+        (tile.title! as Text).data!,
+    ];
+    await tester.tap(find.text(texts.firstWhere((t) => (t == word.meaning) == right)));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a test continues after closing the app, and is gone once finished', (tester) async {
+    await start(tester, sets: makeSampleSets());
+    await tap(tester, 'Test');
+    expect(find.textContaining('Devam et'), findsNothing);
+    await tap(tester, 'Anlam');
+    await tap(tester, 'Testi Başlat');
+    await answerQuestion(tester, right: true);
+    await tap(tester, 'Sonraki Soru');
+    await answerQuestion(tester, right: false);
+    await tap(tester, 'Sonraki Soru');
+    final third = tester.widget<Text>(find.textContaining('kelimesinin')).textSpan!.toPlainText();
+
+    await start(tester, reopen: true);
+    await tap(tester, 'Test');
+    expect(find.text('Devam et: Soru 3 / 10'), findsOneWidget);
+    expect(find.text('Anlam • 1 doğru, 1 yanlış'), findsOneWidget);
+    await tap(tester, 'Devam et: Soru 3 / 10');
+    expect(find.text('Soru 3 / 10'), findsOneWidget);
+    expect(find.text('Skor: 1'), findsOneWidget);
+    expect(find.text(third, findRichText: true), findsOneWidget);
+    for (var i = 3; i <= 10; i++) {
+      await answerQuestion(tester, right: true);
+      if (i < 10) await tap(tester, 'Sonraki Soru');
+    }
+
+    // Left before the results: they can still be opened, once.
+    await start(tester, reopen: true);
+    await tap(tester, 'Test');
+    await tap(tester, 'Son testin sonuçlarını gör');
+    expect(find.text('10 soruda 9 doğru • 1 yanlış'), findsOneWidget);
+    expect(find.text('Yanlış Yapılan Kelimeler (1)'), findsOneWidget);
+    await tap(tester, 'Tamamla');
+    expect(find.text('Testi Başlat'), findsOneWidget);
+    expect(find.textContaining('Son testin'), findsNothing);
+    expect(find.textContaining('Devam et'), findsNothing);
+  });
+
+  testWidgets('a new test replaces the open one with its first answer', (tester) async {
+    await start(tester, sets: makeSampleSets());
+    await tap(tester, 'Test');
+    await tap(tester, 'Anlam');
+    await tap(tester, 'Testi Başlat');
+    for (var i = 0; i < 3; i++) {
+      await answerQuestion(tester, right: true);
+      await tap(tester, 'Sonraki Soru');
+    }
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Devam et: Soru 4 / 10'), findsOneWidget);
+    // Opening a new test by mistake costs nothing.
+    await tap(tester, 'Testi Başlat');
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Devam et: Soru 4 / 10'), findsOneWidget);
+    await tap(tester, 'Testi Başlat');
+    await answerQuestion(tester, right: true);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Devam et: Soru 2 / 10'), findsOneWidget);
+  });
 
   testWidgets('the options show what they mean only after the answer', (tester) async {
     await start(

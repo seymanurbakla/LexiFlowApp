@@ -7,12 +7,17 @@ class QuizSession {
     _start(pool);
   }
 
+  QuizSession._(this.pool, this.mode);
+
   /// Words the questions and the wrong options come from.
   List<Word> pool;
   final QuizMode mode;
 
   List<QuizQuestion> questions = [];
   List<Word> wrongWords = [];
+
+  /// The chosen options, in the order of the questions.
+  List<String> answers = [];
   int index = 0;
   int score = 0;
   String? selected;
@@ -28,6 +33,7 @@ class QuizSession {
   Word? answer(String option) {
     if (isAnswered) return null;
     selected = option;
+    answers.add(option);
     final updated = SrsEngine.review(question.word, isKnown: isCorrect);
     isCorrect ? score++ : wrongWords.add(updated);
     pool = [for (final w in pool) w.id == updated.id ? updated : w];
@@ -48,9 +54,57 @@ class QuizSession {
 
   void retryWrong() => _start(wrongWords);
 
+  Map<String, dynamic> toJson() => {
+    'mode': mode.name,
+    'pool': [for (final w in pool) w.id],
+    'questions': [
+      for (final (i, q) in questions.indexed)
+        {
+          'word': q.word.id,
+          'mode': q.mode.name,
+          'prompt': q.prompt,
+          'options': q.options,
+          'correctAnswer': q.correctAnswer,
+          'optionNotes': q.optionNotes,
+          if (i < answers.length) 'answer': answers[i],
+        },
+    ],
+  };
+
+  /// Continues a saved test at its first open question, or at the results if there is none.
+  /// Uses the words as they are now and skips the questions of deleted ones. Returns null if none is left.
+  static QuizSession? fromJson(Map<String, dynamic> json, List<Word> words) {
+    final byId = {for (final w in words) w.id: w};
+    final session = QuizSession._([
+      for (final id in json['pool'] as List) ?byId[id],
+    ], QuizMode.values.byName(json['mode'] as String));
+    for (final saved in (json['questions'] as List).cast<Map<String, dynamic>>()) {
+      final word = byId[saved['word']];
+      if (word == null) continue;
+      final question = QuizQuestion(
+        word: word,
+        mode: QuizMode.values.byName(saved['mode'] as String),
+        prompt: saved['prompt'] as String,
+        options: (saved['options'] as List).cast<String>().toList(),
+        correctAnswer: saved['correctAnswer'] as String,
+        optionNotes: (saved['optionNotes'] as Map).cast<String, String>(),
+      );
+      session.questions.add(question);
+      if (saved['answer'] case final String answer) {
+        session.answers.add(answer);
+        answer == question.correctAnswer ? session.score++ : session.wrongWords.add(word);
+      }
+    }
+    if (session.questions.isEmpty) return null;
+    session.isFinished = session.answers.length == session.questions.length;
+    session.index = session.isFinished ? session.questions.length - 1 : session.answers.length;
+    return session;
+  }
+
   void _start(List<Word> words) {
     questions = QuizGenerator.generate(words, mode: mode, distractorPool: pool);
     wrongWords = [];
+    answers = [];
     index = 0;
     score = 0;
     selected = null;
