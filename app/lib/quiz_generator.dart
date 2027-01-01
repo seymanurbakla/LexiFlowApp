@@ -44,7 +44,21 @@ abstract final class QuizGenerator {
       if (withSynonyms.isNotEmpty) pool = withSynonyms;
     }
     final others = distractorPool ?? words;
-    return [for (final word in prioritize(pool).take(count)) _build(word, mode, others)];
+    return [
+      for (final word in prioritize(pool).take(count))
+        _build(word, mode, [
+          for (final w in others)
+            if (!_sharesMeaning(word, w)) w,
+        ]),
+    ];
+  }
+
+  /// True for the word itself and for words linked to it by a synonym. As a wrong option they would also be right.
+  static bool _sharesMeaning(Word a, Word b) {
+    Set<String> names(Word w) => {
+      for (final name in [w.word, ..._synonyms(w)]) name.trim().toLowerCase(),
+    };
+    return a.id == b.id || names(a).intersection(names(b)).isNotEmpty;
   }
 
   /// Studied words that are due first, then new words, then words that can wait. Random inside each group.
@@ -76,14 +90,11 @@ abstract final class QuizGenerator {
       options: _options(answer, [
         [
           for (final w in pool)
-            if (w.id != word.id && w.partOfSpeech == word.partOfSpeech) lower(w),
+            if (w.partOfSpeech == word.partOfSpeech) lower(w),
         ],
         _fallbackWords[word.partOfSpeech]!,
-        [
-          for (final w in pool)
-            if (w.id != word.id) lower(w),
-        ],
-      ]),
+        [for (final w in pool) lower(w)],
+      ], forbidden: _synonyms(word)),
     );
   }
 
@@ -103,8 +114,7 @@ abstract final class QuizGenerator {
         answer,
         [
           [
-            for (final w in pool)
-              if (w.id != word.id) ...[..._synonyms(w), w.word],
+            for (final w in pool) ...[..._synonyms(w), w.word],
           ],
           _fallbackWords[word.partOfSpeech]!,
         ],
@@ -122,10 +132,7 @@ abstract final class QuizGenerator {
     ),
     correctAnswer: word.meaning,
     options: _options(word.meaning, [
-      [
-        for (final w in pool)
-          if (w.id != word.id) w.meaning,
-      ],
+      [for (final w in pool) w.meaning],
       _fallbackMeanings,
     ]),
   );
@@ -233,11 +240,11 @@ abstract final class QuizGenerator {
       'resilient',
     ],
     WordCategory.adverb: [
-      'substantially',
+      'simultaneously',
       'exclusively',
       'predominantly',
       'inadvertently',
-      'drastically',
+      'reluctantly',
       'consequently',
       'merely',
       'virtually',
