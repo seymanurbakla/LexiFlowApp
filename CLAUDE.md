@@ -48,13 +48,13 @@ Sanal Android telefonu: `emulator -avd lexiflow_pixel`. CocoaPods kurulu değil,
 - Yeni özellik eklemeden önce sor: kapsam, benchmarking ve kullanıcı araştırmasından sonra belirlenecek.
 
 ## Durum (2 Ocak 2027)
-- PR #3 (Flutter uygulaması, YDS kelimeleri, zor kelime çalışması, günlük sınır) ve PR #5 (ikinci 60 kelime, çift doğru şık düzeltmesi) `main`'e birleşti (1 Ocak 2027). PR #7 ve PR #9 ile 300 kelime tamamlandı. PR #11, PR #13 ve PR #15 ile iyileştirmelerin ilk 3 adımı birleşti. Aktif branch: `feat/test-sentences` (issue #16: 4. ve son adım).
+- PR #3 (Flutter uygulaması, YDS kelimeleri, zor kelime çalışması, günlük sınır) ve PR #5 (ikinci 60 kelime, çift doğru şık düzeltmesi) `main`'e birleşti (1 Ocak 2027). PR #7 ve PR #9 ile 300 kelime tamamlandı. PR #11, PR #13, PR #15 ve PR #17 ile test ve çalışma iyileştirmelerinin 4 adımı da birleşti. Bu dört yenilik gerçek telefonda henüz denenmedi.
 - Uygulama Flutter'a taşındı (React Native ve Skip ile karşılaştırılarak seçildi). Zor Mod taşınmadı, kodu ilk sürümde duruyor.
 - iPhone 17 (iOS 26.2) simülatöründe ve Android 16 (API 36) emülatöründe denendi. İlk sürümün verisi üzerine kurulumda korundu, iPhone yedeği Android'de açıldı. Kullanıcı uygulamayı gerçek telefonda denedi, sesler çalışıyor (2 Ocak 2027). Yapay zekâ cümlesi denenmedi.
-- Şıkların anlamı ve karıştırma düğmesi iPhone 17 (iOS 26.2) simülatöründe denendi. Android'de denenmedi.
-- Yarım teste devam etme iPhone 17 (iOS 26.2) simülatöründe uygulama kapatılıp açılarak denendi. Android'de denenmedi.
-- Türlere göre doğruluk iPhone 17 (iOS 26.2) simülatöründe denendi: bir gerçek test cevabı, yüzdeler için örnek sayılar. Android'de denenmedi.
-- Test cümleleri ve önemli kelimeler iPhone 17 (iOS 26.2) simülatöründe, daha önce eklenmiş bir sette bir soruyla denendi. Android'de denenmedi.
+- Şıkların anlamı ve karıştırma düğmesi iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe denendi.
+- Yarım teste devam etme iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe uygulama kapatılıp açılarak denendi.
+- Türlere göre doğruluk iPhone 17 (iOS 26.2) simülatöründe denendi: bir gerçek test cevabı, yüzdeler için örnek sayılar. Android 16 emülatöründe 30 gerçek test cevabıyla denendi, tekrar turu sayılmadı.
+- Test cümleleri ve önemli kelimeler iPhone 17 (iOS 26.2) simülatöründe, daha önce eklenmiş bir sette bir soruyla denendi. Android 16 emülatöründe 30 soruyla denendi.
 - YDS Kelimeleri sekmesi iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe denendi: boş başlangıç, tümünü ekleme (iPhone), kalanları ve seçilenleri ekleme (Android), yeniden açılınca kaydın durması, Android'de eski setlerin güncellemede korunması.
 - Zor kelime çalışması, kartın arkası ve test açıklaması iPhone 17 (iOS 26.2) simülatöründe denendi. Android'de denenmedi.
 - İkinci 60 kelime iPhone 17 (iOS 26.2) simülatöründe denendi: liste ve "YDS Temel 2"yi ekleme. 300 kelimelik sürümde 15 setin listede göründüğüne bakıldı. Android 16 emülatöründe aynı sürüm eski verinin üzerine kuruldu, "YDS Temel 4" eklendi ve test başlatıldı.
