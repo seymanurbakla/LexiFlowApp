@@ -155,19 +155,26 @@ class _EditSetScreenState extends State<EditSetScreen> {
                     style: TextStyle(fontWeight: FontWeight.w700, color: p.onPrimarySoft),
                   ),
                 ),
-                DropdownButtonHideUnderline(
-                  child: DropdownButton<WordCategory>(
-                    value: draft.category,
-                    style: TextStyle(fontSize: 15, color: p.onPrimarySoft),
-                    items: [
-                      for (final c in WordCategory.values)
-                        DropdownMenuItem(value: c, child: Text(c.displayName)),
-                    ],
-                    onChanged: (value) {
-                      draft.category = value!;
-                      draft.isCategoryChosen = true;
-                      _changed();
-                    },
+                // Shrinks on narrow screens with large text instead of overflowing.
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<WordCategory>(
+                        value: draft.category,
+                        style: TextStyle(fontSize: 15, color: p.onPrimarySoft),
+                        items: [
+                          for (final c in WordCategory.values)
+                            DropdownMenuItem(value: c, child: Text(c.displayName)),
+                        ],
+                        onChanged: (value) {
+                          draft.category = value!;
+                          draft.isCategoryChosen = true;
+                          _changed();
+                        },
+                      ),
+                    ),
                   ),
                 ),
                 IconButton(
@@ -184,6 +191,10 @@ class _EditSetScreenState extends State<EditSetScreen> {
             _field(draft.word, L('Kelime', 'Word'), L('örn. mitigate', 'e.g. mitigate')),
             if (ready != null && draft.canFillFrom(ready))
               FilledButton.tonalIcon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: p.primarySoft,
+                  foregroundColor: p.onPrimarySoft,
+                ),
                 onPressed: () {
                   draft.fillFrom(ready);
                   _changed();

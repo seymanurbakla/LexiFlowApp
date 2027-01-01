@@ -622,7 +622,7 @@ void main() {
     );
     await start(
       tester,
-      size: const Size(390, 2400),
+      size: const Size(320, 2400),
       textScale: 1.6,
       sets: [
         StudySet(
