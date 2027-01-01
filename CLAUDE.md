@@ -47,7 +47,7 @@ Sanal Android telefonu: `emulator -avd lexiflow_pixel`. CocoaPods kurulu değil,
 - Yeni özellik eklemeden önce sor: kapsam, benchmarking ve kullanıcı araştırmasından sonra belirlenecek.
 
 ## Durum (1 Ocak 2027)
-- Aktif branch: `feat/daily-new-word-limit` (`feat/word-details-hard-study` üzerinden, issue #2). O, `feat/word-details-hard-study` (issue #1), `feat/yds-words`, `feat/flutter-app` ve `feat/v2-srs-quiz-analytics` push edildi, PR'ları açılmadı.
+- Aktif branch: `feat/daily-new-word-limit` (`feat/word-details-hard-study` üzerinden, issue #2). O, `feat/word-details-hard-study` (issue #1), `feat/yds-words`, `feat/flutter-app` ve `feat/v2-srs-quiz-analytics` push edildi. Hepsini kapsayan PR #3 (`main` için) açık, birleştirilmedi.
 - Uygulama Flutter'a taşındı (React Native ve Skip ile karşılaştırılarak seçildi). Zor Mod taşınmadı, kodu ilk sürümde duruyor.
 - iPhone 17 (iOS 26.2) simülatöründe ve Android 16 (API 36) emülatöründe denendi. İlk sürümün verisi üzerine kurulumda korundu, iPhone yedeği Android'de açıldı. Gerçek cihazda, sesin duyulması ve yapay zekâ cümlesi denenmedi.
 - YDS Kelimeleri sekmesi iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe denendi: boş başlangıç, tümünü ekleme (iPhone), kalanları ve seçilenleri ekleme (Android), yeniden açılınca kaydın durması, Android'de eski setlerin güncellemede korunması.
@@ -55,7 +55,7 @@ Sanal Android telefonu: `emulator -avd lexiflow_pixel`. CocoaPods kurulu değil,
 - Günlük sınır iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe denendi: iki set, kapatıp açma, "5 kelime daha", ayar değişikliği. Gün değişimi Android'de kayıtlı tarih bir gün geri alınarak denendi.
 - `flutter test`: 57 test geçiyor (saklama, tekrar, soru üretimi, hazır kelimeler, istatistik, ekran akışları).
 - Android release paketi şu an geçici (debug) anahtarla imzalanıyor. Google Play'den önce kalıcı imza anahtarı gerekir.
-- README, PRD ve UAT hâlâ sadeleştirme öncesi arayüzü anlatıyor.
+- README güncel uygulamayı anlatıyor. Gap analizi, PRD ve UAT hâlâ ilk sürümü anlatıyor.
 - Sorun 1-3 iki sürümde, 4 ve 5 (tekrar mantığı ve soru seçimi) yalnızca Flutter sürümünde düzeltildi (31 Aralık 2026). Okunamayan dosyanın üzerine yazılmıyor, `DataRecoveryView` açılıyor.
 - `docs/03_TEST_AND_RELEASE_NOTES.md` içindeki 8 "PASS" sonucu doğrulanmadı.
 

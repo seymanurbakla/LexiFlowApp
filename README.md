@@ -1,160 +1,103 @@
-# LexiFlowApp v2.0 — YDS & Academic Vocabulary Mastery Platform
+# LexiFlow
 
-![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20iPadOS%2016.0%2B-blue)
-![Swift](https://img.shields.io/badge/Swift-5.8%2B-orange)
-![Architecture](https://img.shields.io/badge/Architecture-MVVM%20%2B%20Services-indigo)
-![Frameworks](https://img.shields.io/badge/Frameworks-SwiftUI%20%7C%20Swift%20Charts%20%7C%20AVFoundation-teal)
+YDS ve YÖKDİL adayları için iPhone ve Android'de çalışan sade bir kelime uygulaması.
 
-**LexiFlowApp**, akademik İngilizce sınavlarına (**YDS, YÖKDİL, e-YDS, TOEFL, IELTS**) hazırlanan adayların kelime öğrenme sürecini **Ebbinghaus Unutma Eğrisi** prensiplerine dayalı **Aralıklı Tekrar Motoru (Leitner / SM-2 SRS)**, **Çok Modlu YDS Sınav Simülatörü**, **Çoklu Duyu Deneyimi (US/UK TTS & Haptics)** ve **Swift Charts Öğrenme Analitiği** ile birleştiren modern bir iOS & iPadOS uygulamasıdır.
+> Hazır YDS kelimelerinden setini kur, cümle içinde öğren, günü gelince tekrar et.
 
----
+Hobi projesi ve aynı zamanda iş analizi portföyü. Uygulama henüz mağazalarda değil.
 
-## 🚀 Ürün Dönüşüm Hikayesi (v1.0 As-Is $\rightarrow$ v2.0 To-Be)
+| Kartın arkası | Test açıklaması | Günlük sınır |
+| :---: | :---: | :---: |
+| <img src="docs/images/kart-arkasi.png" width="220" alt="Kartın arkasında anlam, eş anlamlılar, kalıp ve örnek cümle"> | <img src="docs/images/test-aciklamasi.png" width="220" alt="Testte cevaptan sonra çıkan açıklama"> | <img src="docs/images/gunluk-sinir.png" width="220" alt="Bugünün yeni kelimeleri bitti ekranı ve 5 kelime daha butonu"> |
 
-Bir **İş Analizi ve Ürün Geliştirme (Product Ownership & Engineering)** çalışması olarak LexiFlowApp, basit bir kelime kartı uygulamasından bilimsel temelli bir sınav hazırlık platformuna 3 fazda dönüştürülmüştür:
+## Dört sekme, dört soru
 
-| Faz | Odak Alanı | Temel Kazanımlar |
-| :--- | :--- | :--- |
-| **Faz 1** | **YDS Veri Modeli & SRS Motoru** | `WordCategory` (7 akademik tür), `synonyms`, `collocation`, Leitner/SM-2 tabanlı 5 seviyeli `SRSEngine` (+1, +3, +7, +14, +30 gün), `isLeech` (3+ hata) tespiti ve geriye dönük uyumlu JSON mimarisi. |
-| **Faz 2** | **Çok Modlu YDS Sınav Merkezi** | Çekim eklerini (`-ed`, `-ing`, `-s`, düzensiz phrasal verb) yakalayıp maskeleyen **Cloze Test**, **Synonym Match (Restatement)** ve **Klasik Anlam** modları; aynı kelime türünden akıllı çeldirici üretimi. |
-| **Faz 3** | **Çoklu Duyu & Öğrenme Analitiği** | Amerikan (`en-US`) / İngiliz (`en-GB`) aksanlı ve `0.45` akademik hızlı `SpeechService`, Haptic geri bildirimler, **Swift Charts** tabanlı hakimiyet ve kategori bazlı hata analitiği. |
+| Sekme | Cevapladığı soru |
+| :--- | :--- |
+| **Setlerim** | Bugün ne çalışacağım? |
+| **YDS Kelimeleri** | Yeni kelimeyi nereden bulurum? |
+| **Test** | Ne kadar biliyorum? |
+| **İlerleme** | Ne durumdayım? |
 
----
+## Neler yapabilirsin?
 
-## 🏗️ Sistem Mimarisi (System Architecture)
+- **Hazır YDS kelimeleri:** Temel, Orta ve İleri seviyede toplam 60 kelime. Setin tamamını ya da yalnızca seçtiklerini ekleyebilirsin. Hedef 300 kelime.
+- **Kendi setin:** Kelimeyi, anlamını, eş anlamlılarını, kalıbını ve örnek cümlesini kendin yazabilirsin.
+- **Kartla çalışma:** Kartı çevir, biliyorsan sağa, bilmiyorsan sola kaydır. Kelimeyi ve cümleyi Amerikan veya İngiliz aksanıyla dinleyebilirsin.
+- **Üç soru türüyle test:** Boşluk doldurma, eş anlam ve anlam. Her cevaptan sonra kısa bir açıklama çıkar.
+- **Günlük yeni kelime sınırı:** 5, 10 veya 20. Günü gelen tekrarlar bu sınıra girmez.
+- **Zor kelimeler:** 3 veya daha çok kez yanlış yaptığın kelimeleri ayrıca çalışabilirsin.
+- **Yedekleme:** Setlerini dosya olarak dışa ve içe aktarabilirsin.
 
-Proje **Swift Playgrounds App (`.swiftpm`)** formatında olup **MVVM (Model-View-ViewModel) + Domain Services** katmanlı mimarisiyle geliştirilmiştir:
+Arayüz Türkçe ve İngilizce. Hesap gerekmez, setlerin telefonunda durur.
 
-```mermaid
-flowchart TD
-    subgraph Views["SwiftUI Views (iOS & iPadOS 16+)"]
-        V1["StudySetListView & DetailView"]
-        V2["FlashcardSessionView (3D Flip & Swipe)"]
-        V3["YDSQuizView & QuizSummaryView"]
-        V4["ProgressAnalyticsView (Swift Charts)"]
-    end
+## Tekrar nasıl çalışır?
 
-    subgraph ViewModels["ViewModels (State & Persistence Coordination)"]
-        VM1["StudySetStore & VocabularyViewModel"]
-        VM2["FlashcardSessionViewModel"]
-        VM3["QuizViewModel"]
-        VM4["AnalyticsViewModel"]
-    end
+Uygulama sabit aralıklı **Leitner** yöntemini kullanır. Günü gelen bir kelimeyi bilirsen seviyesi bir artar ve sonraki tekrarı uzaklaşır:
 
-    subgraph Services["Domain Services & Managers"]
-        S1["SRSEngine (Leitner / SM-2 Algorithm)"]
-        S2["QuizGenerator (Cloze Regex & Synonym Engine)"]
-        S3["SpeechService (AVSpeechSynthesizer US/UK)"]
-        S4["StorageManager & AIManager (Gemini API)"]
-    end
+| Seviye | 1 | 2 | 3 | 4 | 5 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Sonraki tekrar** | 1 gün | 3 gün | 7 gün | 14 gün | 30 gün |
 
-    subgraph Models["Domain Models"]
-        M1["Word & WordCategory"]
-        M2["StudySet"]
-        M3["QuizQuestion & QuizMode"]
-    end
+- Günü gelmeden verilen doğru cevap seviyeyi değiştirmez.
+- Yanlış cevap seviyeyi her zaman sıfırlar.
 
-    Views --> ViewModels
-    ViewModels --> Services
-    Services --> Models
+## Kelimeler nasıl seçildi?
+
+Kelimeler, ÖSYM'nin yayımladığı 30 YDS kitapçığında (2013–2026) kaç sınavda geçtikleri sayılarak belirlendi, sonra tek tek gözden geçirildi. Kitapçıklardan soru veya cümle alınmadı, örnek cümleler bu uygulama için yazıldı. Sayım sonuçları [`docs/yds-kelime-sayimi.csv`](docs/yds-kelime-sayimi.csv), ilk liste [`docs/yds-ilk-60-kelime.md`](docs/yds-ilk-60-kelime.md) içinde.
+
+Bu uygulamanın ÖSYM ile bağlantısı yoktur. Seviyeler için *CEFR-J Wordlist 1.5* (Yukio Tono, Tokyo University of Foreign Studies) kullanıldı.
+
+## Kurulum
+
+Flutter 3.50.4 gerekir. iPhone için Xcode (iOS 16 ve üzeri), Android için Android SDK da kurulu olmalı.
+
+```bash
+git clone https://github.com/seymanurbakla/LexiFlowApp.git
+cd LexiFlowApp/app
+flutter run
 ```
 
----
+Testler:
 
-## 📱 Temel Özellikler ve Ekran Akışları
+```bash
+flutter analyze
+flutter test
+```
 
-### 1. YDS Odaklı Akıllı Kartlar (`FlashcardSessionView`)
-- **Minimalist Bağlamsal Rozetler:** Kelime türü (`VERB`, `PHRASAL VERB`, `CONJUNCTION` vb.), eşdizim (`CollocationBadge`) ve eş anlamlılar (`SynonymsTagRow`) kart üzerinde görsel kalabalık yaratmadan sunulur.
-- **Leitner / SM-2 Swipe Deneyimi:** Sağa kaydırma (*Biliyorum*) kelimenin seviyesini artırıp tekrar tarihini ileri taşırken, sola kaydırma (*Bilmiyorum*) seviyeyi sıfırlayıp hata sayacını artırır.
-- **Çift Aksanlı Sesli Telaffuz (`SpeechService`):** Hem kelimenin hem de örnek cümlenin yanında yer alan hoparlör butonlarıyla `en-US` veya `en-GB` aksanında, sessiz modda dahi çalışan `0.45` hızında net telaffuz sunar.
+Yapay zekâyla örnek cümle üretmek isteğe bağlıdır ve kendi anahtarını gerektirir. Ayrıntısı [`app/README.md`](app/README.md) içinde.
 
-### 2. Çok Modlu YDS Sınav Merkezi (`YDSQuizView`)
-- **Boşluk Doldurma (`Cloze Test`):** Örnek cümledeki hedef kelimeyi çekim ekleriyle birlikte `"________"` olarak gizler ve aynı `WordCategory` içerisinden 3 çeldirici + 1 doğru şık üretir.
-- **Eş Anlam (`Synonym Match`):** YDS *Restatement / Closest in Meaning* sorularına hazırlık için eş anlamlı kelime eşleştirmesi yapar.
-- **Kategori Filtresi & Anlık Çözüm Özeti:** Yalnızca *Phrasal Verbs*, *Conjunctions* veya *Prepositions* üzerinde odaklanmış testler çözme ve her sorudan sonra detaylı YDS çözüm kartı görme imkânı sağlar.
-
-### 3. Swift Charts ile Öğrenme Analitiği (`ProgressAnalyticsView`)
-- **Hakimiyet Dağılımı Grafiği:** Kelime havuzunun kaçının **Yeni (Seviye 0)**, **Öğreniliyor (Seviye 1-3)** ve **Kalıcı Hafızada (Seviye 4-5)** olduğunu renk kodlu grafiklerle gösterir.
-- **Kategori Bazlı Başarı & Hata Oranı:** Hangi kelime türünde daha çok hata yapıldığını yatay `BarMark` grafiğiyle analiz eder ve otomatik odak önerisi sunar.
-- **İnatçı Kelime (Leech Words) Kurtarma Kartı:** 3+ kez hata yapılan kelimeleri listeler ve tek dokunuşla özel tekrar/test oturumu başlatır.
-
----
-
-## 📂 Proje Dizin Yapısı
+## Proje yapısı
 
 ```text
 LexiFlowApp/
-├── Config/APIKey.swift.example    # API anahtarı şablonu
-├── README.md
-├── docs/
-│   ├── 01_GAP_ANALYSIS.md            # As-Is vs To-Be Analizi, Benchmark & Ebbinghaus Gerekçesi
-│   ├── 02_PRD_AND_USER_STORIES.md    # Fonksiyonel Gereksinimler, User Stories & Gherkin AC
-│   └── 03_TEST_AND_RELEASE_NOTES.md  # v2.0 Sürüm Notları ve UAT Test Senaryoları
-├── Tests/                            # Birim testleri (ayrı paket)
-└── LexiFlowApp.swiftpm/              # Xcode ile açılacak paket
-    ├── Package.swift
-    └── App/
-        ├── LexiFlowApp.swift             # Ana Uygulama & TabView Navigasyonu
-        ├── Models/
-        │   ├── Word.swift                # YDS & SRS Destekli Kelime Modeli + WordCategory
-        │   ├── Flashcard.swift           # Geriye Dönük Uyumluluk (typealias Flashcard = Word)
-        │   ├── StudySet.swift            # Çalışma Seti Modeli
-        │   └── QuizQuestion.swift        # YDS Quiz Modları ve Soru Modeli
-        ├── Services/
-        │   ├── SRSEngine.swift           # Leitner / SM-2 Aralıklı Tekrar Motoru
-        │   ├── QuizGenerator.swift       # Cloze Regex Maskeleme & Dinamik Soru Üretici
-        │   └── SpeechService.swift       # AVSpeechSynthesizer US/UK TTS Servisi
-        ├── Managers/
-        │   ├── StorageManager.swift      # FileManager Tabanlı Güvenli JSON Saklama
-        │   ├── StatsManager.swift        # Günlük Seri (Streak) Takibi
-        │   ├── SpeechManager.swift       # SpeechService Köprü Yöneticisi
-        │   └── AIManager.swift           # Gemini AI Örnek Cümle & Çeldirici Üretici
-        ├── ViewModels/
-        │   ├── StudySetStore.swift       # Ana Veri Deposu & UserDefaults/FileManager Kalıcılığı
-        │   ├── VocabularyViewModel.swift # SRS & Kelime İlerleme ViewModel'i
-        │   ├── FlashcardSessionViewModel.swift
-        │   ├── QuizViewModel.swift       # Çok Modlu YDS Sınav ViewModel'i
-        │   ├── AnalyticsViewModel.swift  # Swift Charts İstatistik ViewModel'i
-        │   └── TestSessionViewModel.swift
-        └── Views/
-            ├── StudySetListView.swift
-            ├── StudySetDetailView.swift
-            ├── EditStudySetView.swift
-            ├── FlashcardSessionView.swift
-            ├── YDSQuizView.swift
-            ├── ProgressAnalyticsView.swift
-            ├── MixSetsSelectionView.swift
-            ├── TestSessionView.swift
-            ├── DataRecoveryView.swift    # Kayıtlı dosya okunamazsa açılan ekran
-            └── StatsView.swift
+├── app/                     # Asıl uygulama (Flutter, iPhone ve Android)
+│   ├── assets/              # Hazır YDS kelimeleri
+│   ├── lib/                 # Model, saklama, tekrar ve test mantığı
+│   │   └── screens/         # Ekranlar
+│   └── test/                # Otomatik testler
+├── docs/                    # İş analizi dokümanları ve kelime sayımı
+├── LexiFlowApp.swiftpm/     # İlk sürüm (SwiftUI, yalnızca iOS), referans
+├── Tests/                   # İlk sürümün birim testleri
+└── Config/                  # İlk sürümün API anahtarı şablonu
 ```
 
----
+## Ne kadar denendi?
 
-## 📚 İş Analizi ve Ürün Dokümantasyonu (`docs/`)
+- 57 otomatik test geçiyor (1 Ocak 2027).
+- iPhone 17 simülatöründe (iOS 26.2) ve Android 16 emülatöründe denendi.
+- Gerçek telefonda, sesli okumanın duyulması ve yapay zekâ cümlesi henüz denenmedi.
 
-Projenin uçtan uca iş analizi, gereksinim mühendisliği ve kabul testi dokümanlarına aşağıdaki bağlantılardan ulaşabilirsiniz:
+## İş analizi dokümanları
 
-1. 📄 **[01 — Gap Analysis & Benchmark Report](docs/01_GAP_ANALYSIS.md)**  
-   *v1.0 (As-Is) ile v2.0 (To-Be) fark analizi, Ebbinghaus Unutma Eğrisi modeli ve global/yerel rakip karşılaştırması.*
-2. 📋 **[02 — PRD & User Stories (Given/When/Then)](docs/02_PRD_AND_USER_STORIES.md)**  
-   *Fonksiyonel gereksinimler, US-01'den US-06'ya kullanıcı hikayeleri ve Gherkin formatında kabul kriterleri.*
-3. 🧪 **[03 — v2.0 Release Notes & UAT Test Plan](docs/03_TEST_AND_RELEASE_NOTES.md)**  
-   *Faz 1–3 sürüm notları ve uçtan uca Kullanıcı Kabul Testi (UAT) senaryoları.*
+1. [Gap analizi ve karşılaştırma](docs/01_GAP_ANALYSIS.md)
+2. [Ürün gereksinimleri ve kullanıcı hikâyeleri](docs/02_PRD_AND_USER_STORIES.md)
+3. [Sürüm notları ve kullanıcı kabul testi planı](docs/03_TEST_AND_RELEASE_NOTES.md)
 
----
+Bu üç doküman ilk SwiftUI sürümü için yazıldı ve henüz güncellenmedi. "SM-2" geçen yerlerde uygulama aslında yukarıdaki Leitner yöntemini kullanır. Kabul testlerindeki "PASS" sonuçları da yeniden doğrulanacak.
 
-## 🛠️ Kurulum ve Çalıştırma
+## Sırada ne var?
 
-1. Projeyi klonlayın ve klasöre gidin:
-   ```bash
-   git clone <repo-url>
-   cd LexiFlowApp
-   ```
-2. `LexiFlowApp.swiftpm` paketini Xcode ile açın (`Package.swift` dosyasını tek başına açmayın):
-   ```bash
-   cp Config/APIKey.swift.example LexiFlowApp.swiftpm/App/Managers/APIKey.swift
-   open -a Xcode LexiFlowApp.swiftpm
-   ```
-3. *(İsteğe Bağlı)* AI özelliklerini kullanmak için kopyaladığınız `APIKey.swift` dosyası içinde `APIConfig.geminiKey` alanına Google AI Studio (Gemini) API anahtarınızı ekleyin.
-4. Hedef olarak herhangi bir **iPhone** veya **iPad (iOS 16.0+)** simülatörü seçip **`Cmd + R`** ile çalıştırın.
+- Hazır kelimeleri 60'tan 300'e çıkarmak.
+- Kabul testlerini gerçek telefonlarda yapmak.
+- Dokümanları kullanıcı araştırmasının sonuçlarıyla güncellemek.
