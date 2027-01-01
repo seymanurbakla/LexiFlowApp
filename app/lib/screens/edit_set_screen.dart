@@ -6,6 +6,7 @@ import '../models.dart';
 import '../settings.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import '../yds_catalog.dart';
 
 /// Creates a new set or edits an existing one. Nothing changes until "Save".
 class EditSetScreen extends StatefulWidget {
@@ -137,6 +138,7 @@ class _EditSetScreenState extends State<EditSetScreen> {
 
   Widget _wordCard(int index, _WordDraft draft) {
     final p = Palette.of(context);
+    final ready = findYdsWord(AppScope.of(context).catalog, draft.word.text);
     return Section(
       key: ObjectKey(draft),
       padded: true,
@@ -163,6 +165,7 @@ class _EditSetScreenState extends State<EditSetScreen> {
                     ],
                     onChanged: (value) {
                       draft.category = value!;
+                      draft.isCategoryChosen = true;
                       _changed();
                     },
                   ),
@@ -179,6 +182,17 @@ class _EditSetScreenState extends State<EditSetScreen> {
               ],
             ),
             _field(draft.word, L('Kelime', 'Word'), L('örn. mitigate', 'e.g. mitigate')),
+            if (ready != null && draft.canFillFrom(ready))
+              FilledButton.tonalIcon(
+                onPressed: () {
+                  draft.fillFrom(ready);
+                  _changed();
+                },
+                icon: const Icon(Icons.playlist_add_check_rounded),
+                label: Text(
+                  L('Hazır listede var: Bilgileri doldur', 'In the ready list: Fill in the details'),
+                ),
+              ),
             _field(draft.meaning, L('Anlam', 'Meaning'), L('Türkçe anlamı', 'Turkish meaning')),
             _field(
               draft.synonyms,
@@ -248,12 +262,39 @@ class _WordDraft {
       synonyms = TextEditingController(text: _original.synonyms.join(', ')),
       collocation = TextEditingController(text: _original.collocation),
       example = TextEditingController(text: _original.exampleSentence),
-      category = _original.partOfSpeech;
+      category = _original.partOfSpeech,
+      // A new word starts as a noun without anyone having said so.
+      isCategoryChosen = _original.word.isNotEmpty;
 
   final Word _original;
   final TextEditingController word, meaning, synonyms, collocation, example;
   WordCategory category;
+  bool isCategoryChosen;
   bool isWriting = false;
+
+  /// The empty fields and what the ready-made word has for them.
+  Map<TextEditingController, String> _missing(Word ready) => {
+    for (final (field, text) in [
+      (meaning, ready.meaning),
+      (synonyms, ready.synonyms.join(', ')),
+      (collocation, ready.collocation ?? ''),
+      (example, ready.exampleSentence),
+    ])
+      if (field.text.trim().isEmpty && text.isNotEmpty) field: text,
+  };
+
+  /// The ready-made details only fit a word of the same type.
+  bool canFillFrom(Word ready) =>
+      (!isCategoryChosen || category == ready.partOfSpeech) && _missing(ready).isNotEmpty;
+
+  /// Never replaces what the user wrote.
+  void fillFrom(Word ready) {
+    for (final MapEntry(key: field, value: text) in _missing(ready).entries) {
+      field.text = text;
+    }
+    category = ready.partOfSpeech;
+    isCategoryChosen = true;
+  }
 
   /// Keeps the word's id and progress.
   Word toWord() => _original.copyWith(

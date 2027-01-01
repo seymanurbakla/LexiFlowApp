@@ -580,6 +580,74 @@ void main() {
     );
   });
 
+  const fillButton = 'Hazır listede var: Bilgileri doldur';
+
+  testWidgets('a typed word can be filled from the ready words', (tester) async {
+    await start(tester, size: const Size(390, 1600));
+    await tester.tap(find.byTooltip('Yeni Set'));
+    await tester.pumpAndSettle();
+    Future<void> type(int field, String text) async {
+      await tester.enterText(find.byType(TextField).at(field), text);
+      await tester.pumpAndSettle();
+    }
+
+    await type(0, 'Benim Setim');
+    await tap(tester, 'Kelime Ekle');
+    expect(find.text(fillButton), findsNothing);
+    await type(1, 'zebra');
+    expect(find.text(fillButton), findsNothing);
+    await type(1, ' Carry Out ');
+    await type(2, 'yapmak');
+    await tap(tester, fillButton);
+    expect(find.text(fillButton), findsNothing);
+    await tap(tester, 'Kaydet');
+
+    final ready = findYdsWord(parseYdsCatalog(ydsWords), 'carry out')!;
+    final word = store.sets.single.cards.single;
+    expect(word.meaning, 'yapmak');
+    expect((word.partOfSpeech, word.collocation), (WordCategory.phrasalVerb, ready.collocation));
+    expect(word.synonyms, ready.synonyms);
+    expect(word.exampleSentence, ready.exampleSentence);
+    expect(word.isStudied, isFalse);
+  });
+
+  testWidgets('filling keeps the progress and is not offered for another word type', (tester) async {
+    final studied = Word(
+      word: 'reduce',
+      meaning: 'azaltmak',
+      partOfSpeech: WordCategory.verb,
+      masteryLevel: 3,
+      wrongCount: 2,
+      isKnown: true,
+    );
+    await start(
+      tester,
+      size: const Size(390, 2400),
+      textScale: 1.6,
+      sets: [
+        StudySet(
+          title: 'Set',
+          cards: [
+            studied,
+            Word(word: 'access', meaning: 'erişmek', partOfSpeech: WordCategory.verb),
+          ],
+        ),
+      ],
+    );
+    await tap(tester, 'Set');
+    await tap(tester, 'Düzenle');
+    // "access" is a noun in the ready list, so only "reduce" gets the button.
+    expect(find.text(fillButton), findsOneWidget);
+    await tap(tester, fillButton);
+    expect(tester.takeException(), isNull);
+    await tap(tester, 'Kaydet');
+    final [word, other] = store.sets.single.cards;
+    expect((word.id, word.masteryLevel, word.wrongCount), (studied.id, 3, 2));
+    expect((word.meaning, word.exampleSentence.isNotEmpty), ('azaltmak', true));
+    expect(other.exampleSentence, isEmpty);
+    expect(other.synonyms, isEmpty);
+  });
+
   testWidgets('a new set is saved, and leaving with changes asks first', (tester) async {
     await start(tester, sets: makeSampleSets());
     await tester.tap(find.byTooltip('Yeni Set'));
