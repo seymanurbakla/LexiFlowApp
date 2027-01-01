@@ -47,7 +47,7 @@ Sanal Android telefonu: `emulator -avd lexiflow_pixel`. CocoaPods kurulu değil,
 - Yeni özellik eklemeden önce sor: kapsam, benchmarking ve kullanıcı araştırmasından sonra belirlenecek.
 
 ## Durum (1 Ocak 2027)
-- Aktif branch: `feat/daily-new-word-limit` (`feat/word-details-hard-study` üzerinden, issue #2). O, `feat/word-details-hard-study` (issue #1), `feat/yds-words`, `feat/flutter-app` ve `feat/v2-srs-quiz-analytics` push edildi. Hepsini kapsayan PR #3 (`main` için) açık, birleştirilmedi.
+- PR #3 ile Flutter uygulaması, YDS kelimeleri, zor kelime çalışması ve günlük sınır `main`'e birleşti (1 Ocak 2027). Aktif branch: `feat/yds-words-2` (ikinci 60 kelime, `docs/yds-ikinci-60-kelime.md`, kullanıcı onayı bekliyor).
 - Uygulama Flutter'a taşındı (React Native ve Skip ile karşılaştırılarak seçildi). Zor Mod taşınmadı, kodu ilk sürümde duruyor.
 - iPhone 17 (iOS 26.2) simülatöründe ve Android 16 (API 36) emülatöründe denendi. İlk sürümün verisi üzerine kurulumda korundu, iPhone yedeği Android'de açıldı. Gerçek cihazda, sesin duyulması ve yapay zekâ cümlesi denenmedi.
 - YDS Kelimeleri sekmesi iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe denendi: boş başlangıç, tümünü ekleme (iPhone), kalanları ve seçilenleri ekleme (Android), yeniden açılınca kaydın durması, Android'de eski setlerin güncellemede korunması.
