@@ -1347,5 +1347,680 @@
         "exampleSentence": "The match was postponed owing to the icy condition of the pitch. (Maç, sahanın buzlu olması nedeniyle ertelendi.)"
       }
     ]
+  },
+  {
+    "level": "basic",
+    "words": [
+      {
+        "word": "involve",
+        "meaning": "içermek, gerektirmek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "include",
+          "entail"
+        ],
+        "collocation": "involve doing something",
+        "exampleSentence": "Her new job involves travelling to a different city almost every week. (Yeni işi, neredeyse her hafta farklı bir şehre seyahat etmeyi gerektiriyor.)"
+      },
+      {
+        "word": "reduce",
+        "meaning": "azaltmak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "decrease",
+          "lower"
+        ],
+        "collocation": "reduce the risk of",
+        "exampleSentence": "Turning off the lights in empty rooms can reduce your electricity bill. (Boş odalarda ışıkları kapatmak elektrik faturanı azaltabilir.)"
+      },
+      {
+        "word": "associate",
+        "meaning": "ilişkilendirmek, bağdaştırmak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "connect",
+          "link"
+        ],
+        "collocation": "be associated with something",
+        "exampleSentence": "Many people associate the smell of fresh bread with their childhood. (Birçok kişi taze ekmek kokusunu çocukluğuyla ilişkilendirir.)"
+      },
+      {
+        "word": "determine",
+        "meaning": "belirlemek, saptamak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "find out",
+          "establish"
+        ],
+        "collocation": "determine the cause",
+        "exampleSentence": "The police are still trying to determine how the fire started. (Polis hâlâ yangının nasıl başladığını belirlemeye çalışıyor.)"
+      },
+      {
+        "word": "propose",
+        "meaning": "önermek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "suggest",
+          "put forward"
+        ],
+        "collocation": "propose a solution",
+        "exampleSentence": "The mayor proposed building a new bridge to ease the traffic. (Belediye başkanı, trafiği rahatlatmak için yeni bir köprü yapılmasını önerdi.)"
+      },
+      {
+        "word": "acquire",
+        "meaning": "edinmek, kazanmak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "gain",
+          "obtain"
+        ],
+        "collocation": "acquire a skill",
+        "exampleSentence": "Young children can acquire a second language with surprising speed. (Küçük çocuklar ikinci bir dili şaşırtıcı bir hızla edinebilir.)"
+      },
+      {
+        "word": "variety",
+        "meaning": "çeşitlilik, çeşit",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "range",
+          "diversity"
+        ],
+        "collocation": "a wide variety of",
+        "exampleSentence": "The market sells a wide variety of cheeses from local farms. (Pazarda, yerel çiftliklerden gelen çok çeşitli peynirler satılıyor.)"
+      },
+      {
+        "word": "threat",
+        "meaning": "tehdit, tehlike",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "danger",
+          "menace"
+        ],
+        "collocation": "pose a threat to",
+        "exampleSentence": "Plastic waste is a serious threat to sea turtles. (Plastik atıklar deniz kaplumbağaları için ciddi bir tehdittir.)"
+      },
+      {
+        "word": "characteristic",
+        "meaning": "özellik",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "feature",
+          "trait"
+        ],
+        "collocation": "a common characteristic",
+        "exampleSentence": "The most striking characteristic of this bird is its long blue tail. (Bu kuşun en çarpıcı özelliği uzun mavi kuyruğudur.)"
+      },
+      {
+        "word": "consumption",
+        "meaning": "tüketim",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "use",
+          "intake"
+        ],
+        "collocation": "energy consumption",
+        "exampleSentence": "Doctors advise us to limit our daily consumption of salt. (Doktorlar günlük tuz tüketimimizi sınırlamamızı öneriyor.)"
+      },
+      {
+        "word": "considerable",
+        "meaning": "önemli, hatırı sayılır",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "significant",
+          "substantial"
+        ],
+        "collocation": "a considerable amount of",
+        "exampleSentence": "Repairing the old roof took a considerable amount of time and money. (Eski çatıyı onarmak hatırı sayılır miktarda zaman ve para aldı.)"
+      },
+      {
+        "word": "entire",
+        "meaning": "bütün, tüm",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "whole",
+          "complete"
+        ],
+        "collocation": "the entire population",
+        "exampleSentence": "He was so hungry that he ate the entire pizza by himself. (O kadar açtı ki bütün pizzayı tek başına yedi.)"
+      },
+      {
+        "word": "permanent",
+        "meaning": "kalıcı, sürekli",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "lasting",
+          "everlasting"
+        ],
+        "collocation": "permanent damage",
+        "exampleSentence": "After three years of short contracts, she was finally offered a permanent job. (Üç yıl süren kısa sözleşmelerden sonra ona sonunda kalıcı bir iş teklif edildi.)"
+      },
+      {
+        "word": "capable",
+        "meaning": "yapabilen, yetenekli",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "able",
+          "competent"
+        ],
+        "collocation": "be capable of something",
+        "exampleSentence": "This small robot is capable of climbing stairs without any help. (Bu küçük robot, hiç yardım almadan merdiven çıkabiliyor.)"
+      },
+      {
+        "word": "frequently",
+        "meaning": "sık sık",
+        "partOfSpeech": "adverb",
+        "synonyms": [
+          "often",
+          "regularly"
+        ],
+        "collocation": "frequently used",
+        "exampleSentence": "Buses run frequently in the morning, so you never have to wait long. (Sabahları otobüsler sık sık geçer, bu yüzden hiç uzun beklemezsin.)"
+      },
+      {
+        "word": "initially",
+        "meaning": "başlangıçta, ilk başta",
+        "partOfSpeech": "adverb",
+        "synonyms": [
+          "at first",
+          "originally"
+        ],
+        "collocation": "initially planned",
+        "exampleSentence": "The film was initially a failure, but it became a classic years later. (Film başlangıçta başarısızdı, ama yıllar sonra bir klasik oldu.)"
+      },
+      {
+        "word": "refer to",
+        "meaning": "-den söz etmek, kastetmek; başvurmak",
+        "partOfSpeech": "phrasalVerb",
+        "synonyms": [
+          "mention",
+          "allude to"
+        ],
+        "collocation": "refer to something as",
+        "exampleSentence": "Local people refer to the mountain as the Sleeping Giant. (Yöre halkı dağdan Uyuyan Dev diye söz eder.)"
+      },
+      {
+        "word": "point out",
+        "meaning": "belirtmek, dikkat çekmek",
+        "partOfSpeech": "phrasalVerb",
+        "synonyms": [
+          "indicate",
+          "draw attention to"
+        ],
+        "collocation": "point out a mistake",
+        "exampleSentence": "My sister pointed out that we had forgotten to lock the back door. (Kız kardeşim, arka kapıyı kilitlemeyi unuttuğumuza dikkat çekti.)"
+      },
+      {
+        "word": "even though",
+        "meaning": "-e rağmen, -diği hâlde",
+        "partOfSpeech": "conjunction",
+        "synonyms": [
+          "although",
+          "though"
+        ],
+        "collocation": "even though",
+        "exampleSentence": "She went to work even though she had a high fever. (Yüksek ateşi olduğu hâlde işe gitti.)"
+      },
+      {
+        "word": "rather than",
+        "meaning": "-mek yerine, -den ziyade",
+        "partOfSpeech": "preposition",
+        "synonyms": [
+          "instead of",
+          "as opposed to"
+        ],
+        "collocation": "rather than",
+        "exampleSentence": "We decided to walk home rather than wait an hour for the next bus. (Bir sonraki otobüsü bir saat beklemek yerine eve yürümeye karar verdik.)"
+      }
+    ]
+  },
+  {
+    "level": "intermediate",
+    "words": [
+      {
+        "word": "investigate",
+        "meaning": "araştırmak, soruşturmak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "examine",
+          "look into"
+        ],
+        "collocation": "investigate a crime",
+        "exampleSentence": "A team of experts was sent to investigate the cause of the plane crash. (Uçak kazasının nedenini araştırmak için bir uzman ekibi gönderildi.)"
+      },
+      {
+        "word": "weaken",
+        "meaning": "zayıflatmak, zayıflamak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "undermine",
+          "make weaker"
+        ],
+        "collocation": "weaken the immune system",
+        "exampleSentence": "Months without exercise had weakened the muscles in his injured leg. (Aylarca egzersiz yapmamak, yaralı bacağındaki kasları zayıflatmıştı.)"
+      },
+      {
+        "word": "regulate",
+        "meaning": "düzenlemek, denetlemek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "control",
+          "manage"
+        ],
+        "collocation": "regulate body temperature",
+        "exampleSentence": "Elephants use their large ears to regulate their body temperature. (Filler, vücut sıcaklıklarını düzenlemek için büyük kulaklarını kullanır.)"
+      },
+      {
+        "word": "neglect",
+        "meaning": "ihmal etmek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "ignore",
+          "disregard"
+        ],
+        "collocation": "neglect one's duties",
+        "exampleSentence": "He was so busy at work that he began to neglect his own health. (İşte o kadar yoğundu ki kendi sağlığını ihmal etmeye başladı.)"
+      },
+      {
+        "word": "facilitate",
+        "meaning": "kolaylaştırmak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "ease",
+          "make easier"
+        ],
+        "collocation": "facilitate learning",
+        "exampleSentence": "Clear signs in several languages facilitate travel for foreign visitors. (Birkaç dildeki anlaşılır tabelalar, yabancı ziyaretçilerin yolculuğunu kolaylaştırır.)"
+      },
+      {
+        "word": "recognition",
+        "meaning": "tanınma, takdir; tanıma",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "acknowledgement",
+          "appreciation"
+        ],
+        "collocation": "gain recognition",
+        "exampleSentence": "The nurse received an award in recognition of her forty years of service. (Hemşire, kırk yıllık hizmetinin takdiri olarak bir ödül aldı.)"
+      },
+      {
+        "word": "implication",
+        "meaning": "(olası) sonuç, etki; ima",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "consequence",
+          "effect"
+        ],
+        "collocation": "have implications for",
+        "exampleSentence": "The new law has serious implications for small businesses. (Yeni yasanın küçük işletmeler için ciddi sonuçları var.)"
+      },
+      {
+        "word": "perception",
+        "meaning": "algı, algılama",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "view",
+          "understanding"
+        ],
+        "collocation": "public perception",
+        "exampleSentence": "The advertisement changed the public perception of the brand within weeks. (Reklam, markaya dair toplumsal algıyı birkaç hafta içinde değiştirdi.)"
+      },
+      {
+        "word": "procedure",
+        "meaning": "işlem, yöntem",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "process",
+          "method"
+        ],
+        "collocation": "follow a procedure",
+        "exampleSentence": "All passengers must follow the same security procedure before boarding. (Tüm yolcular uçağa binmeden önce aynı güvenlik işleminden geçmelidir.)"
+      },
+      {
+        "word": "innovation",
+        "meaning": "yenilik, buluş",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "invention",
+          "novelty"
+        ],
+        "collocation": "technological innovation",
+        "exampleSentence": "The folding wheelchair was a simple innovation that improved many lives. (Katlanır tekerlekli sandalye, birçok hayatı iyileştiren basit bir yenilikti.)"
+      },
+      {
+        "word": "vital",
+        "meaning": "hayati, çok önemli",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "crucial",
+          "essential"
+        ],
+        "collocation": "play a vital role",
+        "exampleSentence": "It is vital that you take this medicine at the same time every day. (Bu ilacı her gün aynı saatte alman hayati önem taşır.)"
+      },
+      {
+        "word": "primary",
+        "meaning": "başlıca, asıl; birincil",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "main",
+          "chief"
+        ],
+        "collocation": "the primary cause",
+        "exampleSentence": "Tourism is the primary source of income for most families on the island. (Turizm, adadaki çoğu aile için başlıca gelir kaynağıdır.)"
+      },
+      {
+        "word": "extensive",
+        "meaning": "kapsamlı, geniş",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "comprehensive",
+          "broad"
+        ],
+        "collocation": "extensive research",
+        "exampleSentence": "The hotel was closed for a year because it needed extensive repairs. (Otel, kapsamlı onarıma ihtiyaç duyduğu için bir yıl kapalı kaldı.)"
+      },
+      {
+        "word": "subtle",
+        "meaning": "ince, zor fark edilen",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "slight",
+          "delicate"
+        ],
+        "collocation": "a subtle difference",
+        "exampleSentence": "The difference between the two paintings is so subtle that few people notice it. (İki tablo arasındaki fark o kadar ince ki çok az kişi bunu görüyor.)"
+      },
+      {
+        "word": "precisely",
+        "meaning": "tam olarak, kesin biçimde",
+        "partOfSpeech": "adverb",
+        "synonyms": [
+          "exactly",
+          "accurately"
+        ],
+        "collocation": "more precisely",
+        "exampleSentence": "The train left at precisely nine o'clock, not a second later. (Tren tam olarak saat dokuzda kalktı, bir saniye bile geç değil.)"
+      },
+      {
+        "word": "instantly",
+        "meaning": "anında, hemen",
+        "partOfSpeech": "adverb",
+        "synonyms": [
+          "immediately",
+          "at once"
+        ],
+        "collocation": "recognize instantly",
+        "exampleSentence": "I had not seen him for twenty years, but I recognized his voice instantly. (Onu yirmi yıldır görmemiştim, ama sesini anında tanıdım.)"
+      },
+      {
+        "word": "figure out",
+        "meaning": "çözmek, anlamak",
+        "partOfSpeech": "phrasalVerb",
+        "synonyms": [
+          "work out",
+          "understand"
+        ],
+        "collocation": "figure out how to do something",
+        "exampleSentence": "It took me an hour to figure out how the new washing machine works. (Yeni çamaşır makinesinin nasıl çalıştığını çözmem bir saatimi aldı.)"
+      },
+      {
+        "word": "cut down",
+        "meaning": "azaltmak, kısmak; (ağaç) kesmek",
+        "partOfSpeech": "phrasalVerb",
+        "synonyms": [
+          "cut back",
+          "decrease"
+        ],
+        "collocation": "cut down on sugar",
+        "exampleSentence": "His dentist told him to cut down on sweets and fizzy drinks. (Diş hekimi ona tatlıyı ve gazlı içecekleri azaltmasını söyledi.)"
+      },
+      {
+        "word": "in case",
+        "meaning": "-ması ihtimaline karşı",
+        "partOfSpeech": "conjunction",
+        "synonyms": [
+          "lest",
+          "for fear that"
+        ],
+        "collocation": "just in case",
+        "exampleSentence": "Take an umbrella with you in case it rains this afternoon. (Öğleden sonra yağmur yağması ihtimaline karşı yanına bir şemsiye al.)"
+      },
+      {
+        "word": "in terms of",
+        "meaning": "bakımından, açısından",
+        "partOfSpeech": "preposition",
+        "synonyms": [
+          "with respect to",
+          "regarding"
+        ],
+        "collocation": "in terms of quality",
+        "exampleSentence": "The two phones are almost equal in terms of price, but not quality. (İki telefon fiyat bakımından neredeyse eşit, ama kalite bakımından değil.)"
+      }
+    ]
+  },
+  {
+    "level": "advanced",
+    "words": [
+      {
+        "word": "deteriorate",
+        "meaning": "kötüleşmek, bozulmak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "worsen",
+          "get worse"
+        ],
+        "collocation": "deteriorate rapidly",
+        "exampleSentence": "Food left outside the fridge will quickly deteriorate in hot weather. (Buzdolabının dışında bırakılan yiyecekler sıcak havada hızla bozulur.)"
+      },
+      {
+        "word": "manifest",
+        "meaning": "göstermek, belli etmek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "display",
+          "reveal"
+        ],
+        "collocation": "manifest itself",
+        "exampleSentence": "Stress may manifest itself as headaches or poor sleep. (Stres kendini baş ağrısı veya kötü uyku olarak gösterebilir.)"
+      },
+      {
+        "word": "collaborate",
+        "meaning": "iş birliği yapmak",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "cooperate",
+          "work together"
+        ],
+        "collocation": "collaborate with somebody on something",
+        "exampleSentence": "The two composers collaborated on a song for the school's anniversary. (İki besteci, okulun yıl dönümü için bir şarkıda iş birliği yaptı.)"
+      },
+      {
+        "word": "advocate",
+        "meaning": "savunmak, desteklemek",
+        "partOfSpeech": "verb",
+        "synonyms": [
+          "support",
+          "recommend"
+        ],
+        "collocation": "advocate the use of",
+        "exampleSentence": "A growing number of doctors advocate a diet with less red meat. (Giderek daha çok doktor, daha az kırmızı et içeren bir beslenmeyi savunuyor.)"
+      },
+      {
+        "word": "literacy",
+        "meaning": "okuryazarlık",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "ability to read and write",
+          "reading skills"
+        ],
+        "collocation": "literacy rate",
+        "exampleSentence": "Volunteers taught evening classes to improve adult literacy in the villages. (Gönüllüler, köylerde yetişkin okuryazarlığını artırmak için akşam dersleri verdi.)"
+      },
+      {
+        "word": "boundary",
+        "meaning": "sınır",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "border",
+          "limit"
+        ],
+        "collocation": "set boundaries",
+        "exampleSentence": "A narrow stream marks the boundary between the two farms. (Dar bir dere, iki çiftlik arasındaki sınırı belirliyor.)"
+      },
+      {
+        "word": "tolerance",
+        "meaning": "hoşgörü; dayanıklılık",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "acceptance",
+          "open-mindedness"
+        ],
+        "collocation": "tolerance towards others",
+        "exampleSentence": "Growing up with people of many faiths taught her respect and tolerance. (Birçok inançtan insanla büyümek ona saygıyı ve hoşgörüyü öğretti.)"
+      },
+      {
+        "word": "fluctuation",
+        "meaning": "dalgalanma",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "variation",
+          "instability"
+        ],
+        "collocation": "fluctuations in temperature",
+        "exampleSentence": "A sudden fluctuation in voltage damaged several computers in the office. (Voltajdaki ani bir dalgalanma, ofisteki birkaç bilgisayara zarar verdi.)"
+      },
+      {
+        "word": "speculation",
+        "meaning": "spekülasyon, tahmin",
+        "partOfSpeech": "noun",
+        "synonyms": [
+          "guesswork",
+          "conjecture"
+        ],
+        "collocation": "speculation about something",
+        "exampleSentence": "The minister's absence led to speculation that he was about to resign. (Bakanın yokluğu, istifa etmek üzere olduğu yönünde spekülasyonlara yol açtı.)"
+      },
+      {
+        "word": "cognitive",
+        "meaning": "bilişsel, zihinsel",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "mental",
+          "intellectual"
+        ],
+        "collocation": "cognitive development",
+        "exampleSentence": "Puzzles and card games may help older people keep their cognitive skills. (Bulmacalar ve kart oyunları, yaşlıların bilişsel becerilerini korumasına yardımcı olabilir.)"
+      },
+      {
+        "word": "immense",
+        "meaning": "çok büyük, muazzam",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "enormous",
+          "huge"
+        ],
+        "collocation": "immense pressure",
+        "exampleSentence": "The whale was so immense that our boat looked like a toy beside it. (Balina o kadar büyüktü ki teknemiz onun yanında oyuncak gibi görünüyordu.)"
+      },
+      {
+        "word": "ongoing",
+        "meaning": "devam eden, süregelen",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "continuing",
+          "in progress"
+        ],
+        "collocation": "an ongoing debate",
+        "exampleSentence": "The police refused to comment because the investigation is still ongoing. (Soruşturma hâlâ devam ettiği için polis yorum yapmayı reddetti.)"
+      },
+      {
+        "word": "resistant",
+        "meaning": "dirençli, dayanıklı",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "immune",
+          "unaffected"
+        ],
+        "collocation": "resistant to antibiotics",
+        "exampleSentence": "Farmers prefer this type of wheat because it is resistant to disease. (Çiftçiler, hastalığa dirençli olduğu için bu buğday türünü tercih ediyor.)"
+      },
+      {
+        "word": "profound",
+        "meaning": "derin, köklü",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "deep",
+          "far-reaching"
+        ],
+        "collocation": "a profound effect on",
+        "exampleSentence": "Losing his father at an early age had a profound effect on the writer. (Babasını erken yaşta kaybetmek, yazar üzerinde derin bir etki bıraktı.)"
+      },
+      {
+        "word": "distinctive",
+        "meaning": "ayırt edici, kendine özgü",
+        "partOfSpeech": "adjective",
+        "synonyms": [
+          "characteristic",
+          "unmistakable"
+        ],
+        "collocation": "a distinctive feature",
+        "exampleSentence": "You can recognize this bird by the distinctive red mark on its throat. (Bu kuşu, boğazındaki ayırt edici kırmızı lekeden tanıyabilirsin.)"
+      },
+      {
+        "word": "incidentally",
+        "meaning": "bu arada, aklıma gelmişken; tesadüfen",
+        "partOfSpeech": "adverb",
+        "synonyms": [
+          "by the way",
+          "by chance"
+        ],
+        "collocation": "quite incidentally",
+        "exampleSentence": "Incidentally, have you heard that our old teacher is moving to Canada? (Bu arada, eski öğretmenimizin Kanada'ya taşındığını duydun mu?)"
+      },
+      {
+        "word": "take up",
+        "meaning": "(hobi, iş) başlamak; (yer, zaman) kaplamak",
+        "partOfSpeech": "phrasalVerb",
+        "synonyms": [
+          "begin",
+          "start doing"
+        ],
+        "collocation": "take up a hobby",
+        "exampleSentence": "After he retired, my grandfather took up painting and joined a local art club. (Dedem emekli olduktan sonra resme başladı ve yerel bir sanat kulübüne katıldı.)"
+      },
+      {
+        "word": "hand over",
+        "meaning": "teslim etmek, devretmek",
+        "partOfSpeech": "phrasalVerb",
+        "synonyms": [
+          "give",
+          "surrender"
+        ],
+        "collocation": "hand over the keys",
+        "exampleSentence": "The driver was asked to hand over his licence to the police officer. (Sürücüden ehliyetini polis memuruna teslim etmesi istendi.)"
+      },
+      {
+        "word": "nevertheless",
+        "meaning": "yine de, buna rağmen",
+        "partOfSpeech": "conjunction",
+        "synonyms": [
+          "nonetheless",
+          "however"
+        ],
+        "collocation": "nevertheless",
+        "exampleSentence": "The climb was long and dangerous; nevertheless, they reached the top before dark. (Tırmanış uzun ve tehlikeliydi; yine de hava kararmadan zirveye ulaştılar.)"
+      },
+      {
+        "word": "with regard to",
+        "meaning": "ile ilgili olarak, konusunda",
+        "partOfSpeech": "preposition",
+        "synonyms": [
+          "concerning",
+          "regarding"
+        ],
+        "collocation": "with regard to",
+        "exampleSentence": "The manager said nothing with regard to the planned job cuts. (Müdür, planlanan işten çıkarmalar konusunda hiçbir şey söylemedi.)"
+      }
+    ]
   }
 ]
