@@ -8247,7 +8247,30 @@
           "sign": "belirti, işaret",
           "mild": "hafif",
           "cough": "öksürük"
-        }
+        },
+        "testGlosses": [
+          {"text": "signs", "word": "sign", "meaning": "belirti", "partOfSpeech": "noun"},
+          {"text": "of", "word": "of", "meaning": "-in, -ın", "partOfSpeech": "preposition"},
+          {"text": "illness", "word": "illness", "meaning": "hastalık", "partOfSpeech": "noun"},
+          {"text": "can", "word": "can", "meaning": "-ebilmek", "partOfSpeech": "verb"},
+          {"text": "from", "word": "from", "meaning": "-den", "partOfSpeech": "preposition"},
+          {"text": "mild", "word": "mild", "meaning": "hafif", "partOfSpeech": "adjective"},
+          {"text": "cough", "word": "cough", "meaning": "öksürük", "partOfSpeech": "noun"},
+          {"text": "to", "word": "to", "meaning": "-e kadar", "partOfSpeech": "preposition"},
+          {"text": "serious", "word": "serious", "meaning": "ciddi", "partOfSpeech": "adjective"},
+          {"text": "breathing", "word": "breathing", "meaning": "solunum", "partOfSpeech": "noun"},
+          {"text": "problems", "word": "problem", "meaning": "sorun", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "The signs of the illness", "tr": "Hastalığın belirtileri"},
+          {"en": "can vary", "tr": "değişebilir"},
+          {"en": "from a mild cough", "tr": "hafif bir öksürükten"},
+          {"en": "to serious breathing problems.", "tr": "ciddi solunum sorunlarına kadar"}
+        ],
+        "exampleChunks": [
+          {"en": "Hotel prices vary widely", "tr": "Otel fiyatları büyük ölçüde değişir"},
+          {"en": "depending on the season.", "tr": "mevsime göre"}
+        ]
       },
       {
         "word": "adopt",
@@ -8264,7 +8287,26 @@
           "unable": "-emeyen",
           "couple": "çift",
           "decide": "karar vermek"
-        }
+        },
+        "testGlosses": [
+          {"text": "Unable", "word": "Unable", "meaning": "-emeyen", "partOfSpeech": "adjective"},
+          {"text": "to have", "word": "have", "meaning": "sahip olmak", "partOfSpeech": "verb"},
+          {"text": "children", "word": "child", "meaning": "çocuk", "partOfSpeech": "noun"},
+          {"text": "couple", "word": "couple", "meaning": "çift", "partOfSpeech": "noun"},
+          {"text": "decided", "word": "decide", "meaning": "karar vermek", "partOfSpeech": "verb"},
+          {"text": "to", "word": "to", "meaning": "-mek, -mak (fiilden önce)", "partOfSpeech": "preposition"},
+          {"text": "baby girl", "word": "baby girl", "meaning": "kız bebek", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "Unable to have children,", "tr": "Çocukları olamayan"},
+          {"en": "the couple decided", "tr": "çift karar verdi"},
+          {"en": "to adopt a baby girl.", "tr": "bir kız bebek evlat edinmeye"}
+        ],
+        "exampleChunks": [
+          {"en": "Our school has decided", "tr": "Okulumuz karar verdi"},
+          {"en": "to adopt a new teaching method", "tr": "yeni bir öğretim yöntemini benimsemeye"},
+          {"en": "next year.", "tr": "gelecek yıl"}
+        ]
       },
       {
         "word": "assume",
@@ -8280,7 +8322,28 @@
         "keyWords": {
           "hungry": "aç",
           "since": "-dığına göre, çünkü"
-        }
+        },
+        "testGlosses": [
+          {"text": "I", "word": "I", "meaning": "ben", "partOfSpeech": "pronoun"},
+          {"text": "that", "word": "that", "meaning": "-dığını, -diği", "partOfSpeech": "conjunction"},
+          {"text": "you", "word": "you", "meaning": "sen, siz", "partOfSpeech": "pronoun"},
+          {"text": "hungry", "word": "hungry", "meaning": "aç", "partOfSpeech": "adjective"},
+          {"text": "since", "word": "since", "meaning": "-dığına göre, çünkü", "partOfSpeech": "conjunction"},
+          {"text": "you", "word": "you", "meaning": "sen, siz", "partOfSpeech": "pronoun"},
+          {"text": "not", "word": "not", "meaning": "değil, -me, -ma", "partOfSpeech": "adverb"},
+          {"text": "eaten", "word": "eat", "meaning": "yemek yemek", "partOfSpeech": "verb"},
+          {"text": "all day", "word": "all day", "meaning": "bütün gün", "partOfSpeech": "adverb"}
+        ],
+        "testChunks": [
+          {"en": "I assume", "tr": "Varsayıyorum"},
+          {"en": "that you are hungry,", "tr": "aç olduğunu"},
+          {"en": "since you have not eaten all day.", "tr": "çünkü bütün gün yemek yemedin"}
+        ],
+        "exampleChunks": [
+          {"en": "When nobody answered the door,", "tr": "Kapıyı kimse açmayınca"},
+          {"en": "I assumed", "tr": "varsaydım"},
+          {"en": "that they were on holiday.", "tr": "tatilde olduklarını"}
+        ]
       },
       {
         "word": "demonstrate",
@@ -8297,7 +8360,27 @@
           "experiment": "deney",
           "design": "tasarlamak",
           "towards": "-e doğru"
-        }
+        },
+        "testGlosses": [
+          {"text": "experiment", "word": "experiment", "meaning": "deney", "partOfSpeech": "noun"},
+          {"text": "designed", "word": "design", "meaning": "tasarlamak", "partOfSpeech": "verb"},
+          {"text": "to", "word": "to", "meaning": "-mek, -mak (fiilden önce)", "partOfSpeech": "preposition"},
+          {"text": "that", "word": "that", "meaning": "-dığını, -diği", "partOfSpeech": "conjunction"},
+          {"text": "plants", "word": "plant", "meaning": "bitki", "partOfSpeech": "noun"},
+          {"text": "grow", "word": "grow", "meaning": "büyümek", "partOfSpeech": "verb"},
+          {"text": "towards", "word": "towards", "meaning": "-e doğru", "partOfSpeech": "preposition"},
+          {"text": "light", "word": "light", "meaning": "ışık", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "The experiment was designed", "tr": "Deney tasarlandı"},
+          {"en": "to demonstrate", "tr": "göstermek için"},
+          {"en": "that plants grow towards the light.", "tr": "bitkilerin ışığa doğru büyüdüğünü"}
+        ],
+        "exampleChunks": [
+          {"en": "The cook will demonstrate", "tr": "Aşçı gösterecek"},
+          {"en": "how to fold the dough", "tr": "hamurun nasıl katlanacağını"},
+          {"en": "correctly.", "tr": "doğru şekilde"}
+        ]
       },
       {
         "word": "generate",
@@ -8314,7 +8397,28 @@
           "solar panel": "güneş paneli",
           "roof": "çatı",
           "electricity": "elektrik"
-        }
+        },
+        "testGlosses": [
+          {"text": "Solar", "word": "Solar", "meaning": "güneş, güneşle ilgili", "partOfSpeech": "adjective"},
+          {"text": "panels", "word": "panel", "meaning": "panel", "partOfSpeech": "noun"},
+          {"text": "on", "word": "on", "meaning": "-deki, üzerinde", "partOfSpeech": "preposition"},
+          {"text": "roof", "word": "roof", "meaning": "çatı", "partOfSpeech": "noun"},
+          {"text": "more", "word": "more", "meaning": "daha, daha çok", "partOfSpeech": "adverb"},
+          {"text": "electricity", "word": "electricity", "meaning": "elektrik", "partOfSpeech": "noun"},
+          {"text": "than", "word": "than", "meaning": "-den (karşılaştırma)", "partOfSpeech": "conjunction"},
+          {"text": "family", "word": "family", "meaning": "aile", "partOfSpeech": "noun"},
+          {"text": "needs", "word": "need", "meaning": "ihtiyaç duymak", "partOfSpeech": "verb"}
+        ],
+        "testChunks": [
+          {"en": "Solar panels on the roof", "tr": "Çatıdaki güneş panelleri"},
+          {"en": "generate more electricity", "tr": "daha fazla elektrik üretiyor"},
+          {"en": "than the family needs.", "tr": "ailenin ihtiyacından"}
+        ],
+        "exampleChunks": [
+          {"en": "The wind turbines on the hill", "tr": "Tepedeki rüzgâr türbinleri"},
+          {"en": "generate enough electricity", "tr": "yeterince elektrik üretiyor"},
+          {"en": "for the whole village.", "tr": "tüm köy için"}
+        ]
       },
       {
         "word": "obtain",
@@ -8331,7 +8435,24 @@
           "visitor": "ziyaretçi",
           "free": "ücretsiz",
           "map": "harita"
-        }
+        },
+        "testGlosses": [
+          {"text": "Visitors", "word": "visitor", "meaning": "ziyaretçi", "partOfSpeech": "noun"},
+          {"text": "can", "word": "can", "meaning": "-ebilmek", "partOfSpeech": "verb"},
+          {"text": "free", "word": "free", "meaning": "ücretsiz", "partOfSpeech": "adjective"},
+          {"text": "map", "word": "map", "meaning": "harita", "partOfSpeech": "noun"},
+          {"text": "from", "word": "from", "meaning": "-den, -dan", "partOfSpeech": "preposition"},
+          {"text": "tourist office", "word": "tourist office", "meaning": "turizm ofisi", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "Visitors can obtain a free map", "tr": "Ziyaretçiler ücretsiz harita edinebilir"},
+          {"en": "from the tourist office.", "tr": "turizm ofisinden"}
+        ],
+        "exampleChunks": [
+          {"en": "You must obtain written permission", "tr": "Yazılı izin almalısın"},
+          {"en": "before filming", "tr": "çekim yapmadan önce"},
+          {"en": "inside the museum.", "tr": "müzenin içinde"}
+        ]
       },
       {
         "word": "strengthen",
@@ -8348,7 +8469,26 @@
           "steel": "çelik",
           "add": "eklemek",
           "earthquake": "deprem"
-        }
+        },
+        "testGlosses": [
+          {"text": "Steel", "word": "Steel", "meaning": "çelik", "partOfSpeech": "adjective"},
+          {"text": "bars", "word": "bar", "meaning": "çubuk", "partOfSpeech": "noun"},
+          {"text": "added", "word": "add", "meaning": "eklemek", "partOfSpeech": "verb"},
+          {"text": "to", "word": "to", "meaning": "-mek, -mak (fiilden önce)", "partOfSpeech": "preposition"},
+          {"text": "old", "word": "old", "meaning": "eski", "partOfSpeech": "adjective"},
+          {"text": "walls", "word": "wall", "meaning": "duvar", "partOfSpeech": "noun"},
+          {"text": "against", "word": "against", "meaning": "-e karşı", "partOfSpeech": "preposition"},
+          {"text": "earthquakes", "word": "earthquake", "meaning": "deprem", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "Steel bars were added", "tr": "Çelik çubuklar eklendi"},
+          {"en": "to strengthen the old walls", "tr": "eski duvarları güçlendirmek için"},
+          {"en": "against earthquakes.", "tr": "depreme karşı"}
+        ],
+        "exampleChunks": [
+          {"en": "Swimming is a good way", "tr": "Yüzmek iyi bir yoldur"},
+          {"en": "to strengthen your back muscles.", "tr": "sırt kaslarını güçlendirmek için"}
+        ]
       },
       {
         "word": "advance",
@@ -8364,7 +8504,26 @@
         "keyWords": {
           "rapid": "hızlı",
           "disappear": "ortadan kalkmak"
-        }
+        },
+        "testGlosses": [
+          {"text": "rapid", "word": "rapid", "meaning": "hızlı", "partOfSpeech": "adjective"},
+          {"text": "of", "word": "of", "meaning": "-in, -ın", "partOfSpeech": "preposition"},
+          {"text": "technology", "word": "technology", "meaning": "teknoloji", "partOfSpeech": "noun"},
+          {"text": "made", "word": "make", "meaning": "-e neden olmak, yapmak", "partOfSpeech": "verb"},
+          {"text": "many", "word": "many", "meaning": "birçok", "partOfSpeech": "adjective"},
+          {"text": "old", "word": "old", "meaning": "eski", "partOfSpeech": "adjective"},
+          {"text": "jobs", "word": "job", "meaning": "meslek, iş", "partOfSpeech": "noun"},
+          {"text": "disappear", "word": "disappear", "meaning": "ortadan kalkmak", "partOfSpeech": "verb"}
+        ],
+        "testChunks": [
+          {"en": "The rapid advance of technology", "tr": "Teknolojinin hızlı ilerlemesi"},
+          {"en": "has made", "tr": "neden oldu"},
+          {"en": "many old jobs disappear.", "tr": "birçok eski mesleğin ortadan kalkmasına"}
+        ],
+        "exampleChunks": [
+          {"en": "The new vaccine is a major advance", "tr": "Yeni aşı büyük bir ilerlemedir"},
+          {"en": "in the fight against malaria.", "tr": "sıtmayla mücadelede"}
+        ]
       },
       {
         "word": "theory",
@@ -8381,7 +8540,25 @@
           "explain": "açıklamak",
           "species": "(canlı) tür",
           "over time": "zamanla"
-        }
+        },
+        "testGlosses": [
+          {"text": "Darwin", "word": "Darwin", "meaning": "Darwin", "partOfSpeech": "noun"},
+          {"text": "explains", "word": "explain", "meaning": "açıklamak", "partOfSpeech": "verb"},
+          {"text": "how", "word": "how", "meaning": "nasıl", "partOfSpeech": "adverb"},
+          {"text": "species", "word": "species", "meaning": "(canlı) tür", "partOfSpeech": "noun"},
+          {"text": "change", "word": "change", "meaning": "değişmek", "partOfSpeech": "verb"},
+          {"text": "over time", "word": "over time", "meaning": "zamanla", "partOfSpeech": "adverb"}
+        ],
+        "testChunks": [
+          {"en": "Darwin's theory explains", "tr": "Darwin'in kuramı açıklar"},
+          {"en": "how species change", "tr": "türlerin nasıl değiştiğini"},
+          {"en": "over time.", "tr": "zamanla"}
+        ],
+        "exampleChunks": [
+          {"en": "The scientist spent years collecting data", "tr": "Bilim insanı yıllarca veri topladı"},
+          {"en": "to support", "tr": "desteklemek için"},
+          {"en": "his theory.", "tr": "kuramını"}
+        ]
       },
       {
         "word": "belief",
@@ -8397,7 +8574,26 @@
         "keyWords": {
           "religious": "dinî, dindar",
           "difficult": "zor"
-        }
+        },
+        "testGlosses": [
+          {"text": "Her", "word": "her", "meaning": "onun (kadın)", "partOfSpeech": "adjective"},
+          {"text": "strong", "word": "strong", "meaning": "güçlü", "partOfSpeech": "adjective"},
+          {"text": "religious", "word": "religious", "meaning": "dinî", "partOfSpeech": "adjective"},
+          {"text": "helped", "word": "help", "meaning": "yardım etmek", "partOfSpeech": "verb"},
+          {"text": "her", "word": "her", "meaning": "ona (kadın)", "partOfSpeech": "pronoun"},
+          {"text": "through", "word": "through", "meaning": "boyunca, -i atlatmada", "partOfSpeech": "preposition"},
+          {"text": "difficult", "word": "difficult", "meaning": "zor", "partOfSpeech": "adjective"},
+          {"text": "years", "word": "year", "meaning": "yıl", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "Her strong religious belief", "tr": "Güçlü dinî inancı"},
+          {"en": "helped her", "tr": "ona yardım etti"},
+          {"en": "through the difficult years.", "tr": "zor yılları atlatmasında"}
+        ],
+        "exampleChunks": [
+          {"en": "There is a common belief", "tr": "Yaygın bir inanç vardır"},
+          {"en": "that cold weather causes colds.", "tr": "soğuk havanın soğuk algınlığına yol açtığına dair"}
+        ]
       },
       {
         "word": "interaction",
@@ -8414,7 +8610,26 @@
           "in pairs": "ikişerli",
           "encourage": "teşvik etmek",
           "player": "oyuncu"
-        }
+        },
+        "testGlosses": [
+          {"text": "game", "word": "game", "meaning": "oyun", "partOfSpeech": "noun"},
+          {"text": "played", "word": "play", "meaning": "oynamak", "partOfSpeech": "verb"},
+          {"text": "in pairs", "word": "in pairs", "meaning": "eşli olarak", "partOfSpeech": "adverb"},
+          {"text": "and", "word": "and", "meaning": "ve", "partOfSpeech": "conjunction"},
+          {"text": "encourages", "word": "encourage", "meaning": "teşvik etmek", "partOfSpeech": "verb"},
+          {"text": "between", "word": "between", "meaning": "arasında", "partOfSpeech": "preposition"},
+          {"text": "players", "word": "player", "meaning": "oyuncu", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "The game is played in pairs", "tr": "Oyun eşli olarak oynanır"},
+          {"en": "and encourages interaction", "tr": "ve etkileşimi teşvik eder"},
+          {"en": "between players.", "tr": "oyuncular arasındaki"}
+        ],
+        "exampleChunks": [
+          {"en": "Online lessons", "tr": "Çevrim içi dersler"},
+          {"en": "offer less face-to-face interaction", "tr": "daha az yüz yüze etkileşim sunar"},
+          {"en": "between teachers and students.", "tr": "öğretmenlerle öğrenciler arasında"}
+        ]
       },
       {
         "word": "substantial",
@@ -8431,7 +8646,30 @@
           "cheese": "peynir",
           "keep": "tutmak",
           "full": "tok"
-        }
+        },
+        "testGlosses": [
+          {"text": "breakfast", "word": "breakfast", "meaning": "kahvaltı", "partOfSpeech": "noun"},
+          {"text": "of", "word": "of", "meaning": "-den oluşan", "partOfSpeech": "preposition"},
+          {"text": "eggs", "word": "egg", "meaning": "yumurta", "partOfSpeech": "noun"},
+          {"text": "cheese", "word": "cheese", "meaning": "peynir", "partOfSpeech": "noun"},
+          {"text": "and", "word": "and", "meaning": "ve", "partOfSpeech": "conjunction"},
+          {"text": "bread", "word": "bread", "meaning": "ekmek", "partOfSpeech": "noun"},
+          {"text": "keep", "word": "keep", "meaning": "(bir durumda) tutmak", "partOfSpeech": "verb"},
+          {"text": "you", "word": "you", "meaning": "seni", "partOfSpeech": "pronoun"},
+          {"text": "full", "word": "full", "meaning": "tok", "partOfSpeech": "adjective"},
+          {"text": "until", "word": "until", "meaning": "-e kadar", "partOfSpeech": "preposition"},
+          {"text": "evening", "word": "evening", "meaning": "akşam", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "A substantial breakfast", "tr": "Doyurucu bir kahvaltı"},
+          {"en": "of eggs, cheese and bread", "tr": "yumurta, peynir ve ekmekten oluşan"},
+          {"en": "will keep you full", "tr": "seni tok tutar"},
+          {"en": "until the evening.", "tr": "akşama kadar"}
+        ],
+        "exampleChunks": [
+          {"en": "She won a substantial sum of money", "tr": "Büyük miktarda para kazandı"},
+          {"en": "and paid off all her debts.", "tr": "ve tüm borçlarını ödedi"}
+        ]
       },
       {
         "word": "numerous",
@@ -8447,7 +8685,27 @@
         "keyWords": {
           "occasion": "kez, fırsat",
           "at least": "en az"
-        }
+        },
+        "testGlosses": [
+          {"text": "president", "word": "president", "meaning": "başkan", "partOfSpeech": "noun"},
+          {"text": "visited", "word": "visit", "meaning": "ziyaret etmek", "partOfSpeech": "verb"},
+          {"text": "this", "word": "this", "meaning": "bu", "partOfSpeech": "adjective"},
+          {"text": "town", "word": "town", "meaning": "kasaba", "partOfSpeech": "noun"},
+          {"text": "on", "word": "on", "meaning": "-de, kez", "partOfSpeech": "preposition"},
+          {"text": "occasions", "word": "occasion", "meaning": "kez, fırsat", "partOfSpeech": "noun"},
+          {"text": "at least", "word": "at least", "meaning": "en az", "partOfSpeech": "adverb"},
+          {"text": "twenty", "word": "twenty", "meaning": "yirmi", "partOfSpeech": "adjective"},
+          {"text": "times", "word": "time", "meaning": "kez, defa", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "The president has visited this town", "tr": "Başkan bu kasabayı ziyaret etti"},
+          {"en": "on numerous occasions,", "tr": "çok sayıda kez"},
+          {"en": "at least twenty times.", "tr": "en az yirmi defa"}
+        ],
+        "exampleChunks": [
+          {"en": "He has received numerous awards", "tr": "Çok sayıda ödül aldı"},
+          {"en": "during his long career.", "tr": "uzun kariyeri boyunca"}
+        ]
       },
       {
         "word": "critical",
@@ -8463,7 +8721,27 @@
         "keyWords": {
           "patient": "hasta",
           "condition": "durum"
-        }
+        },
+        "testGlosses": [
+          {"text": "patient", "word": "patient", "meaning": "hasta", "partOfSpeech": "noun"},
+          {"text": "in", "word": "in", "meaning": "-de, içinde", "partOfSpeech": "preposition"},
+          {"text": "condition", "word": "condition", "meaning": "durum", "partOfSpeech": "noun"},
+          {"text": "and", "word": "and", "meaning": "ve", "partOfSpeech": "conjunction"},
+          {"text": "his", "word": "his", "meaning": "onun (erkek)", "partOfSpeech": "adjective"},
+          {"text": "family", "word": "family", "meaning": "aile", "partOfSpeech": "noun"},
+          {"text": "called", "word": "call", "meaning": "çağırmak", "partOfSpeech": "verb"},
+          {"text": "to", "word": "to", "meaning": "-e, -a", "partOfSpeech": "preposition"},
+          {"text": "hospital", "word": "hospital", "meaning": "hastane", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "The patient is in a critical condition,", "tr": "Hastanın durumu kritik"},
+          {"en": "and his family has been called", "tr": "ve ailesi çağrıldı"},
+          {"en": "to the hospital.", "tr": "hastaneye"}
+        ],
+        "exampleChunks": [
+          {"en": "The newspaper was highly critical", "tr": "Gazete son derece eleştireldi"},
+          {"en": "of the government's new tax plan.", "tr": "hükümetin yeni vergi planına karşı"}
+        ]
       },
       {
         "word": "previous",
@@ -8480,7 +8758,29 @@
           "present": "şimdiki",
           "owner": "sahip",
           "sold": "sattı"
-        }
+        },
+        "testGlosses": [
+          {"text": "present", "word": "present", "meaning": "şimdiki", "partOfSpeech": "adjective"},
+          {"text": "owner", "word": "owner", "meaning": "sahip", "partOfSpeech": "noun"},
+          {"text": "knows", "word": "know", "meaning": "bilmek", "partOfSpeech": "verb"},
+          {"text": "nothing", "word": "nothing", "meaning": "hiçbir şey", "partOfSpeech": "pronoun"},
+          {"text": "about", "word": "about", "meaning": "hakkında", "partOfSpeech": "preposition"},
+          {"text": "one", "word": "one", "meaning": "olan, kişi", "partOfSpeech": "pronoun"},
+          {"text": "who", "word": "who", "meaning": "-en, -an, -dığı", "partOfSpeech": "pronoun"},
+          {"text": "sold", "word": "sell", "meaning": "satmak", "partOfSpeech": "verb"},
+          {"text": "house", "word": "house", "meaning": "ev", "partOfSpeech": "noun"},
+          {"text": "in", "word": "in", "meaning": "-de, içinde", "partOfSpeech": "preposition"}
+        ],
+        "testChunks": [
+          {"en": "The present owner knows nothing", "tr": "Şimdiki sahibi hiçbir şey bilmiyor"},
+          {"en": "about the previous one,", "tr": "önceki hakkında"},
+          {"en": "who sold the house", "tr": "evi satan"},
+          {"en": "in 1990.", "tr": "1990'da"}
+        ],
+        "exampleChunks": [
+          {"en": "Her new novel is much shorter", "tr": "Yeni romanı çok daha kısa"},
+          {"en": "than her previous one.", "tr": "bir öncekinden"}
+        ]
       },
       {
         "word": "primarily",
@@ -8496,7 +8796,28 @@
         "keyWords": {
           "although": "-e rağmen",
           "plant": "bitki"
-        }
+        },
+        "testGlosses": [
+          {"text": "Pandas", "word": "panda", "meaning": "panda", "partOfSpeech": "noun"},
+          {"text": "live", "word": "live on", "meaning": "-le beslenmek", "partOfSpeech": "phrasalVerb"},
+          {"text": "on", "word": "live on", "meaning": "-le beslenmek", "partOfSpeech": "phrasalVerb"},
+          {"text": "bamboo", "word": "bamboo", "meaning": "bambu", "partOfSpeech": "noun"},
+          {"text": "although", "word": "although", "meaning": "-e rağmen", "partOfSpeech": "conjunction"},
+          {"text": "they", "word": "they", "meaning": "onlar", "partOfSpeech": "pronoun"},
+          {"text": "sometimes", "word": "sometimes", "meaning": "bazen", "partOfSpeech": "adverb"},
+          {"text": "eat", "word": "eat", "meaning": "yemek", "partOfSpeech": "verb"},
+          {"text": "other", "word": "other", "meaning": "diğer", "partOfSpeech": "adjective"},
+          {"text": "plants", "word": "plant", "meaning": "bitki", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "Pandas live primarily on bamboo,", "tr": "Pandalar esas olarak bambuyla beslenir"},
+          {"en": "although they sometimes eat other plants.", "tr": "bazen başka bitkiler yeseler de"}
+        ],
+        "exampleChunks": [
+          {"en": "The course is designed", "tr": "Kurs hazırlandı"},
+          {"en": "primarily for beginners,", "tr": "esas olarak yeni başlayanlar için"},
+          {"en": "but anyone may join.", "tr": "ama herkes katılabilir"}
+        ]
       },
       {
         "word": "merely",
@@ -8512,7 +8833,23 @@
         "keyWords": {
           "scratch": "çizik",
           "need": "ihtiyacı olmak"
-        }
+        },
+        "testGlosses": [
+          {"text": "It", "word": "it", "meaning": "o", "partOfSpeech": "pronoun"},
+          {"text": "scratch", "word": "scratch", "meaning": "çizik", "partOfSpeech": "noun"},
+          {"text": "you", "word": "you", "meaning": "sen, siz", "partOfSpeech": "pronoun"},
+          {"text": "not", "word": "not", "meaning": "değil, -me, -ma", "partOfSpeech": "adverb"},
+          {"text": "need", "word": "need", "meaning": "ihtiyaç duymak", "partOfSpeech": "verb"},
+          {"text": "doctor", "word": "doctor", "meaning": "doktor", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "It is merely a scratch;", "tr": "Yalnızca bir çizik"},
+          {"en": "you do not need a doctor.", "tr": "doktora ihtiyacın yok"}
+        ],
+        "exampleChunks": [
+          {"en": "Do not be upset;", "tr": "Üzülme"},
+          {"en": "I was merely trying to help.", "tr": "yalnızca yardım etmeye çalışıyordum"}
+        ]
       },
       {
         "word": "suffer from",
@@ -8529,7 +8866,30 @@
           "sailor": "denizci",
           "scurvy": "iskorbüt (C vitamini eksikliği hastalığı)",
           "voyage": "(deniz) yolculuğu"
-        }
+        },
+        "testGlosses": [
+          {"text": "Sailors", "word": "sailor", "meaning": "denizci", "partOfSpeech": "noun"},
+          {"text": "used to", "word": "used to", "meaning": "eskiden -erdi", "partOfSpeech": "verb"},
+          {"text": "scurvy", "word": "scurvy", "meaning": "iskorbüt hastalığı", "partOfSpeech": "noun"},
+          {"text": "because", "word": "because", "meaning": "çünkü, -dığı için", "partOfSpeech": "conjunction"},
+          {"text": "they", "word": "they", "meaning": "onlar", "partOfSpeech": "pronoun"},
+          {"text": "ate", "word": "eat", "meaning": "yemek", "partOfSpeech": "verb"},
+          {"text": "no", "word": "no", "meaning": "hiç, hiçbir", "partOfSpeech": "adjective"},
+          {"text": "fresh", "word": "fresh", "meaning": "taze", "partOfSpeech": "adjective"},
+          {"text": "fruit", "word": "fruit", "meaning": "meyve", "partOfSpeech": "noun"},
+          {"text": "on", "word": "on", "meaning": "(yolculuk) -da", "partOfSpeech": "preposition"},
+          {"text": "long", "word": "long", "meaning": "uzun", "partOfSpeech": "adjective"},
+          {"text": "voyages", "word": "voyage", "meaning": "deniz yolculuğu", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "Sailors used to suffer from scurvy", "tr": "Denizciler iskorbüt hastalığı çekerdi"},
+          {"en": "because they ate no fresh fruit", "tr": "çünkü hiç taze meyve yemezlerdi"},
+          {"en": "on long voyages.", "tr": "uzun yolculuklarda"}
+        ],
+        "exampleChunks": [
+          {"en": "My aunt suffers from terrible headaches", "tr": "Teyzem korkunç baş ağrıları çeker"},
+          {"en": "every spring.", "tr": "her bahar"}
+        ]
       },
       {
         "word": "as soon as",
@@ -8545,7 +8905,26 @@
         "keyWords": {
           "cry": "ağlamak",
           "picked him up": "onu kucağına aldı"
-        }
+        },
+        "testGlosses": [
+          {"text": "baby", "word": "baby", "meaning": "bebek", "partOfSpeech": "noun"},
+          {"text": "stopped", "word": "stop", "meaning": "bırakmak, kesmek", "partOfSpeech": "verb"},
+          {"text": "crying", "word": "cry", "meaning": "ağlamak", "partOfSpeech": "verb"},
+          {"text": "his", "word": "his", "meaning": "onun (erkek)", "partOfSpeech": "adjective"},
+          {"text": "mother", "word": "mother", "meaning": "anne", "partOfSpeech": "noun"},
+          {"text": "picked", "word": "pick up", "meaning": "kucağa almak", "partOfSpeech": "phrasalVerb"},
+          {"text": "him", "word": "him", "meaning": "onu, ona", "partOfSpeech": "pronoun"},
+          {"text": "up", "word": "pick up", "meaning": "kucağa almak", "partOfSpeech": "phrasalVerb"}
+        ],
+        "testChunks": [
+          {"en": "The baby stopped crying", "tr": "Bebek ağlamayı kesti"},
+          {"en": "as soon as his mother picked him up.", "tr": "annesi onu kucağına alır almaz"}
+        ],
+        "exampleChunks": [
+          {"en": "Call me", "tr": "Beni ara"},
+          {"en": "as soon as you arrive", "tr": "varır varmaz"},
+          {"en": "at the station.", "tr": "istasyona"}
+        ]
       },
       {
         "word": "according to",
@@ -8562,7 +8941,26 @@
           "legend": "efsane",
           "dragon": "ejderha",
           "cave": "mağara"
-        }
+        },
+        "testGlosses": [
+          {"text": "legend", "word": "legend", "meaning": "efsane", "partOfSpeech": "noun"},
+          {"text": "dragon", "word": "dragon", "meaning": "ejderha", "partOfSpeech": "noun"},
+          {"text": "once", "word": "once", "meaning": "bir zamanlar", "partOfSpeech": "adverb"},
+          {"text": "lived", "word": "live", "meaning": "yaşamak", "partOfSpeech": "verb"},
+          {"text": "in", "word": "in", "meaning": "-de, içinde", "partOfSpeech": "preposition"},
+          {"text": "this", "word": "this", "meaning": "bu", "partOfSpeech": "adjective"},
+          {"text": "cave", "word": "cave", "meaning": "mağara", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "According to legend,", "tr": "Efsaneye göre"},
+          {"en": "a dragon once lived", "tr": "bir zamanlar bir ejderha yaşardı"},
+          {"en": "in this cave.", "tr": "bu mağarada"}
+        ],
+        "exampleChunks": [
+          {"en": "According to the weather forecast,", "tr": "Hava tahminine göre"},
+          {"en": "it will snow", "tr": "kar yağacak"},
+          {"en": "all weekend.", "tr": "bütün hafta sonu"}
+        ]
       }
     ]
   },
