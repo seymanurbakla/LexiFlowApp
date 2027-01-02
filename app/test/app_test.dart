@@ -717,6 +717,11 @@ void main() {
       isSemantics(label: 'strike', isButton: true, hasTapAction: true),
     );
     expect(find.bySemanticsLabel('as usual'), findsOneWidget);
+    // The sentence itself is read out in one piece.
+    expect(
+      find.bySemanticsLabel('The strike will boşluk only train passengers; buses will run as usual.'),
+      findsOneWidget,
+    );
     handle.dispose();
   });
 

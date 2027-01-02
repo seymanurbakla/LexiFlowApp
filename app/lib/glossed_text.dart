@@ -36,6 +36,9 @@ class GlossedText extends StatelessWidget {
       answer == null ? text : QuizGenerator.coverWord(answer!, text),
       sentence?.glosses ?? const [],
     );
+    // A sentence with buttons is read out as a whole first, so its plain parts are not read again.
+    final plainLabel = found.isEmpty ? null : '';
+    final blankLabel = L('boşluk', 'blank');
     final spans = <InlineSpan>[];
     void addPlain(int start, int end) {
       for (final (index, part) in text.substring(start, end).split(QuizGenerator.blank).indexed) {
@@ -43,12 +46,12 @@ class GlossedText extends StatelessWidget {
           spans.add(
             TextSpan(
               text: QuizGenerator.blank,
-              semanticsLabel: L('boşluk', 'blank'),
+              semanticsLabel: plainLabel ?? blankLabel,
               style: TextStyle(color: p.onPrimarySoft, fontWeight: FontWeight.w800),
             ),
           );
         }
-        if (part.isNotEmpty) spans.add(TextSpan(text: part));
+        if (part.isNotEmpty) spans.add(TextSpan(text: part, semanticsLabel: plainLabel));
       }
     }
 
@@ -61,16 +64,23 @@ class GlossedText extends StatelessWidget {
       // One box per word, so a phrase can still break over two lines. It is read out once.
       final words = text.substring(start, end).trim().split(' ');
       for (final (index, word) in words.indexed) {
-        if (index > 0) spans.add(const TextSpan(text: ' '));
+        if (index > 0) spans.add(const TextSpan(text: ' ', semanticsLabel: ''));
         final isLast = index == words.length - 1;
-        // Punctuation stays in the box, or it could move to the next line on its own.
-        final mark = isLast ? RegExp(r'[^\sA-Za-z0-9_]*').matchAsPrefix(text, end)![0]! : '';
+        // Punctuation and the 's of "horse's" stay in the box, or they could move to the next line on their own.
+        final mark = isLast ? RegExp(r"(?:['’]s\b)?[^\sA-Za-z0-9_]*").matchAsPrefix(text, end)![0]! : '';
         spans.add(_word(context, gloss, word, mark, isRead: index == 0));
         from = end + mark.length;
       }
     }
     addPlain(from, max(from, last));
-    return Text.rich(TextSpan(children: spans), style: style);
+    final sentenceText = Text.rich(TextSpan(children: spans), style: style);
+    if (found.isEmpty) return sentenceText;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: text.substring(first, last).replaceAll(QuizGenerator.blank, blankLabel),
+      child: sentenceText,
+    );
   }
 
   WidgetSpan _word(BuildContext context, WordGloss gloss, String word, String mark, {required bool isRead}) {
@@ -133,19 +143,22 @@ class TranslatedSentence extends StatelessWidget {
       style: TextStyle(fontSize: 17, height: sentence == null ? 1.35 : 1.6),
     );
 
+    // Read out after its own English part.
+    Widget translation(String text) => Semantics(container: true, child: Text(text, style: secondary));
+
     final parts = <Widget>[];
     var from = 0;
     for (final (index, chunk) in chunks.indexed) {
       if (index > 0) parts.add(const SizedBox(height: 12));
       parts.add(part((from, from + chunk.english.length)));
-      parts.add(Text(chunk.turkish, style: secondary));
+      parts.add(translation(chunk.turkish));
       from += chunk.english.length + 1;
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (parts.isEmpty) part((0, english.length)) else ...[...parts, const Divider(height: 24)],
-        if (turkish != null) Text(turkish, style: secondary),
+        if (turkish != null) translation(turkish),
       ],
     );
   }

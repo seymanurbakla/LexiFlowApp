@@ -66,7 +66,7 @@ void main() {
       ...{'a', 'an', 'the', 'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being'},
       ...{'do', 'does', 'did', 'done', 'doing', 'have', 'has', 'had', 'having', 'will'},
     };
-    for (final w in catalog.first.words) {
+    for (final w in words) {
       final sentence = sentences[w]!;
       final prompt = QuizGenerator.maskWord(w.word, sentence.english)!;
       final found = WordGloss.locate(prompt, sentence.glosses);
@@ -84,8 +84,10 @@ void main() {
         expect(gloss.word.toLowerCase(), isNot(w.word), reason: w.word);
         expect(gloss.meaning.trim(), isNotEmpty, reason: '${w.word}: ${gloss.text}');
       }
-      for (final token in RegExp("[A-Za-z]+(?:['-][A-Za-z]+)*").allMatches(prompt)) {
-        if (skipped.contains(token[0]!.toLowerCase())) continue;
+      for (final token in RegExp("[A-Za-z]+(?:['-](?!s\\b)[A-Za-z]+)*").allMatches(prompt)) {
+        // The s of "horse's" belongs to the word before it.
+        final isGenitive = token[0] == 's' && prompt[token.start - 1] == "'";
+        if (isGenitive || skipped.contains(token[0]!.toLowerCase())) continue;
         expect(
           found.any((f) => f.$1 <= token.start && token.end <= f.$2),
           isTrue,
@@ -96,7 +98,7 @@ void main() {
   });
 
   test('the parts of a sentence give the sentence again', () {
-    for (final w in catalog.first.words) {
+    for (final w in words) {
       final sentence = sentences[w]!;
       for (final (chunks, english) in [
         (sentence.chunks, sentence.english),
