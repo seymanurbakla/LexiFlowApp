@@ -78,24 +78,48 @@ class _QuizScreenState extends State<QuizScreen> {
               onRestart: () => _move(_session.restart),
             )
           : _question(),
-      bottomNavigationBar: _session.isFinished || !_session.isAnswered
+      bottomNavigationBar: _session.isFinished || !(_session.hasPrevious || _session.isAnswered)
           ? null
           : SafeArea(
               minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: FilledButton(
-                onPressed: () => _move(_session.next),
-                child: Text(
-                  _session.isLast ? L('Sonuçları Gör', 'See Results') : L('Sonraki Soru', 'Next Question'),
-                ),
+              child: Row(
+                spacing: 12,
+                children: [
+                  if (_session.hasPrevious)
+                    Expanded(
+                      flex: 2,
+                      child: TextButton(
+                        style: TextButton.styleFrom(minimumSize: const Size(0, 52)),
+                        onPressed: () => _move(_session.previous),
+                        child: _buttonLabel(L('Önceki', 'Previous')),
+                      ),
+                    ),
+                  // Keeps its place while empty, so "Previous" does not move.
+                  Expanded(
+                    flex: 3,
+                    child: _session.isAnswered
+                        ? FilledButton(
+                            onPressed: () => _move(_session.next),
+                            child: _buttonLabel(
+                              _session.isComplete
+                                  ? L('Sonuçları Gör', 'See Results')
+                                  : L('Devam Et', 'Continue'),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
               ),
             ),
     );
   }
 
+  /// Shrinks large text to one line, as two buttons side by side would break words in the middle.
+  Widget _buttonLabel(String text) => FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
+
   Widget _question() {
     final p = Palette.of(context);
     final question = _session.question;
-    final done = _session.index + (_session.isAnswered ? 1 : 0);
     return PageList(
       controller: _scroll,
       children: [
@@ -119,7 +143,7 @@ class _QuizScreenState extends State<QuizScreen> {
         ),
         const SizedBox(height: 10),
         LinearProgressIndicator(
-          value: done / _session.questions.length,
+          value: _session.answers.length / _session.questions.length,
           color: p.primary,
           backgroundColor: p.divider,
           borderRadius: BorderRadius.circular(4),

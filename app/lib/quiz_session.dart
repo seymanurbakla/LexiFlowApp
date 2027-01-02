@@ -18,26 +18,28 @@ class QuizSession {
   List<QuizQuestion> questions = [];
   List<Word> wrongWords = [];
 
-  /// The chosen options, in the order of the questions.
+  /// The chosen options, in the order of the questions. Never changed once given.
   List<String> answers = [];
+
+  /// The question on screen: the first open one, or an answered one that is looked at again.
   int index = 0;
   int score = 0;
-  String? selected;
   bool isFinished = false;
 
   /// True while the missed words are asked again, right after their answers were shown.
   bool isRetry = false;
 
   QuizQuestion get question => questions[index];
+  String? get selected => index < answers.length ? answers[index] : null;
   bool get isAnswered => selected != null;
   bool get isCorrect => selected == question.correctAnswer;
-  bool get isLast => index + 1 == questions.length;
+  bool get hasPrevious => index > 0;
+  bool get isComplete => answers.length == questions.length;
   int get percent => questions.isEmpty ? 0 : score * 100 ~/ questions.length;
 
   /// Returns the updated word so it can be saved, or null if the question was already answered.
   Word? answer(String option) {
     if (isAnswered) return null;
-    selected = option;
     answers.add(option);
     final updated = SrsEngine.review(question.word, isKnown: isCorrect);
     isCorrect ? score++ : wrongWords.add(updated);
@@ -45,14 +47,18 @@ class QuizSession {
     return updated;
   }
 
+  /// Goes to the first open question from anywhere, or to the results if there is none.
   void next() {
     if (!isAnswered) return;
-    if (isLast) {
+    if (isComplete) {
       isFinished = true;
     } else {
-      index++;
-      selected = null;
+      index = answers.length;
     }
+  }
+
+  void previous() {
+    if (hasPrevious) index--;
   }
 
   void restart() => _start(pool);
@@ -110,7 +116,7 @@ class QuizSession {
       }
     }
     if (session.questions.isEmpty) return null;
-    session.isFinished = session.answers.length == session.questions.length;
+    session.isFinished = session.isComplete;
     session.index = session.isFinished ? session.questions.length - 1 : session.answers.length;
     return session;
   }
@@ -122,7 +128,6 @@ class QuizSession {
     answers = [];
     index = 0;
     score = 0;
-    selected = null;
     isFinished = false;
   }
 }

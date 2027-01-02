@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexiflow/app_scope.dart';
 import 'package:lexiflow/main.dart';
@@ -252,7 +253,7 @@ void main() {
       expect(find.text('Soru $i / 5'), findsOneWidget);
       await tester.tap(find.text('A'));
       await tester.pumpAndSettle();
-      await tap(tester, i < 5 ? 'Sonraki Soru' : 'Sonuçları Gör');
+      await tap(tester, i < 5 ? 'Devam Et' : 'Sonuçları Gör');
     }
     expect(find.text('Test Tamamlandı!'), findsOneWidget);
     expect(store.allWords.where((w) => w.masteryLevel == 1 || w.wrongCount == 1), hasLength(5));
@@ -363,9 +364,9 @@ void main() {
     await tap(tester, 'Anlam');
     await tap(tester, 'Testi Başlat');
     await answerQuestion(tester, right: true);
-    await tap(tester, 'Sonraki Soru');
+    await tap(tester, 'Devam Et');
     await answerQuestion(tester, right: false);
-    await tap(tester, 'Sonraki Soru');
+    await tap(tester, 'Devam Et');
     final third = tester.widget<Text>(find.textContaining('kelimesinin')).textSpan!.toPlainText();
 
     await start(tester, reopen: true);
@@ -378,7 +379,7 @@ void main() {
     expect(find.text(third, findRichText: true), findsOneWidget);
     for (var i = 3; i <= 10; i++) {
       await answerQuestion(tester, right: true);
-      if (i < 10) await tap(tester, 'Sonraki Soru');
+      if (i < 10) await tap(tester, 'Devam Et');
     }
 
     // Left before the results: they can still be opened, once.
@@ -391,6 +392,111 @@ void main() {
     expect(find.text('Testi Başlat'), findsOneWidget);
     expect(find.textContaining('Son testin'), findsNothing);
     expect(find.textContaining('Devam et'), findsNothing);
+  });
+
+  testWidgets('answered questions can be looked at again without changing anything', (tester) async {
+    // Tall enough to show all options together with the explanation.
+    const size = Size(390, 1600);
+    await start(tester, sets: makeSampleSets(), size: size);
+    await tap(tester, 'Test');
+    await tap(tester, 'Anlam');
+    await tap(tester, 'Testi Başlat');
+
+    // The option tiles with their text, letter order and right or wrong mark.
+    List<String> options() => [
+      for (final tile in tester.widgetList<ListTile>(
+        find.ancestor(of: find.byType(CircleAvatar), matching: find.byType(ListTile)),
+      ))
+        '${(tile.title! as Text).data} ${(tile.trailing as Icon?)?.semanticLabel}',
+    ];
+    List<Object> progress() => [
+      for (final w in store.allWords) '${w.id} ${w.masteryLevel} ${w.wrongCount} ${w.nextReviewDate}',
+      for (final t in stats.accuracyByType) '${t.right} / ${t.total}',
+      stats.correctToday,
+    ];
+
+    expect(find.text('Önceki'), findsNothing);
+    expect(find.text('Devam Et'), findsNothing);
+    await answerQuestion(tester, right: false);
+    final first = options();
+    expect(first.where((o) => o.endsWith('Yanlış')), hasLength(1));
+    expect(find.text('Önceki'), findsNothing);
+    await tap(tester, 'Devam Et');
+    expect(find.text('Önceki'), findsOneWidget);
+    expect(find.text('Devam Et'), findsNothing);
+    await answerQuestion(tester, right: true);
+    final second = options();
+    await tap(tester, 'Devam Et');
+    final before = progress();
+
+    await tap(tester, 'Önceki');
+    expect(find.text('Soru 2 / 10'), findsOneWidget);
+    expect(options(), second);
+    await tap(tester, 'Önceki');
+    expect(find.text('Soru 1 / 10'), findsOneWidget);
+    expect(options(), first);
+    expect(find.textContaining('Yanlış Cevap'), findsOneWidget);
+    expect(find.text('Önceki'), findsNothing);
+    await tester.tap(find.text('A'));
+    await tester.tap(find.text('B'));
+    await tester.pumpAndSettle();
+    expect(options(), first);
+    expect(find.text('Skor: 1'), findsOneWidget);
+    expect(progress(), before);
+    await tap(tester, 'Devam Et');
+    expect(find.text('Soru 3 / 10'), findsOneWidget);
+
+    await start(tester, reopen: true, size: size);
+    await tap(tester, 'Test');
+    await tap(tester, 'Devam et: Soru 3 / 10');
+    await tap(tester, 'Önceki');
+    await tap(tester, 'Önceki');
+    expect(options(), first);
+    await tap(tester, 'Devam Et');
+    for (var i = 3; i <= 10; i++) {
+      await answerQuestion(tester, right: true);
+      if (i < 10) await tap(tester, 'Devam Et');
+    }
+    await tap(tester, 'Önceki');
+    expect(find.text('Soru 9 / 10'), findsOneWidget);
+    await tap(tester, 'Sonuçları Gör');
+    expect(find.text('10 soruda 9 doğru • 1 yanlış'), findsOneWidget);
+  });
+
+  testWidgets('the test buttons fit a small phone with large text', (tester) async {
+    await start(
+      tester,
+      sets: [StudySet(title: 'Set', cards: newWords('word', 2))],
+      size: const Size(320, 568),
+      textScale: 1.6,
+    );
+    await tap(tester, 'Test');
+    await tester.scrollUntilVisible(
+      find.text('Testi Başlat'),
+      100,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    await tap(tester, 'Testi Başlat');
+    for (var i = 1; i <= 2; i++) {
+      await tester.scrollUntilVisible(
+        find.text('A'),
+        60,
+        scrollable: find.byType(Scrollable).hitTestable().first,
+      );
+      await tester.ensureVisible(find.text('A'));
+      await tester.pumpAndSettle();
+      await tap(tester, 'A');
+      if (i < 2) await tap(tester, 'Devam Et');
+    }
+    for (final label in ['Önceki', 'Sonuçları Gör']) {
+      expect(find.text(label).hitTestable(), findsOneWidget);
+      // One line: no word is broken in the middle.
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(label), matching: find.byType(RichText)),
+      );
+      expect(paragraph.size.height, lessThan(40), reason: label);
+    }
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a test asks a different sentence than the card and explains its words', (tester) async {
@@ -452,7 +558,7 @@ void main() {
     await tap(tester, 'Testi Başlat');
     for (var i = 1; i < 10; i++) {
       await answerQuestion(tester, right: i > 2);
-      await tap(tester, 'Sonraki Soru');
+      await tap(tester, 'Devam Et');
     }
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
@@ -498,7 +604,7 @@ void main() {
     await tap(tester, 'Testi Başlat');
     for (var i = 0; i < 3; i++) {
       await answerQuestion(tester, right: true);
-      await tap(tester, 'Sonraki Soru');
+      await tap(tester, 'Devam Et');
     }
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
