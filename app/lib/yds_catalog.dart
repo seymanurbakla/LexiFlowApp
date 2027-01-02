@@ -29,6 +29,18 @@ class YdsSet {
   String get title => 'YDS ${level.title} $number';
 }
 
+/// The ready-made word with this spelling, ignoring capital letters and spaces around it.
+Word? findYdsWord(List<YdsSet> catalog, String text) {
+  final name = text.trim().toLowerCase();
+  if (name.isEmpty) return null;
+  for (final set in catalog) {
+    for (final word in set.words) {
+      if (word.word == name) return word;
+    }
+  }
+  return null;
+}
+
 /// Reads the test sentences from the same list.
 TestSentences parseTestSentences(String json) => TestSentences({
   for (final set in (jsonDecode(json) as List).cast<Map<String, dynamic>>())
