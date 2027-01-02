@@ -75,11 +75,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Opens today's words from inside a set.
+  Future<void> studyToday(WidgetTester tester) async {
+    await tester.tap(find.textContaining('Bugünün kelimeleri').hitTestable());
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('studying a card updates the review and the progress', (tester) async {
     await start(tester, sets: makeSampleSets());
     expect(find.textContaining('Bugünün tekrarı'), findsNothing);
     await tap(tester, 'YDS Essential Vocabulary');
-    await tap(tester, 'Çalış');
+    await studyToday(tester);
     expect(find.text('1 / 5'), findsOneWidget);
     await tester.tap(find.byTooltip('Bilmiyorum'));
     await tester.pumpAndSettle();
@@ -123,14 +129,14 @@ void main() {
       ],
     );
     await tap(tester, 'Birinci');
-    await tap(tester, 'Çalış');
+    await studyToday(tester);
     expect(find.text('1 / 3'), findsOneWidget);
     await answerCards(tester, 3);
     expect(find.text(limitReached), findsNothing);
     await tap(tester, 'Tamam');
     await goBack(tester);
     await tap(tester, 'İkinci');
-    await tap(tester, 'Çalış');
+    await studyToday(tester);
     expect(find.text('1 / 2'), findsOneWidget);
     // A missed word counts once, although it comes back.
     await tester.tap(find.byTooltip('Bilmiyorum'));
@@ -159,7 +165,7 @@ void main() {
       clock: () => now,
     );
     await tap(tester, 'Set');
-    await tap(tester, 'Çalış');
+    await studyToday(tester);
     await answerCards(tester, 5);
     await tap(tester, '5 kelime daha');
     await answerCards(tester, 1);
@@ -167,7 +173,7 @@ void main() {
     await start(tester, reopen: true, clock: () => now);
     expect((stats.newWordsToday, settings.dailyNewWords), (6, 5));
     await tap(tester, 'Set');
-    await tap(tester, 'Çalış');
+    await studyToday(tester);
     expect(find.text('1 / 4'), findsOneWidget);
     await answerCards(tester, 4);
     expect(find.text(limitReached), findsOneWidget);
@@ -180,7 +186,7 @@ void main() {
     await start(tester, reopen: true, clock: () => now);
     expect((stats.newWordsToday, settings.dailyNewWords), (10, 20));
     await tap(tester, 'Set');
-    await tap(tester, 'Çalış');
+    await studyToday(tester);
     expect(find.text('1 / 10'), findsOneWidget);
     await goBack(tester);
     await goBack(tester);
@@ -190,7 +196,7 @@ void main() {
     await start(tester, reopen: true, clock: () => now);
     expect((stats.newWordsToday, stats.streak), (0, 1));
     await tap(tester, 'Set');
-    await tap(tester, 'Çalış');
+    await studyToday(tester);
     expect(find.text('1 / 5'), findsOneWidget);
     expect(store.allWords.where((w) => w.masteryLevel == 1), hasLength(10));
   });
@@ -215,13 +221,68 @@ void main() {
     await tap(tester, '10 kelime');
     await goBack(tester);
     await tap(tester, 'Set');
-    await tap(tester, 'Çalış');
+    await studyToday(tester);
     expect(find.text('1 / 18'), findsOneWidget);
     await answerCards(tester, 8);
     expect(stats.newWordsToday, 0);
     await answerCards(tester, 10);
     expect(stats.newWordsToday, 10);
     expect(find.text(limitReached), findsOneWidget);
+  });
+
+  testWidgets('the whole set is studied without the limit, and its new words count for the day', (
+    tester,
+  ) async {
+    final later = DateTime.now().add(const Duration(days: 5));
+    Word waiting(String name) =>
+        Word(word: name, meaning: 'bekleyen', masteryLevel: 2, isKnown: true, nextReviewDate: later);
+    await start(
+      tester,
+      sets: [
+        StudySet(title: 'Birinci', cards: [waiting('w1'), waiting('w2'), ...newWords('a', 18)]),
+        StudySet(title: 'İkinci', cards: newWords('b', 3)),
+      ],
+    );
+    await tap(tester, 'Birinci');
+    expect(find.text('Bugünün kelimeleri (5)'), findsOneWidget);
+    await tap(tester, 'Bütün set (20)');
+    expect(find.text('1 / 20'), findsOneWidget);
+    // Studied words come first: one is missed, the other is known too early to move up.
+    await tester.tap(find.byTooltip('Bilmiyorum'));
+    await tester.pumpAndSettle();
+    await answerCards(tester, 1);
+    expect(stats.newWordsToday, 0);
+    final levels = {for (final w in store.allWords.take(2)) w.masteryLevel: w.nextReviewDate};
+    expect(levels.keys.toSet(), {0, 2});
+    expect(levels[2]!.difference(later).inSeconds, 0);
+    await answerCards(tester, 18);
+    expect(stats.newWordsToday, 18);
+    // The missed word comes back before the end.
+    expect(find.text('1 / 1'), findsOneWidget);
+    await answerCards(tester, 1);
+    expect(find.text('Bütün seti çalıştın!'), findsOneWidget);
+    expect(find.textContaining('kelime daha'), findsNothing);
+    await tap(tester, 'Tamam');
+    expect(find.text('Bugünün kelimeleri (0)'), findsOneWidget);
+    await goBack(tester);
+    await tap(tester, 'İkinci');
+    expect(find.text('Bütün set (3)'), findsOneWidget);
+    await tap(tester, 'Bugünün kelimeleri (0)');
+    expect(find.text(limitReached), findsOneWidget);
+    expect(find.text('3 kelime daha'), findsOneWidget);
+  });
+
+  testWidgets('an empty set can be opened without studying anything', (tester) async {
+    await start(
+      tester,
+      sets: [StudySet(title: 'Boş', cards: const [])],
+    );
+    await tap(tester, 'Boş');
+    await tap(tester, 'Bütün set (0)');
+    expect(find.text('Bütün set (0)').hitTestable(), findsOneWidget);
+    await tap(tester, 'Bugünün kelimeleri (0)');
+    expect(find.textContaining('Bugünlük bu kadar!'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the end of the daily limit fits a small phone with large text', (tester) async {
@@ -236,7 +297,7 @@ void main() {
     }
     await tester.pumpAndSettle();
     await tap(tester, 'Set');
-    await tap(tester, 'Çalış');
+    await studyToday(tester);
     expect(find.text(limitReached), findsOneWidget);
     await tap(tester, '5 kelime daha');
     expect(find.text('1 / 5'), findsOneWidget);
@@ -281,7 +342,7 @@ void main() {
       ],
     );
     await tap(tester, 'Set');
-    await tap(tester, 'Çalış');
+    await studyToday(tester);
     expect(find.textContaining('Eş anlamlı'), findsNothing);
     // The cards come in a random order.
     for (var i = 0; i < 2; i++) {
@@ -667,7 +728,7 @@ void main() {
   testWidgets('the shuffle button changes the card and turns it back to the front', (tester) async {
     await start(tester, sets: makeSampleSets());
     await tap(tester, 'YDS Essential Vocabulary');
-    await tap(tester, 'Çalış');
+    await studyToday(tester);
     final words = store.sets.first.cards;
     Word shown() => words.singleWhere((w) => find.text(w.word).evaluate().isNotEmpty);
     final first = shown();
@@ -915,7 +976,10 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, 'Setlerim');
     await tap(tester, 'YDS Essential Vocabulary');
-    await tap(tester, 'Çalış');
+    // The note about the added word covers the row for a few seconds.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await studyToday(tester);
     await tester.tapAt(const Offset(160, 250));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

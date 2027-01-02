@@ -25,6 +25,10 @@ class SetDetailScreen extends StatelessWidget {
         body: Center(child: Text(L('Çalışma seti bulunamadı.', 'Study set not found.'))),
       );
     }
+    // Due reviews and the new words the daily limit leaves room for.
+    List<Word> todaysWords() =>
+        SrsEngine.studyWords(set.cards, newLimit: scope.stats.newWordsLeft(scope.settings.dailyNewWords));
+    final todayCount = todaysWords().length;
     final p = Palette.of(context);
     const bold = TextStyle(fontWeight: FontWeight.w600);
     final chevron = Icon(Icons.chevron_right_rounded, color: p.secondaryText);
@@ -50,17 +54,27 @@ class SetDetailScreen extends StatelessWidget {
           Section(
             children: [
               ListTile(
-                leading: Icon(Icons.style_outlined, color: p.onPrimarySoft),
-                title: Text(L('Çalış', 'Study'), style: bold),
+                leading: Icon(Icons.today_outlined, color: p.onPrimarySoft),
+                title: Text(
+                  L('Bugünün kelimeleri ($todayCount)', "Today's words ($todayCount)"),
+                  style: bold,
+                ),
+                trailing: chevron,
+                onTap: () => open(context, FlashcardScreen(words: todaysWords(), setId: set.id)),
+              ),
+              ListTile(
+                enabled: set.cards.isNotEmpty,
+                leading: Icon(Icons.style_outlined, color: set.cards.isEmpty ? null : p.onPrimarySoft),
+                title: Text(
+                  L('Bütün set (${set.cards.length})', 'Whole set (${set.cards.length})'),
+                  style: bold,
+                ),
                 trailing: chevron,
                 onTap: () => open(
                   context,
                   FlashcardScreen(
-                    words: SrsEngine.studyWords(
-                      set.cards,
-                      newLimit: scope.stats.newWordsLeft(scope.settings.dailyNewWords),
-                    ),
-                    setId: set.id,
+                    words: set.cards,
+                    doneText: L('Bütün seti çalıştın!', 'You studied the whole set!'),
                   ),
                 ),
               ),
