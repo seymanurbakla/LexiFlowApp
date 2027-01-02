@@ -8,6 +8,7 @@ import 'package:lexiflow/glossed_text.dart';
 import 'package:lexiflow/main.dart';
 import 'package:lexiflow/models.dart';
 import 'package:lexiflow/open_test.dart';
+import 'package:lexiflow/screens/flashcard_screen.dart';
 import 'package:lexiflow/settings.dart';
 import 'package:lexiflow/speech.dart';
 import 'package:lexiflow/stats.dart';
@@ -19,6 +20,21 @@ import 'package:lexiflow/yds_catalog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'sample_sets.dart';
+
+/// The text of a span with the words in its boxes.
+String? _plain(InlineSpan? span) => switch (span) {
+  TextSpan(:final text, :final children) => (text ?? '') + (children ?? []).map(_plain).join(),
+  WidgetSpan(:final child) => _plain(_textIn(child)?.textSpan),
+  _ => null,
+};
+
+Text? _textIn(Widget widget) => switch (widget) {
+  Text() => widget,
+  Semantics(:final child?) ||
+  ExcludeSemantics(:final child?) ||
+  GestureDetector(:final child?) => _textIn(child),
+  _ => null,
+};
 
 void main() {
   late Directory directory;
@@ -567,6 +583,12 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  /// A text on the page, also if its words can be tapped.
+  Finder shown(String text) => find.byWidgetPredicate(
+    (w) => w is Text && (w.data == text || w.semanticsLabel == text || _plain(w.textSpan) == text),
+    skipOffstage: false,
+  );
+
   testWidgets('a test asks a different sentence than the card and explains its words', (tester) async {
     // Words added before the test sentences existed have no sign of them in the saved set.
     final word = parseYdsCatalog(ydsWords).first.words.firstWhere((w) => w.word == 'unless').asNew();
@@ -589,7 +611,7 @@ void main() {
       tester.widget<GlossedText>(find.byType(GlossedText)).text,
       'Most plants soon die ________ they get enough water and sunlight.',
     );
-    expect(find.text('Cümledeki önemli kelimeler', skipOffstage: false), findsNothing);
+    expect(find.textContaining('ölür', findRichText: true, skipOffstage: false), findsNothing);
     await tester.scrollUntilVisible(
       find.text('unless'),
       100,
@@ -599,13 +621,16 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, 'unless');
     for (final text in [
-      'Most plants soon die unless they get enough water and sunlight. '
-          '(Çoğu bitki, yeterince su ve güneş ışığı almazsa kısa sürede ölür.)',
-      'Cümledeki önemli kelimeler',
-      'plant: bitki',
-      'sunlight: güneş ışığı',
+      'Most plants soon die',
+      'unless they get',
+      'enough water and sunlight.',
+      'Çoğu bitki kısa sürede ölür',
+      'almazsa',
+      'yeterince su ve güneş ışığı',
+      // Then the whole translation, without parentheses.
+      'Çoğu bitki, yeterince su ve güneş ışığı almazsa kısa sürede ölür.',
     ]) {
-      expect(find.text(text, findRichText: true, skipOffstage: false), findsOneWidget, reason: text);
+      expect(shown(text), findsOneWidget, reason: text);
     }
     expect(find.text(word.exampleSentence, skipOffstage: false), findsNothing);
     expect(tester.takeException(), isNull);
@@ -638,7 +663,7 @@ void main() {
   );
 
   Future<void> tapWord(WidgetTester tester, String text) async {
-    await tester.tap(glossed(text).last);
+    await tester.tap(glossed(text).hitTestable().last);
     await tester.pumpAndSettle();
   }
 
@@ -778,6 +803,74 @@ void main() {
     expect(
       (store.allWords.single.meaning, store.allWords.single.exampleSentence),
       ('uğraşmak', sentence.text),
+    );
+  });
+
+  testWidgets('words can be tapped in the explanation too, but not the answer', (tester) async {
+    await startWith(tester, 'affect', size: const Size(390, 1600));
+    await tap(tester, 'affect');
+    final explanation = find.byType(TranslatedSentence);
+    await tester.tap(find.descendant(of: explanation, matching: glossed('passengers')));
+    await tester.pumpAndSettle();
+    expect(find.text('yolcu'), findsOneWidget);
+    await closePanel(tester);
+    expect(shown('The strike will affect'), findsOneWidget);
+    expect(find.descendant(of: explanation, matching: glossed('affect')), findsNothing);
+  });
+
+  testWidgets('a synonym question explains the ready-made test sentence', (tester) async {
+    final word = parseYdsCatalog(ydsWords).first.words.firstWhere((w) => w.word == 'affect').asNew();
+    await start(
+      tester,
+      size: const Size(390, 1600),
+      sets: [
+        StudySet(title: 'Set', cards: [word]),
+      ],
+    );
+    await tap(tester, 'Test');
+    await tap(tester, 'Eş Anlam');
+    await tap(tester, 'Testi Başlat');
+    expect(find.byType(TranslatedSentence), findsNothing);
+    await tester.tap(find.byWidgetPredicate((w) => w is Text && word.synonyms.contains(w.data)).first);
+    await tester.pumpAndSettle();
+    expect(shown('The strike will affect'), findsOneWidget);
+    expect(shown('Grev etkileyecek'), findsOneWidget);
+  });
+
+  testWidgets('the card shows its sentence part by part until the user changes it', (tester) async {
+    final word = parseYdsCatalog(ydsWords).first.words.firstWhere((w) => w.word == 'affect').asNew();
+    Future<void> showBack(Word word, {double textScale = 1}) async {
+      await tester.pumpWidget(const SizedBox());
+      await start(
+        tester,
+        size: const Size(320, 568),
+        textScale: textScale,
+        sets: [
+          StudySet(title: 'Set', cards: [word]),
+        ],
+      );
+      await tap(tester, 'Set');
+      await tap(tester, 'Bugünün kelimeleri (1)');
+      expect(find.byType(TranslatedSentence), findsNothing);
+      await tap(tester, word.word);
+    }
+
+    await showBack(word, textScale: 1.6);
+    expect(shown('Lack of sleep'), findsOneWidget);
+    expect(shown('Uyku eksikliği'), findsOneWidget);
+    expect(shown(word.exampleSentence.split(' (').last.replaceAll(')', '')), findsOneWidget);
+    expect(glossed('sleep'), findsNothing, reason: 'a tap turns the card');
+    expect(tester.takeException(), isNull);
+
+    await showBack(word.copyWith(exampleSentence: 'Noise affects me. (Gürültü beni etkiler.)'));
+    expect(shown('Lack of sleep'), findsNothing);
+    expect(shown('Noise affects me.'), findsOneWidget);
+    expect(shown('Gürültü beni etkiler.'), findsOneWidget);
+
+    await showBack(word.copyWith(exampleSentence: 'It (the noise) affects me.'));
+    expect(
+      find.descendant(of: find.byType(FlashcardScreen), matching: shown('It (the noise) affects me.')),
+      findsOneWidget,
     );
   });
 

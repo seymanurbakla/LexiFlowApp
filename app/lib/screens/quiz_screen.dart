@@ -188,8 +188,11 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Widget _explanation(QuizQuestion question, Palette p) {
-    final sentence = question.sentence?.text ?? question.word.exampleSentence;
-    final keyWords = question.sentence?.keyWords ?? const <String, String>{};
+    final sentences = AppScope.of(context).testSentences;
+    // A blank explains the sentence it was in, other questions the ready-made test sentence.
+    final sentence =
+        question.sentence ??
+        (question.prompt.contains(QuizGenerator.blank) ? null : sentences[question.word]);
     final color = _session.isCorrect ? p.right : p.wrong;
     return Container(
       margin: const EdgeInsets.only(top: 4),
@@ -232,25 +235,15 @@ class _QuizScreenState extends State<QuizScreen> {
             style: const TextStyle(fontSize: 16),
           ),
           ...wordDetails(context, question.word),
-          if (sentence.isNotEmpty) Text(sentence, style: TextStyle(color: p.secondaryText)),
-          if (keyWords.isNotEmpty) ...[
-            Text(
-              L('Cümledeki önemli kelimeler', 'Important words in the sentence'),
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: p.secondaryText),
-            ),
-            for (final MapEntry(key: word, value: meaning) in keyWords.entries)
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: word,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    TextSpan(text: ': $meaning'),
-                  ],
-                ),
-              ),
-          ],
+          if (sentence != null)
+            TranslatedSentence(
+              sentence.text,
+              chunks: sentence.chunks,
+              sentence: sentence,
+              answer: question.word.word,
+            )
+          else if (question.word.exampleSentence.isNotEmpty)
+            TranslatedSentence(question.word.exampleSentence, chunks: sentences.cardChunks(question.word)),
         ],
       ),
     );

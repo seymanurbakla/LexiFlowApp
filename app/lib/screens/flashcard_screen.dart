@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../app_scope.dart';
 import '../flashcard_session.dart';
+import '../glossed_text.dart';
 import '../models.dart';
 import '../settings.dart';
 import '../speech.dart';
@@ -326,12 +327,13 @@ class _FlipCard extends StatelessWidget {
       if (word.exampleSentence.isNotEmpty) ...[
         const Divider(),
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 12,
           children: [
             Expanded(
-              child: Text(
+              child: TranslatedSentence(
                 word.exampleSentence,
-                style: TextStyle(fontSize: 16, fontStyle: FontStyle.italic, color: p.secondaryText),
+                chunks: AppScope.of(context).testSentences.cardChunks(word),
               ),
             ),
             SpeakButton(word.englishSentence),
