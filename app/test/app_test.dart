@@ -397,7 +397,7 @@ void main() {
     });
   }
 
-  /// Answers the meaning question on screen.
+  /// Answers the synonym question on screen, or the one that asks for the word by its meaning.
   Future<void> answerQuestion(WidgetTester tester, {required bool right}) async {
     final options = find.byWidgetPredicate(
       (w) => w is CircleAvatar && w.child is Text && 'ABCD'.contains((w.child! as Text).data!),
@@ -407,14 +407,17 @@ void main() {
         .widgetList<Text>(find.byType(Text))
         .map((t) => t.data ?? t.textSpan!.toPlainText())
         .join(' ');
-    final word = store.allWords.singleWhere((w) => prompt.contains('"${w.word}"'));
+    final word = store.allWords.singleWhere(
+      (w) => prompt.contains('"${w.word}"') || prompt.contains('"${w.meaning}"'),
+    );
+    final answers = {word.word.toLowerCase(), ...word.synonyms};
     final texts = [
       for (final tile in tester.widgetList<ListTile>(
         find.ancestor(of: options, matching: find.byType(ListTile)),
       ))
         (tile.title! as Text).data!,
     ];
-    await tester.tap(find.text(texts.firstWhere((t) => (t == word.meaning) == right)));
+    await tester.tap(find.text(texts.firstWhere((t) => answers.contains(t) == right)));
     await tester.pumpAndSettle();
   }
 
@@ -422,7 +425,9 @@ void main() {
     await start(tester, sets: makeSampleSets());
     await tap(tester, 'Test');
     expect(find.textContaining('Devam et'), findsNothing);
-    await tap(tester, 'Anlam');
+    expect(find.text('Boşluk Doldurma'), findsOneWidget);
+    expect(find.text('Anlam'), findsNothing);
+    await tap(tester, 'Eş Anlam');
     await tap(tester, 'Testi Başlat');
     await answerQuestion(tester, right: true);
     await tap(tester, 'Devam Et');
@@ -433,7 +438,7 @@ void main() {
     await start(tester, reopen: true);
     await tap(tester, 'Test');
     expect(find.text('Devam et: Soru 3 / 10'), findsOneWidget);
-    expect(find.text('Anlam • 1 doğru, 1 yanlış'), findsOneWidget);
+    expect(find.text('Eş Anlam • 1 doğru, 1 yanlış'), findsOneWidget);
     await tap(tester, 'Devam et: Soru 3 / 10');
     expect(find.text('Soru 3 / 10'), findsOneWidget);
     expect(find.text('Skor: 1'), findsOneWidget);
@@ -460,7 +465,7 @@ void main() {
     const size = Size(390, 1600);
     await start(tester, sets: makeSampleSets(), size: size);
     await tap(tester, 'Test');
-    await tap(tester, 'Anlam');
+    await tap(tester, 'Eş Anlam');
     await tap(tester, 'Testi Başlat');
 
     // The option tiles with their text, letter order and right or wrong mark.
@@ -615,7 +620,7 @@ void main() {
     await tap(tester, 'İlerleme');
     expect(find.text('Test çözdükçe burada göreceksin.'), findsOneWidget);
     await tap(tester, 'Test');
-    await tap(tester, 'Anlam');
+    await tap(tester, 'Eş Anlam');
     await tap(tester, 'Testi Başlat');
     for (var i = 1; i < 10; i++) {
       await answerQuestion(tester, right: i > 2);
@@ -661,7 +666,7 @@ void main() {
   testWidgets('a new test replaces the open one with its first answer', (tester) async {
     await start(tester, sets: makeSampleSets());
     await tap(tester, 'Test');
-    await tap(tester, 'Anlam');
+    await tap(tester, 'Eş Anlam');
     await tap(tester, 'Testi Başlat');
     for (var i = 0; i < 3; i++) {
       await answerQuestion(tester, right: true);
