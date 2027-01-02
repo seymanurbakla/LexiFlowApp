@@ -223,7 +223,13 @@ abstract final class QuizGenerator {
 
   /// Replaces the word, including its common inflected forms, with a blank.
   /// Returns null when the sentence does not contain it.
-  static String? maskWord(String target, String sentence) {
+  static String? maskWord(String target, String sentence) => _find(target, sentence, (match) => blank);
+
+  /// The sentence with [target] covered by characters no word has, so every other word stays where it was.
+  static String coverWord(String target, String sentence) =>
+      _find(target, sentence, (match) => '\u0000' * match[0]!.length) ?? sentence;
+
+  static String? _find(String target, String sentence, String Function(Match) replace) {
     final parts = target.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
     if (parts.isEmpty) return null;
     final rest = parts.skip(1).map(RegExp.escape).join(r'\s+');
@@ -233,7 +239,7 @@ abstract final class QuizGenerator {
         : ['\\b${_firstWordPattern(parts.first)}\\s+$rest\\b', '\\b$all(?:s|es|ed|d|ing)?\\b'];
     for (final pattern in patterns) {
       final regex = RegExp(pattern, caseSensitive: false);
-      if (regex.hasMatch(sentence)) return sentence.replaceAll(regex, blank);
+      if (regex.hasMatch(sentence)) return sentence.replaceAllMapped(regex, replace);
     }
     return null;
   }

@@ -48,9 +48,29 @@ class WordGloss {
   }
 }
 
+/// A few words of a sentence that belong together, and their translation.
+class SentenceChunk {
+  const SentenceChunk({required this.english, required this.turkish});
+
+  static List<SentenceChunk> listFrom(Object? json) => [
+    for (final chunk in json as List? ?? const [])
+      SentenceChunk(english: chunk['en'] as String, turkish: chunk['tr'] as String),
+  ];
+
+  final String english;
+  final String turkish;
+}
+
 /// A second sentence for a ready-made word, shown only in tests so that the card cannot give the answer away.
 class TestSentence {
-  const TestSentence({required this.text, required this.keyWords, this.glosses = const []});
+  const TestSentence({
+    required this.text,
+    required this.keyWords,
+    this.glosses = const [],
+    this.chunks = const [],
+    this.cardText = '',
+    this.cardChunks = const [],
+  });
 
   static TestSentence? fromJson(Map<String, dynamic> json) => switch (json) {
     {'testSentence': final String text, 'keyWords': final Map<dynamic, dynamic> keyWords} => TestSentence(
@@ -60,6 +80,9 @@ class TestSentence {
         for (final gloss in json['testGlosses'] as List? ?? const [])
           WordGloss.fromJson(gloss as Map<String, dynamic>),
       ],
+      chunks: SentenceChunk.listFrom(json['testChunks']),
+      cardText: json['exampleSentence'] as String? ?? '',
+      cardChunks: SentenceChunk.listFrom(json['exampleChunks']),
     ),
     _ => null,
   };
@@ -67,11 +90,18 @@ class TestSentence {
   /// English, then the Turkish translation in parentheses.
   final String text;
 
-  /// Important words in the sentence and what they mean.
+  /// Important words in the sentence and what they mean. Not shown any more, [glosses] took their place.
   final Map<String, String> keyWords;
 
   /// The words that can be tapped, in the order of the sentence. The word of the question is not one of them.
   final List<WordGloss> glosses;
+
+  /// The sentence in parts with their translations. Joined with spaces they give [english] again.
+  final List<SentenceChunk> chunks;
+
+  /// The ready-made sentence of the card and its parts.
+  final String cardText;
+  final List<SentenceChunk> cardChunks;
 
   String get english => text.split(' (').first.trim();
 
@@ -89,6 +119,12 @@ class TestSentences {
   static (String, WordCategory) keyOf(Word word) => (word.word.trim().toLowerCase(), word.partOfSpeech);
 
   TestSentence? operator [](Word word) => _byWord[keyOf(word)];
+
+  /// The parts of the sentence on the card, unless the user has changed that sentence.
+  List<SentenceChunk> cardChunks(Word word) {
+    final ready = this[word];
+    return ready != null && ready.cardText == word.exampleSentence ? ready.cardChunks : const [];
+  }
 
   /// The sentence of a saved question, with everything known about it now unless it was changed since.
   TestSentence? restore(Map<String, dynamic> json, Word word) {

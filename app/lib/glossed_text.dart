@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'app_scope.dart';
@@ -11,10 +13,16 @@ import 'yds_catalog.dart';
 
 /// English text whose known words can be tapped to see what they mean. Other words stay plain.
 class GlossedText extends StatelessWidget {
-  const GlossedText(this.text, {super.key, this.sentence, required this.style});
+  const GlossedText(this.text, {super.key, this.sentence, this.answer, this.range, required this.style});
 
-  /// The sentence or a part of it. The word of the question may be a blank.
+  /// The whole sentence. The word of the question may be a blank.
   final String text;
+
+  /// The word of the question once it is filled in. It cannot be tapped.
+  final String? answer;
+
+  /// The part of [text] to show.
+  final (int start, int end)? range;
 
   /// Gives the meanings, and becomes the example of a word that is added to a set.
   final TestSentence? sentence;
@@ -23,7 +31,11 @@ class GlossedText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
-    final found = WordGloss.locate(text, sentence?.glosses ?? const []);
+    final (first, last) = range ?? (0, text.length);
+    final found = WordGloss.locate(
+      answer == null ? text : QuizGenerator.coverWord(answer!, text),
+      sentence?.glosses ?? const [],
+    );
     final spans = <InlineSpan>[];
     void addPlain(int start, int end) {
       for (final (index, part) in text.substring(start, end).split(QuizGenerator.blank).indexed) {
@@ -40,20 +52,24 @@ class GlossedText extends StatelessWidget {
       }
     }
 
-    var from = 0;
-    for (final (start, end, gloss) in found) {
+    var from = first;
+    for (final (glossStart, glossEnd, gloss) in found) {
+      // A phrase may go on in the next part of the sentence.
+      final (start, end) = (max(glossStart, first), min(glossEnd, last));
+      if (start >= end) continue;
       addPlain(from, start);
       // One box per word, so a phrase can still break over two lines. It is read out once.
-      for (final (index, word) in text.substring(start, end).split(' ').indexed) {
+      final words = text.substring(start, end).trim().split(' ');
+      for (final (index, word) in words.indexed) {
         if (index > 0) spans.add(const TextSpan(text: ' '));
-        final isLast = index == gloss.text.split(' ').length - 1;
+        final isLast = index == words.length - 1;
         // Punctuation stays in the box, or it could move to the next line on its own.
         final mark = isLast ? RegExp(r'[^\sA-Za-z0-9_]*').matchAsPrefix(text, end)![0]! : '';
         spans.add(_word(context, gloss, word, mark, isRead: index == 0));
         from = end + mark.length;
       }
     }
-    addPlain(from, text.length);
+    addPlain(from, max(from, last));
     return Text.rich(TextSpan(children: spans), style: style);
   }
 
@@ -87,6 +103,50 @@ class GlossedText extends StatelessWidget {
       child: isRead
           ? Semantics(button: true, label: gloss.text, onTap: show, excludeSemantics: true, child: tappable)
           : ExcludeSemantics(child: tappable),
+    );
+  }
+}
+
+/// A sentence with its translation: part by part if the parts are known, then as a whole.
+class TranslatedSentence extends StatelessWidget {
+  const TranslatedSentence(this.text, {super.key, this.chunks = const [], this.sentence, this.answer});
+
+  /// English, then the Turkish translation in parentheses if there is one.
+  final String text;
+  final List<SentenceChunk> chunks;
+
+  /// Makes the English words tappable, except [answer].
+  final TestSentence? sentence;
+  final String? answer;
+
+  @override
+  Widget build(BuildContext context) {
+    final secondary = TextStyle(fontSize: 16, color: Palette.of(context).secondaryText);
+    final split = RegExp(r'^(.+?) \((.+)\)$', dotAll: true).firstMatch(text.trim());
+    final english = split?[1]!.trim() ?? text.trim();
+    final turkish = split?[2];
+    Widget part((int, int) range) => GlossedText(
+      english,
+      sentence: sentence,
+      answer: answer,
+      range: range,
+      style: TextStyle(fontSize: 17, height: sentence == null ? 1.35 : 1.6),
+    );
+
+    final parts = <Widget>[];
+    var from = 0;
+    for (final (index, chunk) in chunks.indexed) {
+      if (index > 0) parts.add(const SizedBox(height: 12));
+      parts.add(part((from, from + chunk.english.length)));
+      parts.add(Text(chunk.turkish, style: secondary));
+      from += chunk.english.length + 1;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (parts.isEmpty) part((0, english.length)) else ...[...parts, const Divider(height: 24)],
+        if (turkish != null) Text(turkish, style: secondary),
+      ],
     );
   }
 }

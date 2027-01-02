@@ -30,6 +30,16 @@
           {"text": "salad", "word": "salad", "meaning": "salata", "partOfSpeech": "noun"},
           {"text": "or", "word": "or", "meaning": "veya", "partOfSpeech": "conjunction"},
           {"text": "dessert", "word": "dessert", "meaning": "tatlı", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "Each guest was asked to contribute something", "tr": "Her misafirden bir şeyle katkıda bulunması istendi"},
+          {"en": "to the dinner,", "tr": "akşam yemeğine"},
+          {"en": "such as a salad or a dessert.", "tr": "salata veya tatlı gibi"}
+        ],
+        "exampleChunks": [
+          {"en": "Regular exercise and good sleep", "tr": "Düzenli egzersiz ve iyi uyku"},
+          {"en": "contribute", "tr": "katkıda bulunur"},
+          {"en": "to a longer and healthier life.", "tr": "daha uzun ve sağlıklı bir yaşama"}
         ]
       },
       {
@@ -56,6 +66,18 @@
           {"text": "buses", "word": "bus", "meaning": "otobüs", "partOfSpeech": "noun"},
           {"text": "run", "word": "run", "meaning": "sefer yapmak, çalışmak", "partOfSpeech": "verb"},
           {"text": "as usual", "word": "as usual", "meaning": "her zamanki gibi", "partOfSpeech": "adverb"}
+        ],
+        "testChunks": [
+          {"en": "The strike will affect", "tr": "Grev etkileyecek"},
+          {"en": "only train passengers;", "tr": "yalnızca tren yolcularını"},
+          {"en": "buses will run", "tr": "otobüsler çalışacak"},
+          {"en": "as usual.", "tr": "her zamanki gibi"}
+        ],
+        "exampleChunks": [
+          {"en": "Lack of sleep", "tr": "Uyku eksikliği"},
+          {"en": "can seriously affect", "tr": "ciddi biçimde etkileyebilir"},
+          {"en": "how well students remember", "tr": "öğrencilerin ne kadar iyi hatırladığını"},
+          {"en": "new information.", "tr": "yeni bilgileri"}
         ]
       },
       {
@@ -86,6 +108,16 @@
           {"text": "on", "word": "on", "meaning": "-in üzerinde", "partOfSpeech": "preposition"},
           {"text": "steep", "word": "steep", "meaning": "dik", "partOfSpeech": "adjective"},
           {"text": "road", "word": "road", "meaning": "yol", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "The driver struggled to maintain", "tr": "Sürücü korumakta zorlandı"},
+          {"en": "a speed of ninety kilometres per hour", "tr": "saatte doksan kilometrelik bir hızı"},
+          {"en": "on the steep road.", "tr": "dik yolda"}
+        ],
+        "exampleChunks": [
+          {"en": "It is difficult", "tr": "Zordur"},
+          {"en": "to maintain a healthy weight", "tr": "sağlıklı bir kiloyu korumak"},
+          {"en": "without changing your eating habits.", "tr": "yeme alışkanlıklarını değiştirmeden"}
         ]
       },
       {
@@ -117,6 +149,16 @@
           {"text": "becoming", "word": "become", "meaning": "olmak", "partOfSpeech": "verb"},
           {"text": "successful", "word": "successful", "meaning": "başarılı", "partOfSpeech": "adjective"},
           {"text": "surgeon", "word": "surgeon", "meaning": "cerrah", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "Born into a poor family,", "tr": "Yoksul bir ailede doğan"},
+          {"en": "he had to overcome great hardship", "tr": "adam büyük zorlukların üstesinden gelmek zorunda kaldı"},
+          {"en": "before becoming a successful surgeon.", "tr": "başarılı bir cerrah olmadan önce"}
+        ],
+        "exampleChunks": [
+          {"en": "With the support of her teachers,", "tr": "Öğretmenlerinin desteğiyle"},
+          {"en": "she managed to overcome", "tr": "üstesinden gelmeyi başardı"},
+          {"en": "her fear of public speaking.", "tr": "topluluk önünde konuşma korkusunun"}
         ]
       },
       {
@@ -145,6 +187,16 @@
           {"text": "all", "word": "all", "meaning": "tüm, bütün", "partOfSpeech": "adjective"},
           {"text": "details", "word": "detail", "meaning": "ayrıntı, bilgi", "partOfSpeech": "noun"},
           {"text": "correct", "word": "correct", "meaning": "doğru", "partOfSpeech": "adjective"}
+        ],
+        "testChunks": [
+          {"en": "Please check the form twice", "tr": "Lütfen formu iki kez kontrol edin"},
+          {"en": "to ensure", "tr": "emin olmak için"},
+          {"en": "that all the details are correct.", "tr": "tüm bilgilerin doğru olduğundan"}
+        ],
+        "exampleChunks": [
+          {"en": "Pilots go through a long checklist", "tr": "Pilotlar uzun bir kontrol listesini gözden geçirir"},
+          {"en": "to ensure", "tr": "emin olmak için"},
+          {"en": "that the aircraft is safe to fly.", "tr": "uçağın uçuşa uygun olduğundan"}
         ]
       },
       {
@@ -175,6 +227,17 @@
           {"text": "people", "word": "people", "meaning": "insanlar", "partOfSpeech": "noun"},
           {"text": "in", "word": "in", "meaning": "-de, içinde", "partOfSpeech": "preposition"},
           {"text": "crowd", "word": "crowd", "meaning": "kalabalık", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "Without an exact count,", "tr": "Kesin bir sayım olmadan"},
+          {"en": "the organizers can only estimate", "tr": "düzenleyiciler ancak tahmin edebilir"},
+          {"en": "the number of people", "tr": "insan sayısını"},
+          {"en": "in the crowd.", "tr": "kalabalıktaki"}
+        ],
+        "exampleChunks": [
+          {"en": "Experts estimate", "tr": "Uzmanlar tahmin ediyor"},
+          {"en": "that the new bridge will cost", "tr": "yeni köprünün mal olacağını"},
+          {"en": "about two million dollars.", "tr": "yaklaşık iki milyon dolara"}
         ]
       },
       {
@@ -205,6 +268,16 @@
           {"text": "must", "word": "must", "meaning": "-meli, -malı", "partOfSpeech": "verb"},
           {"text": "always", "word": "always", "meaning": "her zaman", "partOfSpeech": "adverb"},
           {"text": "prepared", "word": "prepared", "meaning": "hazırlıklı", "partOfSpeech": "adjective"}
+        ],
+        "testChunks": [
+          {"en": "Earthquakes occur without warning,", "tr": "Depremler uyarı vermeden meydana gelir"},
+          {"en": "so people in this region", "tr": "bu yüzden bu bölgedeki insanlar"},
+          {"en": "must always be prepared.", "tr": "her zaman hazırlıklı olmalıdır"}
+        ],
+        "exampleChunks": [
+          {"en": "Most household accidents", "tr": "Ev kazalarının çoğu"},
+          {"en": "occur in the kitchen,", "tr": "mutfakta meydana gelir"},
+          {"en": "often while people are cooking.", "tr": "genellikle insanlar yemek yaparken"}
         ]
       },
       {
@@ -232,6 +305,17 @@
           {"text": "to", "word": "to", "meaning": "-e, -a", "partOfSpeech": "preposition"},
           {"text": "library", "word": "library", "meaning": "kütüphane", "partOfSpeech": "noun"},
           {"text": "at any hour", "word": "at any hour", "meaning": "günün her saatinde", "partOfSpeech": "adverb"}
+        ],
+        "testChunks": [
+          {"en": "Students who live in the dormitory", "tr": "Yurtta kalan öğrencilerin"},
+          {"en": "have free access", "tr": "ücretsiz erişimi var"},
+          {"en": "to the library", "tr": "kütüphaneye"},
+          {"en": "at any hour.", "tr": "her saatte"}
+        ],
+        "exampleChunks": [
+          {"en": "Many villages in the region", "tr": "Bölgedeki birçok köyün"},
+          {"en": "still have no access", "tr": "hâlâ erişimi yok"},
+          {"en": "to clean drinking water.", "tr": "temiz içme suyuna"}
         ]
       },
       {
@@ -259,6 +343,17 @@
           {"text": "may", "word": "may", "meaning": "-ebilir, olabilir", "partOfSpeech": "verb"},
           {"text": "lower", "word": "lower", "meaning": "düşürmek", "partOfSpeech": "verb"},
           {"text": "cholesterol", "word": "cholesterol", "meaning": "kolesterol", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "One health benefit", "tr": "Sağlığa bir yararı"},
+          {"en": "of green tea", "tr": "yeşil çayın"},
+          {"en": "is that it may lower cholesterol.", "tr": "kolesterolü düşürebilmesidir"}
+        ],
+        "exampleChunks": [
+          {"en": "One major benefit", "tr": "Büyük bir yararı"},
+          {"en": "of working from home", "tr": "evden çalışmanın"},
+          {"en": "is that people no longer waste time", "tr": "insanların artık vakit kaybetmemesidir"},
+          {"en": "in traffic.", "tr": "trafikte"}
         ]
       },
       {
@@ -287,6 +382,16 @@
           {"text": "climbed", "word": "climb", "meaning": "tırmanmak", "partOfSpeech": "verb"},
           {"text": "over", "word": "over", "meaning": "üzerinden", "partOfSpeech": "preposition"},
           {"text": "wall", "word": "wall", "meaning": "duvar", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "Footprints in the garden", "tr": "Bahçedeki ayak izleri"},
+          {"en": "were clear evidence", "tr": "açık kanıtıydı"},
+          {"en": "that someone had climbed over the wall.", "tr": "birinin duvardan atladığının"}
+        ],
+        "exampleChunks": [
+          {"en": "The police could not find enough evidence", "tr": "Polis yeterli delil bulamadı"},
+          {"en": "to prove", "tr": "kanıtlayacak"},
+          {"en": "that the man was guilty.", "tr": "adamın suçlu olduğunu"}
         ]
       },
       {
@@ -312,6 +417,16 @@
           {"text": "too many", "word": "too many", "meaning": "çok fazla", "partOfSpeech": "adjective"},
           {"text": "programs", "word": "program", "meaning": "program", "partOfSpeech": "noun"},
           {"text": "open", "word": "open", "meaning": "açık", "partOfSpeech": "adjective"}
+        ],
+        "testChunks": [
+          {"en": "Old computers have a tendency", "tr": "Eski bilgisayarların eğilimi vardır"},
+          {"en": "to slow down", "tr": "yavaşlama"},
+          {"en": "when too many programs are open.", "tr": "çok fazla program açıkken"}
+        ],
+        "exampleChunks": [
+          {"en": "He has a tendency", "tr": "Eğilimi vardır"},
+          {"en": "to interrupt people", "tr": "insanların sözünü kesme"},
+          {"en": "when he gets excited.", "tr": "heyecanlandığında"}
         ]
       },
       {
@@ -343,6 +458,16 @@
           {"text": "of", "word": "of", "meaning": "-in, -ın", "partOfSpeech": "preposition"},
           {"text": "them", "word": "them", "meaning": "onları, onlara", "partOfSpeech": "pronoun"},
           {"text": "made an offer", "word": "make an offer", "meaning": "teklif vermek", "partOfSpeech": "verb"}
+        ],
+        "testChunks": [
+          {"en": "The estate agent showed the empty flat", "tr": "Emlakçı boş daireyi gösterdi"},
+          {"en": "to three potential buyers,", "tr": "üç olası alıcıya"},
+          {"en": "but none of them made an offer.", "tr": "ama hiçbiri teklif vermedi"}
+        ],
+        "exampleChunks": [
+          {"en": "Before signing the contract,", "tr": "Sözleşmeyi imzalamadan önce"},
+          {"en": "the lawyers warned the company", "tr": "avukatlar şirketi uyardı"},
+          {"en": "about potential risks.", "tr": "olası riskler konusunda"}
         ]
       },
       {
@@ -371,6 +496,16 @@
           {"text": "entered", "word": "enter", "meaning": "girmek", "partOfSpeech": "verb"},
           {"text": "room", "word": "room", "meaning": "oda", "partOfSpeech": "noun"},
           {"text": "all night", "word": "all night", "meaning": "bütün gece", "partOfSpeech": "adverb"}
+        ],
+        "testChunks": [
+          {"en": "This spray is so effective", "tr": "Bu sprey o kadar etkili ki"},
+          {"en": "that not a single mosquito entered the room", "tr": "odaya tek bir sivrisinek bile girmedi"},
+          {"en": "all night.", "tr": "bütün gece"}
+        ],
+        "exampleChunks": [
+          {"en": "The new vaccine is highly effective", "tr": "Yeni aşı son derece etkilidir"},
+          {"en": "against the virus", "tr": "virüse karşı"},
+          {"en": "and has very few side effects.", "tr": "ve çok az yan etkisi vardır"}
         ]
       },
       {
@@ -400,6 +535,16 @@
           {"text": "and", "word": "and", "meaning": "ve", "partOfSpeech": "conjunction"},
           {"text": "bus", "word": "bus", "meaning": "otobüs", "partOfSpeech": "noun"},
           {"text": "arrived", "word": "arrive", "meaning": "varmak, gelmek", "partOfSpeech": "verb"}
+        ],
+        "testChunks": [
+          {"en": "We waited at the stop", "tr": "Durakta bekledik"},
+          {"en": "for over two hours,", "tr": "iki saatten fazla"},
+          {"en": "and the bus eventually arrived.", "tr": "ve otobüs sonunda geldi"}
+        ],
+        "exampleChunks": [
+          {"en": "After years of failed experiments,", "tr": "Yıllar süren başarısız deneylerin ardından"},
+          {"en": "the team", "tr": "ekip"},
+          {"en": "eventually found a solution.", "tr": "sonunda bir çözüm buldu"}
         ]
       },
       {
@@ -428,6 +573,16 @@
           {"text": "to find", "word": "find", "meaning": "bulmak", "partOfSpeech": "verb"},
           {"text": "quiet", "word": "quiet", "meaning": "sakin, sessiz", "partOfSpeech": "adjective"},
           {"text": "beach", "word": "beach", "meaning": "plaj", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "With every passing year,", "tr": "Her geçen yıl"},
+          {"en": "it is becoming increasingly difficult", "tr": "giderek daha zor oluyor"},
+          {"en": "to find a quiet beach.", "tr": "sakin bir plaj bulmak"}
+        ],
+        "exampleChunks": [
+          {"en": "As fuel prices rise,", "tr": "Yakıt fiyatları yükseldikçe"},
+          {"en": "electric cars", "tr": "elektrikli arabalar"},
+          {"en": "are becoming increasingly popular.", "tr": "giderek daha popüler hâle geliyor"}
         ]
       },
       {
@@ -457,6 +612,19 @@
           {"text": "of", "word": "of", "meaning": "-in, -ın", "partOfSpeech": "preposition"},
           {"text": "whole", "word": "whole", "meaning": "koca, bütün", "partOfSpeech": "adjective"},
           {"text": "building", "word": "building", "meaning": "bina", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "Even a small mistake", "tr": "Küçük bir hata bile"},
+          {"en": "in the calculations", "tr": "hesaplamalardaki"},
+          {"en": "can lead to", "tr": "yol açabilir"},
+          {"en": "the collapse of a whole building.", "tr": "koca bir binanın çökmesine"}
+        ],
+        "exampleChunks": [
+          {"en": "Heavy rain", "tr": "Şiddetli yağmur"},
+          {"en": "in the mountains", "tr": "dağlardaki"},
+          {"en": "can lead to", "tr": "yol açabilir"},
+          {"en": "sudden floods", "tr": "ani sellere"},
+          {"en": "in the valley.", "tr": "vadide"}
         ]
       },
       {
@@ -480,6 +648,17 @@
           {"text": "picnic", "word": "picnic", "meaning": "piknik", "partOfSpeech": "noun"},
           {"text": "weather", "word": "weather", "meaning": "hava durumu", "partOfSpeech": "noun"},
           {"text": "tomorrow", "word": "tomorrow", "meaning": "yarın", "partOfSpeech": "adverb"}
+        ],
+        "testChunks": [
+          {"en": "Whether we have the picnic", "tr": "Pikniği yapıp yapmayacağımız"},
+          {"en": "will depend on", "tr": "bağlı olacak"},
+          {"en": "the weather tomorrow.", "tr": "yarınki havaya"}
+        ],
+        "exampleChunks": [
+          {"en": "The price", "tr": "Fiyatı"},
+          {"en": "of a plane ticket", "tr": "bir uçak biletinin"},
+          {"en": "often depends on", "tr": "çoğu zaman bağlıdır"},
+          {"en": "how early you book it.", "tr": "ne kadar erken aldığınıza"}
         ]
       },
       {
@@ -504,6 +683,16 @@
           {"text": "operation", "word": "operation", "meaning": "ameliyat", "partOfSpeech": "noun"},
           {"text": "by the light of", "word": "by the light of", "meaning": "-in ışığında", "partOfSpeech": "preposition"},
           {"text": "torch", "word": "torch", "meaning": "el feneri", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "The surgeon had to carry out the operation", "tr": "Cerrah ameliyatı gerçekleştirmek zorunda kaldı"},
+          {"en": "by the light of a torch.", "tr": "bir el fenerinin ışığında"}
+        ],
+        "exampleChunks": [
+          {"en": "The university will carry out a survey", "tr": "Üniversite bir anket yapacak"},
+          {"en": "to learn", "tr": "öğrenmek için"},
+          {"en": "what students think", "tr": "öğrencilerin ne düşündüğünü"},
+          {"en": "about online courses.", "tr": "çevrim içi dersler hakkında"}
         ]
       },
       {
@@ -532,6 +721,16 @@
           {"text": "water", "word": "water", "meaning": "su", "partOfSpeech": "noun"},
           {"text": "and", "word": "and", "meaning": "ve", "partOfSpeech": "conjunction"},
           {"text": "sunlight", "word": "sunlight", "meaning": "güneş ışığı", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "Most plants soon die", "tr": "Çoğu bitki kısa sürede ölür"},
+          {"en": "unless they get", "tr": "almazsa"},
+          {"en": "enough water and sunlight.", "tr": "yeterince su ve güneş ışığı"}
+        ],
+        "exampleChunks": [
+          {"en": "You will not improve your pronunciation", "tr": "Telaffuzunu geliştiremezsin"},
+          {"en": "unless you practise speaking", "tr": "konuşma pratiği yapmazsan"},
+          {"en": "regularly.", "tr": "düzenli olarak"}
         ]
       },
       {
@@ -558,6 +757,16 @@
           {"text": "scored", "word": "score", "meaning": "(gol, sayı) atmak", "partOfSpeech": "verb"},
           {"text": "most", "word": "most", "meaning": "en çok", "partOfSpeech": "adjective"},
           {"text": "goals", "word": "goal", "meaning": "gol", "partOfSpeech": "noun"}
+        ],
+        "testChunks": [
+          {"en": "Despite being the youngest player", "tr": "En genç oyuncusu olmasına rağmen"},
+          {"en": "in the team,", "tr": "takımın"},
+          {"en": "she scored the most goals.", "tr": "en çok golü o attı"}
+        ],
+        "exampleChunks": [
+          {"en": "Despite studying hard", "tr": "Sıkı çalışmasına rağmen"},
+          {"en": "for weeks,", "tr": "haftalarca"},
+          {"en": "he could not pass the driving test.", "tr": "ehliyet sınavını geçemedi"}
         ]
       }
     ]

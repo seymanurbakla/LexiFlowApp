@@ -75,8 +75,11 @@ void main() {
         sentence.glosses,
         reason: '${w.word}: all are in the sentence, in order',
       );
-      // The same places with the answer filled in.
-      expect(WordGloss.locate(sentence.english, sentence.glosses), hasLength(found.length));
+      // The same words with the answer filled in.
+      final answered = WordGloss.locate(QuizGenerator.coverWord(w.word, sentence.english), sentence.glosses);
+      final shift = sentence.english.length - prompt.length;
+      final blank = prompt.indexOf(QuizGenerator.blank);
+      expect(answered.map((f) => f.$1), found.map((f) => f.$1 < blank ? f.$1 : f.$1 + shift), reason: w.word);
       for (final gloss in sentence.glosses) {
         expect(gloss.word.toLowerCase(), isNot(w.word), reason: w.word);
         expect(gloss.meaning.trim(), isNotEmpty, reason: '${w.word}: ${gloss.text}');
@@ -89,6 +92,21 @@ void main() {
           reason: '${w.word}: "${token[0]}" has no meaning',
         );
       }
+    }
+  });
+
+  test('the parts of a sentence give the sentence again', () {
+    for (final w in catalog.first.words) {
+      final sentence = sentences[w]!;
+      for (final (chunks, english) in [
+        (sentence.chunks, sentence.english),
+        (sentences.cardChunks(w), w.englishSentence),
+      ]) {
+        expect(chunks.map((c) => c.english).join(' '), english, reason: w.word);
+        expect(chunks.length, inInclusiveRange(2, 5), reason: w.word);
+        expect(chunks.map((c) => c.turkish.trim()), everyElement(isNotEmpty), reason: w.word);
+      }
+      expect(sentences.cardChunks(w.copyWith(exampleSentence: 'My own sentence.')), isEmpty);
     }
   });
 
