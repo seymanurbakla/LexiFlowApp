@@ -317,6 +317,34 @@ void main() {
     expect(session.questions, hasLength(3));
   });
 
+  test('looking back changes nothing, and continuing goes to the first open question', () {
+    final session = QuizSession(pool: words, mode: QuizMode.cloze);
+    session.previous();
+    expect(session.index, 0);
+    final wrong = session.question.options.firstWhere((o) => o != session.question.correctAnswer);
+    session
+      ..answer(wrong)
+      ..next();
+    for (var i = 0; i < 2; i++) {
+      session
+        ..answer(session.question.correctAnswer)
+        ..next();
+    }
+    final before = '${session.toJson()}';
+    session
+      ..previous()
+      ..previous()
+      ..previous();
+    expect((session.index, session.selected, session.isCorrect), (0, wrong, false));
+    expect(session.answer(session.question.correctAnswer), isNull);
+    expect((session.score, session.wrongWords.length, '${session.toJson()}'), (2, 1, before));
+    session.next();
+    expect((session.index, session.isAnswered), (3, false));
+    // An open question cannot be skipped.
+    session.next();
+    expect(session.index, 3);
+  });
+
   group('an open test', () {
     Future<OpenTest> openTest([Map<String, Object> saved = const {}]) async {
       SharedPreferences.setMockInitialValues(saved);
