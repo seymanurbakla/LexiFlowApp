@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../app_scope.dart';
+import '../glossed_text.dart';
 import '../quiz_generator.dart';
 import '../quiz_session.dart';
 import '../settings.dart';
@@ -149,7 +150,21 @@ class _QuizScreenState extends State<QuizScreen> {
           borderRadius: BorderRadius.circular(4),
         ),
         const SizedBox(height: 16),
-        Section(padded: true, children: [_prompt(question.prompt, p)]),
+        Section(
+          padded: true,
+          children: [
+            GlossedText(
+              question.prompt,
+              sentence: question.sentence,
+              // Lines far enough apart to tap a word.
+              style: TextStyle(
+                fontSize: 20,
+                height: question.sentence == null ? 1.35 : 1.8,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
         for (final (index, option) in question.options.indexed)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -169,26 +184,6 @@ class _QuizScreenState extends State<QuizScreen> {
           ),
         if (_session.isAnswered) _explanation(question, p),
       ],
-    );
-  }
-
-  Widget _prompt(String text, Palette p) {
-    final parts = text.split(QuizGenerator.blank);
-    return Text.rich(
-      TextSpan(
-        children: [
-          for (final (index, part) in parts.indexed) ...[
-            if (index > 0)
-              TextSpan(
-                text: QuizGenerator.blank,
-                semanticsLabel: L('boşluk', 'blank'),
-                style: TextStyle(color: p.onPrimarySoft, fontWeight: FontWeight.w800),
-              ),
-            TextSpan(text: part),
-          ],
-        ],
-      ),
-      style: const TextStyle(fontSize: 20, height: 1.35, fontWeight: FontWeight.w600),
     );
   }
 

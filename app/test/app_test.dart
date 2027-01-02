@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexiflow/app_scope.dart';
+import 'package:lexiflow/glossed_text.dart';
 import 'package:lexiflow/main.dart';
 import 'package:lexiflow/models.dart';
 import 'package:lexiflow/open_test.dart';
@@ -12,6 +13,7 @@ import 'package:lexiflow/speech.dart';
 import 'package:lexiflow/stats.dart';
 import 'package:lexiflow/storage.dart';
 import 'package:lexiflow/study_set_store.dart';
+import 'package:lexiflow/test_sentence.dart';
 import 'package:lexiflow/widgets.dart';
 import 'package:lexiflow/yds_catalog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -584,8 +586,8 @@ void main() {
     );
     await tap(tester, 'Testi Başlat');
     expect(
-      find.text('Most plants soon die boşluk they get enough water and sunlight.', findRichText: true),
-      findsOneWidget,
+      tester.widget<GlossedText>(find.byType(GlossedText)).text,
+      'Most plants soon die ________ they get enough water and sunlight.',
     );
     expect(find.text('Cümledeki önemli kelimeler', skipOffstage: false), findsNothing);
     await tester.scrollUntilVisible(
@@ -606,6 +608,207 @@ void main() {
       expect(find.text(text, findRichText: true, skipOffstage: false), findsOneWidget, reason: text);
     }
     expect(find.text(word.exampleSentence, skipOffstage: false), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  /// Starts a fill-in-the-blank test with one ready-made word from the first set.
+  Future<Word> startWith(WidgetTester tester, String name, {Size? size, double textScale = 1}) async {
+    final word = parseYdsCatalog(ydsWords).first.words.firstWhere((w) => w.word == name).asNew();
+    await start(
+      tester,
+      sets: [
+        StudySet(title: 'Set', cards: [word]),
+      ],
+      size: size ?? const Size(390, 844),
+      textScale: textScale,
+    );
+    await tap(tester, 'Test');
+    await tester.scrollUntilVisible(
+      find.text('Testi Başlat'),
+      100,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    await tap(tester, 'Testi Başlat');
+    return word;
+  }
+
+  Finder glossed(String text) => find.descendant(
+    of: find.byType(GlossedText),
+    matching: find.byWidgetPredicate((w) => w is Text && w.textSpan?.toPlainText().startsWith(text) == true),
+  );
+
+  Future<void> tapWord(WidgetTester tester, String text) async {
+    await tester.tap(glossed(text).last);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> closePanel(WidgetTester tester) async {
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a word in the sentence shows its meaning without giving the answer away', (tester) async {
+    final word = await startWith(tester, 'affect');
+    final before = openTest.restore(store.allWords);
+    await tapWord(tester, 'strike');
+    final panel = find.byType(BottomSheet);
+    for (final text in ['strike', 'İsim', 'grev', 'Sete ekle']) {
+      expect(
+        find.descendant(of: panel, matching: find.text(text)),
+        findsOneWidget,
+        reason: text,
+      );
+    }
+    for (final secret in ['etkilemek', 'Grev', 'çalışacak']) {
+      expect(find.textContaining(secret, findRichText: true, skipOffstage: false), findsNothing);
+    }
+    // The answer is only there as one of the four options.
+    expect(find.text('affect'), findsOneWidget);
+    await closePanel(tester);
+    // Both words of a phrase open the whole phrase.
+    for (final part in ['as', 'usual']) {
+      await tapWord(tester, part);
+      expect(find.text('as usual'), findsOneWidget);
+      expect(find.text('her zamanki gibi'), findsOneWidget);
+      await closePanel(tester);
+    }
+    expect(before, isNull);
+    expect(openTest.restore(store.allWords), isNull, reason: 'looking is not an answer');
+    expect(store.allWords.single.toJson(), word.toJson());
+    await tap(tester, 'affect');
+    await tester.drag(find.byType(PageList), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    await tapWord(tester, 'strike');
+    expect(find.text('grev'), findsOneWidget);
+    await closePanel(tester);
+    expect(find.text('Skor: 1'), findsOneWidget);
+  });
+
+  testWidgets('tapped words are buttons for a screen reader', (tester) async {
+    final handle = tester.ensureSemantics();
+    await startWith(tester, 'affect');
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('strike')),
+      isSemantics(label: 'strike', isButton: true, hasTapAction: true),
+    );
+    expect(find.bySemanticsLabel('as usual'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('a tapped word joins a set once and stays there', (tester) async {
+    await startWith(tester, 'affect');
+    await tapWord(tester, 'passengers');
+    await tap(tester, 'Sete ekle');
+    await tap(tester, 'Yeni set: Testten eklediklerim');
+    expect(find.text('Setinde var'), findsOneWidget);
+    expect(find.text('Sete ekle'), findsNothing);
+    await tap(tester, 'Setinde var');
+    await closePanel(tester);
+    // The test goes on as it was.
+    expect(find.text('Soru 1 / 1'), findsOneWidget);
+    await tapWord(tester, 'strike');
+    await tap(tester, 'Sete ekle');
+    expect(find.text('Yeni set: Testten eklediklerim'), findsNothing);
+    await tap(tester, 'Testten eklediklerim');
+    await start(tester, reopen: true);
+    final added = store.sets.last;
+    expect(added.title, 'Testten eklediklerim');
+    expect(added.cards.map((w) => w.word), ['passenger', 'strike']);
+    final passenger = added.cards.first;
+    expect((passenger.meaning, passenger.partOfSpeech), ('yolcu', WordCategory.noun));
+    expect(passenger.exampleSentence, startsWith('The strike will affect only train passengers;'));
+    expect(passenger.isStudied, isFalse);
+  });
+
+  testWidgets('a ready-made word is added with everything known about it', (tester) async {
+    final catalog = parseYdsCatalog(ydsWords);
+    final ready = catalog[1].words.firstWhere((w) => w.word == 'cope with');
+    final asked = catalog.first.words.first.asNew();
+    final sentence = TestSentence(
+      text: 'We contribute and cope with it. (Katkıda bulunur ve bununla başa çıkarız.)',
+      keyWords: const {},
+      glosses: [
+        for (final type in [WordCategory.phrasalVerb, WordCategory.noun])
+          WordGloss(
+            text: type == WordCategory.noun ? 'it' : 'cope with',
+            word: 'cope with',
+            meaning: 'uğraşmak',
+            partOfSpeech: type,
+          ),
+      ],
+    );
+    await start(
+      tester,
+      sets: [
+        StudySet(title: 'Set', cards: [asked]),
+      ],
+    );
+    Future<void> show() async {
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) => Scaffold(
+                body: GlossedText(sentence.english, sentence: sentence, style: const TextStyle(fontSize: 20)),
+              ),
+            ),
+          );
+      await tester.pumpAndSettle();
+    }
+
+    await show();
+    await tapWord(tester, 'cope');
+    await tap(tester, 'Sete ekle');
+    await tap(tester, 'Set');
+    final added = store.allWords.last;
+    expect(
+      added.toJson()
+        ..remove('id')
+        ..remove('nextReviewDate'),
+      ready.toJson()
+        ..remove('id')
+        ..remove('nextReviewDate'),
+    );
+    // In another role the ready-made record would not fit.
+    store.deleteSet(store.sets.single.id);
+    await closePanel(tester);
+    await tapWord(tester, 'it');
+    await tap(tester, 'Sete ekle');
+    await tap(tester, 'Yeni set: Testten eklediklerim');
+    expect(
+      (store.allWords.single.meaning, store.allWords.single.exampleSentence),
+      ('uğraşmak', sentence.text),
+    );
+  });
+
+  testWidgets('words without a known meaning stay plain text', (tester) async {
+    await start(
+      tester,
+      sets: [
+        StudySet(
+          title: 'Set',
+          cards: [
+            Word(
+              word: 'umbrella',
+              meaning: 'şemsiye',
+              exampleSentence: 'She forgot her umbrella on the train. (Şemsiyesini trende unuttu.)',
+            ),
+          ],
+        ),
+      ],
+    );
+    await tap(tester, 'Test');
+    await tap(tester, 'Testi Başlat');
+    expect(find.text('She forgot her boşluk on the train.', findRichText: true), findsOneWidget);
+    expect(glossed('train'), findsNothing);
+  });
+
+  testWidgets('the sentence and the panel fit a small phone with large text', (tester) async {
+    await startWith(tester, 'affect', size: const Size(320, 568), textScale: 1.6);
+    await tester.ensureVisible(glossed('passengers'));
+    await tester.pumpAndSettle();
+    await tapWord(tester, 'passengers');
+    expect(find.text('yolcu'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

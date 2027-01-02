@@ -107,7 +107,7 @@ class QuizSession {
         options: (saved['options'] as List).cast<String>().toList(),
         correctAnswer: saved['correctAnswer'] as String,
         optionNotes: (saved['optionNotes'] as Map).cast<String, String>(),
-        sentence: TestSentence.fromJson(saved),
+        sentence: sentences.restore(saved, word),
       );
       session.questions.add(question);
       if (saved['answer'] case final String answer) {
