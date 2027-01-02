@@ -5,7 +5,12 @@ import 'test_sentence.dart';
 enum QuizMode {
   cloze,
   synonym,
+
+  /// Asked only when a word has no sentence or synonyms. Older unfinished tests may have it as their type.
   meaning;
+
+  /// The types to choose from when a test starts.
+  static const choices = [cloze, synonym];
 
   String get title => switch (this) {
     cloze => L('Boşluk Doldurma', 'Cloze Test'),
@@ -87,9 +92,9 @@ abstract final class QuizGenerator {
       }
     }
     return switch (mode) {
-      QuizMode.cloze => _cloze(word, pool, close, sentence) ?? _meaning(word, pool),
-      QuizMode.synonym => _synonym(word, pool, close) ?? _meaning(word, pool),
-      QuizMode.meaning => _meaning(word, pool),
+      QuizMode.cloze => _cloze(word, pool, close, sentence) ?? _meaning(word, pool, close),
+      QuizMode.synonym => _synonym(word, pool, close) ?? _meaning(word, pool, close),
+      QuizMode.meaning => _meaning(word, pool, close),
     };
   }
 
@@ -98,22 +103,12 @@ abstract final class QuizGenerator {
     final masked = maskWord(word.word, sentence?.english ?? word.englishSentence);
     // Words without a test sentence use the one on the card.
     if (masked == null) return sentence == null ? null : _cloze(word, pool, close, null);
-    // Every option is lowercase, so capital letters do not give the answer away.
-    final answer = word.word.trim().toLowerCase();
-    String lower(Word w) => w.word.trim().toLowerCase();
     return _question(
       word,
       QuizMode.cloze,
       masked,
-      (answer, word.meaning),
-      [
-        [
-          for (final w in pool)
-            if (w.partOfSpeech == word.partOfSpeech) (lower(w), w.meaning),
-        ],
-        _fallbackOptions(word),
-        [for (final w in pool) (lower(w), w.meaning)],
-      ],
+      (word.word.trim().toLowerCase(), word.meaning),
+      _wordOptions(word, pool),
       forbidden: close,
       sentence: sentence,
     );
@@ -141,20 +136,48 @@ abstract final class QuizGenerator {
     );
   }
 
-  /// The options are meanings here, so their notes are the English words.
-  static QuizQuestion _meaning(Word word, List<Word> pool) => _question(
-    word,
-    QuizMode.meaning,
-    L(
-      '"${word.word}" kelimesinin Türkçe karşılığı aşağıdakilerden hangisidir?',
-      'What is the meaning of "${word.word}"?',
-    ),
-    (word.meaning, word.word),
-    [
-      [for (final w in pool) (w.meaning, w.word)],
-      [for (final meaning in _fallbackMeanings) (meaning, '')],
-    ],
-  );
+  /// Gives the Turkish meaning and asks for the English word, the other way around than the cards.
+  static QuizQuestion _meaning(Word word, List<Word> pool, Set<String> close) {
+    final senses = _senses(word.meaning);
+    return _question(
+      word,
+      QuizMode.meaning,
+      L(
+        'Türkçe anlamı "${word.meaning}" olan kelime aşağıdakilerden hangisidir?',
+        'Which word means "${word.meaning}"?',
+      ),
+      (word.word.trim().toLowerCase(), word.meaning),
+      [
+        // A word with the same Turkish meaning would also be right.
+        for (final source in _wordOptions(word, pool))
+          [
+            for (final option in source)
+              if (_senses(option.$2).intersection(senses).isEmpty) option,
+          ],
+      ],
+      forbidden: close,
+    );
+  }
+
+  /// The separate meanings in "sürdürmek, korumak".
+  static Set<String> _senses(String meaning) => {
+    for (final part in meaning.toLowerCase().split(RegExp('[,;]')))
+      if (part.trim().isNotEmpty) part.trim(),
+  };
+
+  /// Other words to choose from, the ones of the same type first. All lowercase, so capital letters do not
+  /// give the answer away.
+  static List<List<_Option>> _wordOptions(Word word, List<Word> pool) {
+    _Option option(Word w) => (w.word.trim().toLowerCase(), w.meaning);
+    return [
+      [
+        for (final w in pool)
+          if (w.partOfSpeech == word.partOfSpeech) option(w),
+      ],
+      _fallbackOptions(word),
+      pool.map(option).toList(),
+    ];
+  }
 
   static List<_Option> _fallbackOptions(Word word) => [
     for (final entry in _fallbackWords[word.partOfSpeech]!.entries) (entry.key, entry.value),
@@ -319,15 +342,4 @@ abstract final class QuizGenerator {
       'owing to': '-den dolayı, nedeniyle',
     },
   };
-
-  static const _fallbackMeanings = [
-    'Göz ardı etmek, ihmal etmek',
-    'Kapsamlı bir şekilde incelemek',
-    'Önemli ölçüde katkıda bulunmak',
-    'Beklenmedik sonuçlara yol açmak',
-    'Karşılıklı mutabakat sağlamak',
-    'Kalıcı etkiler bırakmak',
-    'Belirsizliği ortadan kaldırmak',
-    'Geçici olarak askıya almak',
-  ];
 }

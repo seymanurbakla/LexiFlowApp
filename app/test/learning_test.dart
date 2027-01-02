@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexiflow/flashcard_session.dart';
 import 'package:lexiflow/models.dart';
@@ -169,16 +171,11 @@ void main() {
       for (final pool in [words, words.take(1).toList()]) {
         for (final mode in QuizMode.values) {
           for (final q in QuizGenerator.generate(pool, mode: mode)) {
-            // The made-up meanings that fill up a small meaning test have no English word.
-            final explained = q.mode == QuizMode.meaning && pool.length == 1 ? [q.correctAnswer] : q.options;
-            expect(q.optionNotes.keys, unorderedEquals(explained), reason: '${q.word.word} ${mode.name}');
-            expect(q.optionNotes[q.correctAnswer], q.mode == QuizMode.meaning ? q.word.word : q.word.meaning);
+            expect(q.optionNotes.keys, unorderedEquals(q.options), reason: '${q.word.word} ${mode.name}');
+            expect(q.optionNotes[q.correctAnswer], q.word.meaning);
             for (final w in pool) {
-              if (q.mode == QuizMode.cloze && q.options.contains(w.word.toLowerCase())) {
+              if (q.mode != QuizMode.synonym && q.options.contains(w.word.toLowerCase())) {
                 expect(q.optionNotes[w.word.toLowerCase()], w.meaning);
-              }
-              if (q.mode == QuizMode.meaning && q.options.contains(w.meaning)) {
-                expect(q.optionNotes[w.meaning], w.word);
               }
             }
           }
@@ -288,10 +285,30 @@ void main() {
       expect(QuizGenerator.maskWord('Rule out', 'He called.'), isNull);
     });
 
-    test('a word without a sentence or synonyms is asked by its meaning', () {
-      final word = Word(word: 'plain', meaning: 'sade');
+    test('a word without a sentence or synonyms is asked from Turkish to English', () {
+      final word = Word(word: 'Plain', meaning: 'sade, düz', partOfSpeech: WordCategory.adjective);
+      final pool = [
+        word,
+        // Also right, although no synonym links them.
+        Word(word: 'simple', meaning: 'Basit; sade', partOfSpeech: WordCategory.adjective),
+        for (final name in ['loud', 'late', 'wide', 'deep'])
+          Word(word: name, meaning: '$name-tr', partOfSpeech: WordCategory.adjective),
+      ];
       for (final mode in QuizMode.values) {
-        expect(QuizGenerator.generate([word], mode: mode).single.mode, QuizMode.meaning);
+        for (var run = 0; run < 30; run++) {
+          for (final others in [
+            pool,
+            [word],
+          ]) {
+            final q = QuizGenerator.generate([word], mode: mode, distractorPool: others).single;
+            expect((q.mode, q.correctAnswer), (QuizMode.meaning, 'plain'));
+            expect(q.prompt, contains('"sade, düz"'));
+            expect(q.prompt.toLowerCase(), isNot(contains('plain')));
+            expect(q.options.toSet(), hasLength(4));
+            expect(q.options.where((o) => o == 'plain'), hasLength(1));
+            expect(q.options, isNot(contains('simple')));
+          }
+        }
       }
     });
   });
@@ -419,6 +436,36 @@ void main() {
       expect(saved.restore(without(asked.toSet())), isNull);
       saved.clear();
       expect(saved.restore(words), isNull);
+    });
+
+    test('a meaning test saved before the type was removed can be continued', () async {
+      final [first, second, ...] = words;
+      Map<String, Object> question(Word word) => {
+        'word': word.id,
+        'mode': 'meaning',
+        'prompt': '"${word.word}" kelimesinin Türkçe karşılığı aşağıdakilerden hangisidir?',
+        'options': ['a', word.meaning, 'b', 'c'],
+        'correctAnswer': word.meaning,
+        'optionNotes': {word.meaning: word.word},
+      };
+      final saved = await openTest({
+        OpenTest.key: jsonEncode({
+          'mode': 'meaning',
+          'pool': [first.id, second.id],
+          'questions': [
+            {...question(first), 'answer': first.meaning},
+            question(second),
+          ],
+        }),
+      });
+      final session = saved.restore(words)!;
+      expect((session.mode, session.index, session.score), (QuizMode.meaning, 1, 1));
+      session
+        ..answer(second.meaning)
+        ..next();
+      expect((session.isFinished, session.score), (true, 2));
+      session.restart();
+      expect(session.question.prompt, contains(session.question.word.meaning));
     });
 
     test('unreadable data counts as no test', () async {

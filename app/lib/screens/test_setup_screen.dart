@@ -104,7 +104,7 @@ class _TestSetupScreenState extends State<TestSetupScreen> {
           Section(
             title: L('2. Nasıl sorulsun?', '2. Which question type?'),
             children: [
-              for (final mode in QuizMode.values)
+              for (final mode in QuizMode.choices)
                 SelectableRow(
                   title: mode.title,
                   isSelected: mode == _mode,
