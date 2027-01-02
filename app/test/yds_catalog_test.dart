@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexiflow/models.dart';
 import 'package:lexiflow/quiz_generator.dart';
 import 'package:lexiflow/quiz_session.dart';
+import 'package:lexiflow/test_sentence.dart';
 import 'package:lexiflow/yds_catalog.dart';
 
 void main() {
@@ -60,6 +61,47 @@ void main() {
     }
   });
 
+  test('every word of a test sentence can be tapped, except articles, helper verbs and the answer', () {
+    const skipped = {
+      ...{'a', 'an', 'the', 'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being'},
+      ...{'do', 'does', 'did', 'done', 'doing', 'have', 'has', 'had', 'having', 'will'},
+    };
+    for (final w in catalog.first.words) {
+      final sentence = sentences[w]!;
+      final prompt = QuizGenerator.maskWord(w.word, sentence.english)!;
+      final found = WordGloss.locate(prompt, sentence.glosses);
+      expect(
+        found.map((f) => f.$3),
+        sentence.glosses,
+        reason: '${w.word}: all are in the sentence, in order',
+      );
+      // The same places with the answer filled in.
+      expect(WordGloss.locate(sentence.english, sentence.glosses), hasLength(found.length));
+      for (final gloss in sentence.glosses) {
+        expect(gloss.word.toLowerCase(), isNot(w.word), reason: w.word);
+        expect(gloss.meaning.trim(), isNotEmpty, reason: '${w.word}: ${gloss.text}');
+      }
+      for (final token in RegExp("[A-Za-z]+(?:['-][A-Za-z]+)*").allMatches(prompt)) {
+        if (skipped.contains(token[0]!.toLowerCase())) continue;
+        expect(
+          found.any((f) => f.$1 <= token.start && token.end <= f.$2),
+          isTrue,
+          reason: '${w.word}: "${token[0]}" has no meaning',
+        );
+      }
+    }
+  });
+
+  test('a word that is in a sentence twice gets the meaning of its own place', () {
+    WordGloss gloss(String meaning) =>
+        WordGloss(text: 'can', word: 'can', meaning: meaning, partOfSpeech: WordCategory.noun);
+    final found = WordGloss.locate('You can open a can, you cannot eat it.', [
+      gloss('-ebilmek'),
+      gloss('kutu'),
+    ]);
+    expect(found.map((f) => (f.$1, f.$2, f.$3.meaning)), [(4, 7, '-ebilmek'), (15, 18, 'kutu')]);
+  });
+
   test('fill-in-the-blank questions use the test sentence, also for words added earlier', () {
     final own = Word(
       word: 'zebra',
@@ -97,6 +139,15 @@ void main() {
     for (final (i, q) in restored.questions.indexed) {
       expect(q.sentence!.toJson(), session.questions[i].sentence!.toJson());
     }
+    // Saved before the words could be tapped: the meanings are found again.
+    expect(jsonEncode(saved), isNot(contains('testGlosses')));
+    expect(restored.questions.map((q) => q.sentence!.glosses), everyElement(isNotEmpty));
+    // A sentence that was changed in an update stays as it was asked, without meanings that may not fit.
+    final question = (saved['questions'] as List).first as Map<String, dynamic>;
+    question['testSentence'] = 'An older sentence. (Eski bir cümle.)';
+    final changed = QuizSession.fromJson(saved, words, sentences)!.questions.first.sentence!;
+    expect(changed.text, 'An older sentence. (Eski bir cümle.)');
+    expect(changed.glosses, isEmpty);
     restored.restart();
     expect(restored.questions.map((q) => q.sentence), everyElement(isNotNull));
   });

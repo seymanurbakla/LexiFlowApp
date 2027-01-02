@@ -159,6 +159,41 @@ List<Widget> wordDetails(BuildContext context, Word word, {TextAlign? textAlign}
 void open(BuildContext context, Widget screen) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
+/// Asks which set new words go into. An id of null means a new set with [newTitle].
+Future<({String? id, String title})?> chooseSet(BuildContext context, {required String newTitle}) {
+  final sets = AppScope.read(context).store.sets;
+  return showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => ListView(
+      shrinkWrap: true,
+      padding: EdgeInsets.only(top: 8, bottom: 16 + MediaQuery.paddingOf(context).bottom),
+      children: [
+        ListTile(
+          title: Text(
+            L('Hangi sete eklensin?', 'Add to which set?'),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          ),
+        ),
+        if (!sets.any((s) => s.title == newTitle))
+          ListTile(
+            leading: const Icon(Icons.add_rounded),
+            title: Text(L('Yeni set: $newTitle', 'New set: $newTitle')),
+            onTap: () => Navigator.pop(context, (id: null, title: newTitle)),
+          ),
+        for (final set in sets)
+          ListTile(
+            leading: const Icon(Icons.style_outlined),
+            title: Text(set.title),
+            subtitle: Text(L('${set.cards.length} kelime', '${set.cards.length} words')),
+            onTap: () => Navigator.pop(context, (id: set.id, title: set.title)),
+          ),
+      ],
+    ),
+  );
+}
+
 void showNote(BuildContext context, String text) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
   ..showSnackBar(SnackBar(content: Text(text)));

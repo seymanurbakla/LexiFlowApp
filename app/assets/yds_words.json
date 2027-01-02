@@ -17,7 +17,20 @@
           "guest": "misafir",
           "such as": "gibi",
           "dessert": "tatlı"
-        }
+        },
+        "testGlosses": [
+          {"text": "Each", "word": "each", "meaning": "her bir", "partOfSpeech": "adjective"},
+          {"text": "guest", "word": "guest", "meaning": "misafir", "partOfSpeech": "noun"},
+          {"text": "asked", "word": "ask", "meaning": "istemek, rica etmek", "partOfSpeech": "verb"},
+          {"text": "to", "word": "to", "meaning": "-mek, -mak (fiilden önce)", "partOfSpeech": "preposition"},
+          {"text": "something", "word": "something", "meaning": "bir şey", "partOfSpeech": "pronoun"},
+          {"text": "to", "word": "to", "meaning": "-e, -a", "partOfSpeech": "preposition"},
+          {"text": "dinner", "word": "dinner", "meaning": "akşam yemeği", "partOfSpeech": "noun"},
+          {"text": "such as", "word": "such as", "meaning": "gibi", "partOfSpeech": "preposition"},
+          {"text": "salad", "word": "salad", "meaning": "salata", "partOfSpeech": "noun"},
+          {"text": "or", "word": "or", "meaning": "veya", "partOfSpeech": "conjunction"},
+          {"text": "dessert", "word": "dessert", "meaning": "tatlı", "partOfSpeech": "noun"}
+        ]
       },
       {
         "word": "affect",
@@ -34,7 +47,16 @@
           "strike": "grev",
           "passenger": "yolcu",
           "as usual": "her zamanki gibi"
-        }
+        },
+        "testGlosses": [
+          {"text": "strike", "word": "strike", "meaning": "grev", "partOfSpeech": "noun"},
+          {"text": "only", "word": "only", "meaning": "yalnızca", "partOfSpeech": "adverb"},
+          {"text": "train", "word": "train", "meaning": "tren", "partOfSpeech": "noun"},
+          {"text": "passengers", "word": "passenger", "meaning": "yolcu", "partOfSpeech": "noun"},
+          {"text": "buses", "word": "bus", "meaning": "otobüs", "partOfSpeech": "noun"},
+          {"text": "run", "word": "run", "meaning": "sefer yapmak, çalışmak", "partOfSpeech": "verb"},
+          {"text": "as usual", "word": "as usual", "meaning": "her zamanki gibi", "partOfSpeech": "adverb"}
+        ]
       },
       {
         "word": "maintain",
@@ -50,7 +72,21 @@
         "keyWords": {
           "struggle": "zorlanmak, çabalamak",
           "steep": "dik"
-        }
+        },
+        "testGlosses": [
+          {"text": "driver", "word": "driver", "meaning": "sürücü", "partOfSpeech": "noun"},
+          {"text": "struggled", "word": "struggle", "meaning": "zorlanmak, çabalamak", "partOfSpeech": "verb"},
+          {"text": "to", "word": "to", "meaning": "-mek, -mak (fiilden önce)", "partOfSpeech": "preposition"},
+          {"text": "speed", "word": "speed", "meaning": "hız", "partOfSpeech": "noun"},
+          {"text": "of", "word": "of", "meaning": "-in, -ın", "partOfSpeech": "preposition"},
+          {"text": "ninety", "word": "ninety", "meaning": "doksan", "partOfSpeech": "adjective"},
+          {"text": "kilometres", "word": "kilometre", "meaning": "kilometre", "partOfSpeech": "noun"},
+          {"text": "per", "word": "per", "meaning": "her bir ... için, -de", "partOfSpeech": "preposition"},
+          {"text": "hour", "word": "hour", "meaning": "saat", "partOfSpeech": "noun"},
+          {"text": "on", "word": "on", "meaning": "-in üzerinde", "partOfSpeech": "preposition"},
+          {"text": "steep", "word": "steep", "meaning": "dik", "partOfSpeech": "adjective"},
+          {"text": "road", "word": "road", "meaning": "yol", "partOfSpeech": "noun"}
+        ]
       },
       {
         "word": "overcome",
@@ -67,7 +103,21 @@
           "hardship": "zorluk, sıkıntı",
           "successful": "başarılı",
           "surgeon": "cerrah"
-        }
+        },
+        "testGlosses": [
+          {"text": "Born", "word": "be born", "meaning": "doğmak", "partOfSpeech": "verb"},
+          {"text": "into", "word": "into", "meaning": "-in içine", "partOfSpeech": "preposition"},
+          {"text": "poor", "word": "poor", "meaning": "yoksul", "partOfSpeech": "adjective"},
+          {"text": "family", "word": "family", "meaning": "aile", "partOfSpeech": "noun"},
+          {"text": "he", "word": "he", "meaning": "o (erkek)", "partOfSpeech": "pronoun"},
+          {"text": "had to", "word": "have to", "meaning": "zorunda kalmak", "partOfSpeech": "verb"},
+          {"text": "great", "word": "great", "meaning": "büyük", "partOfSpeech": "adjective"},
+          {"text": "hardship", "word": "hardship", "meaning": "zorluk, sıkıntı", "partOfSpeech": "noun"},
+          {"text": "before", "word": "before", "meaning": "-den önce", "partOfSpeech": "preposition"},
+          {"text": "becoming", "word": "become", "meaning": "olmak", "partOfSpeech": "verb"},
+          {"text": "successful", "word": "successful", "meaning": "başarılı", "partOfSpeech": "adjective"},
+          {"text": "surgeon", "word": "surgeon", "meaning": "cerrah", "partOfSpeech": "noun"}
+        ]
       },
       {
         "word": "ensure",
@@ -84,7 +134,18 @@
           "form": "form, belge",
           "detail": "ayrıntı, bilgi",
           "correct": "doğru"
-        }
+        },
+        "testGlosses": [
+          {"text": "Please", "word": "Please", "meaning": "lütfen", "partOfSpeech": "adverb"},
+          {"text": "check", "word": "check", "meaning": "kontrol etmek", "partOfSpeech": "verb"},
+          {"text": "form", "word": "form", "meaning": "form, belge", "partOfSpeech": "noun"},
+          {"text": "twice", "word": "twice", "meaning": "iki kez", "partOfSpeech": "adverb"},
+          {"text": "to", "word": "to", "meaning": "-mek, -mak (fiilden önce)", "partOfSpeech": "preposition"},
+          {"text": "that", "word": "that", "meaning": "-dığını, -diği", "partOfSpeech": "conjunction"},
+          {"text": "all", "word": "all", "meaning": "tüm, bütün", "partOfSpeech": "adjective"},
+          {"text": "details", "word": "detail", "meaning": "ayrıntı, bilgi", "partOfSpeech": "noun"},
+          {"text": "correct", "word": "correct", "meaning": "doğru", "partOfSpeech": "adjective"}
+        ]
       },
       {
         "word": "estimate",
@@ -101,7 +162,20 @@
           "exact": "kesin, tam",
           "count": "sayım",
           "crowd": "kalabalık"
-        }
+        },
+        "testGlosses": [
+          {"text": "Without", "word": "without", "meaning": "-siz, -meden", "partOfSpeech": "preposition"},
+          {"text": "exact", "word": "exact", "meaning": "kesin, tam", "partOfSpeech": "adjective"},
+          {"text": "count", "word": "count", "meaning": "sayım", "partOfSpeech": "noun"},
+          {"text": "organizers", "word": "organizer", "meaning": "düzenleyici", "partOfSpeech": "noun"},
+          {"text": "can", "word": "can", "meaning": "-ebilmek", "partOfSpeech": "verb"},
+          {"text": "only", "word": "only", "meaning": "ancak, yalnızca", "partOfSpeech": "adverb"},
+          {"text": "number", "word": "number", "meaning": "sayı", "partOfSpeech": "noun"},
+          {"text": "of", "word": "of", "meaning": "-in, -ın", "partOfSpeech": "preposition"},
+          {"text": "people", "word": "people", "meaning": "insanlar", "partOfSpeech": "noun"},
+          {"text": "in", "word": "in", "meaning": "-de, içinde", "partOfSpeech": "preposition"},
+          {"text": "crowd", "word": "crowd", "meaning": "kalabalık", "partOfSpeech": "noun"}
+        ]
       },
       {
         "word": "occur",
@@ -118,7 +192,20 @@
           "earthquake": "deprem",
           "warning": "uyarı",
           "region": "bölge"
-        }
+        },
+        "testGlosses": [
+          {"text": "Earthquakes", "word": "earthquake", "meaning": "deprem", "partOfSpeech": "noun"},
+          {"text": "without", "word": "without", "meaning": "-siz, -meden", "partOfSpeech": "preposition"},
+          {"text": "warning", "word": "warning", "meaning": "uyarı", "partOfSpeech": "noun"},
+          {"text": "so", "word": "so", "meaning": "bu yüzden", "partOfSpeech": "conjunction"},
+          {"text": "people", "word": "people", "meaning": "insanlar", "partOfSpeech": "noun"},
+          {"text": "in", "word": "in", "meaning": "-de, içinde", "partOfSpeech": "preposition"},
+          {"text": "this", "word": "this", "meaning": "bu", "partOfSpeech": "adjective"},
+          {"text": "region", "word": "region", "meaning": "bölge", "partOfSpeech": "noun"},
+          {"text": "must", "word": "must", "meaning": "-meli, -malı", "partOfSpeech": "verb"},
+          {"text": "always", "word": "always", "meaning": "her zaman", "partOfSpeech": "adverb"},
+          {"text": "prepared", "word": "prepared", "meaning": "hazırlıklı", "partOfSpeech": "adjective"}
+        ]
       },
       {
         "word": "access",
@@ -134,7 +221,18 @@
         "keyWords": {
           "dormitory": "yurt",
           "library": "kütüphane"
-        }
+        },
+        "testGlosses": [
+          {"text": "Students", "word": "student", "meaning": "öğrenci", "partOfSpeech": "noun"},
+          {"text": "who", "word": "who", "meaning": "-en, -an, -dığı", "partOfSpeech": "pronoun"},
+          {"text": "live", "word": "live", "meaning": "yaşamak, kalmak", "partOfSpeech": "verb"},
+          {"text": "in", "word": "in", "meaning": "-de, içinde", "partOfSpeech": "preposition"},
+          {"text": "dormitory", "word": "dormitory", "meaning": "yurt", "partOfSpeech": "noun"},
+          {"text": "free", "word": "free", "meaning": "ücretsiz", "partOfSpeech": "adjective"},
+          {"text": "to", "word": "to", "meaning": "-e, -a", "partOfSpeech": "preposition"},
+          {"text": "library", "word": "library", "meaning": "kütüphane", "partOfSpeech": "noun"},
+          {"text": "at any hour", "word": "at any hour", "meaning": "günün her saatinde", "partOfSpeech": "adverb"}
+        ]
       },
       {
         "word": "benefit",
@@ -150,7 +248,18 @@
         "keyWords": {
           "lower": "düşürmek",
           "cholesterol": "kolesterol"
-        }
+        },
+        "testGlosses": [
+          {"text": "One", "word": "one", "meaning": "bir", "partOfSpeech": "adjective"},
+          {"text": "health", "word": "health", "meaning": "sağlık", "partOfSpeech": "noun"},
+          {"text": "of", "word": "of", "meaning": "-in, -ın", "partOfSpeech": "preposition"},
+          {"text": "green tea", "word": "green tea", "meaning": "yeşil çay", "partOfSpeech": "noun"},
+          {"text": "that", "word": "that", "meaning": "-dığını, -diği", "partOfSpeech": "conjunction"},
+          {"text": "it", "word": "it", "meaning": "o", "partOfSpeech": "pronoun"},
+          {"text": "may", "word": "may", "meaning": "-ebilir, olabilir", "partOfSpeech": "verb"},
+          {"text": "lower", "word": "lower", "meaning": "düşürmek", "partOfSpeech": "verb"},
+          {"text": "cholesterol", "word": "cholesterol", "meaning": "kolesterol", "partOfSpeech": "noun"}
+        ]
       },
       {
         "word": "evidence",
@@ -167,7 +276,18 @@
           "footprint": "ayak izi",
           "clear": "açık, net",
           "climb": "tırmanmak"
-        }
+        },
+        "testGlosses": [
+          {"text": "Footprints", "word": "footprint", "meaning": "ayak izi", "partOfSpeech": "noun"},
+          {"text": "in", "word": "in", "meaning": "-de, içinde", "partOfSpeech": "preposition"},
+          {"text": "garden", "word": "garden", "meaning": "bahçe", "partOfSpeech": "noun"},
+          {"text": "clear", "word": "clear", "meaning": "açık, net", "partOfSpeech": "adjective"},
+          {"text": "that", "word": "that", "meaning": "-dığını, -diği", "partOfSpeech": "conjunction"},
+          {"text": "someone", "word": "someone", "meaning": "birisi", "partOfSpeech": "pronoun"},
+          {"text": "climbed", "word": "climb", "meaning": "tırmanmak", "partOfSpeech": "verb"},
+          {"text": "over", "word": "over", "meaning": "üzerinden", "partOfSpeech": "preposition"},
+          {"text": "wall", "word": "wall", "meaning": "duvar", "partOfSpeech": "noun"}
+        ]
       },
       {
         "word": "tendency",
@@ -183,7 +303,16 @@
         "keyWords": {
           "slow down": "yavaşlamak",
           "program": "program"
-        }
+        },
+        "testGlosses": [
+          {"text": "Old", "word": "old", "meaning": "eski", "partOfSpeech": "adjective"},
+          {"text": "computers", "word": "computer", "meaning": "bilgisayar", "partOfSpeech": "noun"},
+          {"text": "to slow down", "word": "slow down", "meaning": "yavaşlamak", "partOfSpeech": "phrasalVerb"},
+          {"text": "when", "word": "when", "meaning": "-dığında, -ince", "partOfSpeech": "conjunction"},
+          {"text": "too many", "word": "too many", "meaning": "çok fazla", "partOfSpeech": "adjective"},
+          {"text": "programs", "word": "program", "meaning": "program", "partOfSpeech": "noun"},
+          {"text": "open", "word": "open", "meaning": "açık", "partOfSpeech": "adjective"}
+        ]
       },
       {
         "word": "potential",
@@ -200,7 +329,21 @@
           "estate agent": "emlakçı",
           "buyer": "alıcı",
           "offer": "teklif"
-        }
+        },
+        "testGlosses": [
+          {"text": "estate agent", "word": "estate agent", "meaning": "emlakçı", "partOfSpeech": "noun"},
+          {"text": "showed", "word": "show", "meaning": "göstermek", "partOfSpeech": "verb"},
+          {"text": "empty", "word": "empty", "meaning": "boş", "partOfSpeech": "adjective"},
+          {"text": "flat", "word": "flat", "meaning": "daire", "partOfSpeech": "noun"},
+          {"text": "to", "word": "to", "meaning": "-e, -a", "partOfSpeech": "preposition"},
+          {"text": "three", "word": "three", "meaning": "üç", "partOfSpeech": "adjective"},
+          {"text": "buyers", "word": "buyer", "meaning": "alıcı", "partOfSpeech": "noun"},
+          {"text": "but", "word": "but", "meaning": "ama", "partOfSpeech": "conjunction"},
+          {"text": "none", "word": "none", "meaning": "hiçbiri", "partOfSpeech": "pronoun"},
+          {"text": "of", "word": "of", "meaning": "-in, -ın", "partOfSpeech": "preposition"},
+          {"text": "them", "word": "them", "meaning": "onları, onlara", "partOfSpeech": "pronoun"},
+          {"text": "made an offer", "word": "make an offer", "meaning": "teklif vermek", "partOfSpeech": "verb"}
+        ]
       },
       {
         "word": "effective",
@@ -217,7 +360,18 @@
           "single": "tek",
           "mosquito": "sivrisinek",
           "enter": "girmek"
-        }
+        },
+        "testGlosses": [
+          {"text": "This", "word": "This", "meaning": "bu", "partOfSpeech": "adjective"},
+          {"text": "spray", "word": "spray", "meaning": "sprey", "partOfSpeech": "noun"},
+          {"text": "so", "word": "so", "meaning": "o kadar", "partOfSpeech": "adverb"},
+          {"text": "that", "word": "that", "meaning": "ki", "partOfSpeech": "conjunction"},
+          {"text": "not a single", "word": "not a single", "meaning": "tek bir ... bile", "partOfSpeech": "adjective"},
+          {"text": "mosquito", "word": "mosquito", "meaning": "sivrisinek", "partOfSpeech": "noun"},
+          {"text": "entered", "word": "enter", "meaning": "girmek", "partOfSpeech": "verb"},
+          {"text": "room", "word": "room", "meaning": "oda", "partOfSpeech": "noun"},
+          {"text": "all night", "word": "all night", "meaning": "bütün gece", "partOfSpeech": "adverb"}
+        ]
       },
       {
         "word": "eventually",
@@ -233,7 +387,20 @@
         "keyWords": {
           "stop": "durak",
           "arrive": "varmak, gelmek"
-        }
+        },
+        "testGlosses": [
+          {"text": "We", "word": "we", "meaning": "biz", "partOfSpeech": "pronoun"},
+          {"text": "waited", "word": "wait", "meaning": "beklemek", "partOfSpeech": "verb"},
+          {"text": "at", "word": "at", "meaning": "-de, -da", "partOfSpeech": "preposition"},
+          {"text": "stop", "word": "stop", "meaning": "durak", "partOfSpeech": "noun"},
+          {"text": "for", "word": "for", "meaning": "boyunca", "partOfSpeech": "preposition"},
+          {"text": "over", "word": "over", "meaning": "-den fazla", "partOfSpeech": "preposition"},
+          {"text": "two", "word": "two", "meaning": "iki", "partOfSpeech": "adjective"},
+          {"text": "hours", "word": "hour", "meaning": "saat (süre)", "partOfSpeech": "noun"},
+          {"text": "and", "word": "and", "meaning": "ve", "partOfSpeech": "conjunction"},
+          {"text": "bus", "word": "bus", "meaning": "otobüs", "partOfSpeech": "noun"},
+          {"text": "arrived", "word": "arrive", "meaning": "varmak, gelmek", "partOfSpeech": "verb"}
+        ]
       },
       {
         "word": "increasingly",
@@ -249,7 +416,19 @@
         "keyWords": {
           "passing": "geçen",
           "quiet": "sakin, sessiz"
-        }
+        },
+        "testGlosses": [
+          {"text": "With", "word": "with", "meaning": "ile", "partOfSpeech": "preposition"},
+          {"text": "every", "word": "every", "meaning": "her", "partOfSpeech": "adjective"},
+          {"text": "passing", "word": "passing", "meaning": "geçen", "partOfSpeech": "adjective"},
+          {"text": "year", "word": "year", "meaning": "yıl", "partOfSpeech": "noun"},
+          {"text": "it", "word": "it", "meaning": "o", "partOfSpeech": "pronoun"},
+          {"text": "becoming", "word": "become", "meaning": "-leşmek, hâle gelmek", "partOfSpeech": "verb"},
+          {"text": "difficult", "word": "difficult", "meaning": "zor", "partOfSpeech": "adjective"},
+          {"text": "to find", "word": "find", "meaning": "bulmak", "partOfSpeech": "verb"},
+          {"text": "quiet", "word": "quiet", "meaning": "sakin, sessiz", "partOfSpeech": "adjective"},
+          {"text": "beach", "word": "beach", "meaning": "plaj", "partOfSpeech": "noun"}
+        ]
       },
       {
         "word": "lead to",
@@ -266,7 +445,19 @@
           "mistake": "hata",
           "calculation": "hesaplama",
           "collapse": "çökme"
-        }
+        },
+        "testGlosses": [
+          {"text": "Even", "word": "even", "meaning": "bile", "partOfSpeech": "adverb"},
+          {"text": "small", "word": "small", "meaning": "küçük", "partOfSpeech": "adjective"},
+          {"text": "mistake", "word": "mistake", "meaning": "hata", "partOfSpeech": "noun"},
+          {"text": "in", "word": "in", "meaning": "-de, içinde", "partOfSpeech": "preposition"},
+          {"text": "calculations", "word": "calculation", "meaning": "hesaplama", "partOfSpeech": "noun"},
+          {"text": "can", "word": "can", "meaning": "-ebilmek", "partOfSpeech": "verb"},
+          {"text": "collapse", "word": "collapse", "meaning": "çökme", "partOfSpeech": "noun"},
+          {"text": "of", "word": "of", "meaning": "-in, -ın", "partOfSpeech": "preposition"},
+          {"text": "whole", "word": "whole", "meaning": "koca, bütün", "partOfSpeech": "adjective"},
+          {"text": "building", "word": "building", "meaning": "bina", "partOfSpeech": "noun"}
+        ]
       },
       {
         "word": "depend on",
@@ -282,7 +473,14 @@
         "keyWords": {
           "whether": "-ip -mediği",
           "weather": "hava durumu"
-        }
+        },
+        "testGlosses": [
+          {"text": "Whether", "word": "Whether", "meaning": "-ip -mediği", "partOfSpeech": "conjunction"},
+          {"text": "we", "word": "we", "meaning": "biz", "partOfSpeech": "pronoun"},
+          {"text": "picnic", "word": "picnic", "meaning": "piknik", "partOfSpeech": "noun"},
+          {"text": "weather", "word": "weather", "meaning": "hava durumu", "partOfSpeech": "noun"},
+          {"text": "tomorrow", "word": "tomorrow", "meaning": "yarın", "partOfSpeech": "adverb"}
+        ]
       },
       {
         "word": "carry out",
@@ -299,7 +497,14 @@
           "surgeon": "cerrah",
           "operation": "ameliyat",
           "torch": "el feneri"
-        }
+        },
+        "testGlosses": [
+          {"text": "surgeon", "word": "surgeon", "meaning": "cerrah", "partOfSpeech": "noun"},
+          {"text": "had to", "word": "have to", "meaning": "zorunda kalmak", "partOfSpeech": "verb"},
+          {"text": "operation", "word": "operation", "meaning": "ameliyat", "partOfSpeech": "noun"},
+          {"text": "by the light of", "word": "by the light of", "meaning": "-in ışığında", "partOfSpeech": "preposition"},
+          {"text": "torch", "word": "torch", "meaning": "el feneri", "partOfSpeech": "noun"}
+        ]
       },
       {
         "word": "unless",
@@ -315,7 +520,19 @@
         "keyWords": {
           "plant": "bitki",
           "sunlight": "güneş ışığı"
-        }
+        },
+        "testGlosses": [
+          {"text": "Most", "word": "most", "meaning": "çoğu", "partOfSpeech": "adjective"},
+          {"text": "plants", "word": "plant", "meaning": "bitki", "partOfSpeech": "noun"},
+          {"text": "soon", "word": "soon", "meaning": "kısa sürede", "partOfSpeech": "adverb"},
+          {"text": "die", "word": "die", "meaning": "ölmek", "partOfSpeech": "verb"},
+          {"text": "they", "word": "they", "meaning": "onlar", "partOfSpeech": "pronoun"},
+          {"text": "get", "word": "get", "meaning": "almak", "partOfSpeech": "verb"},
+          {"text": "enough", "word": "enough", "meaning": "yeterince", "partOfSpeech": "adjective"},
+          {"text": "water", "word": "water", "meaning": "su", "partOfSpeech": "noun"},
+          {"text": "and", "word": "and", "meaning": "ve", "partOfSpeech": "conjunction"},
+          {"text": "sunlight", "word": "sunlight", "meaning": "güneş ışığı", "partOfSpeech": "noun"}
+        ]
       },
       {
         "word": "despite",
@@ -331,7 +548,17 @@
         "keyWords": {
           "player": "oyuncu",
           "score": "(gol, sayı) atmak"
-        }
+        },
+        "testGlosses": [
+          {"text": "youngest", "word": "youngest", "meaning": "en genç", "partOfSpeech": "adjective"},
+          {"text": "player", "word": "player", "meaning": "oyuncu", "partOfSpeech": "noun"},
+          {"text": "in", "word": "in", "meaning": "-de, içinde", "partOfSpeech": "preposition"},
+          {"text": "team", "word": "team", "meaning": "takım", "partOfSpeech": "noun"},
+          {"text": "she", "word": "she", "meaning": "o (kadın)", "partOfSpeech": "pronoun"},
+          {"text": "scored", "word": "score", "meaning": "(gol, sayı) atmak", "partOfSpeech": "verb"},
+          {"text": "most", "word": "most", "meaning": "en çok", "partOfSpeech": "adjective"},
+          {"text": "goals", "word": "goal", "meaning": "gol", "partOfSpeech": "noun"}
+        ]
       }
     ]
   },

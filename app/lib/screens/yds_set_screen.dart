@@ -26,7 +26,7 @@ class _YdsSetScreenState extends State<YdsSetScreen> {
     var target = (id: null as String?, title: title);
     // The whole set becomes a set of its own. Ticked words may also join an existing one.
     if (_ticked.isNotEmpty && store.sets.isNotEmpty) {
-      final chosen = await _chooseTarget(store.sets, title);
+      final chosen = await chooseSet(context, newTitle: title);
       if (chosen == null || !mounted) return;
       target = chosen;
     }
@@ -40,38 +40,6 @@ class _YdsSetScreenState extends State<YdsSetScreen> {
       ),
     );
   }
-
-  Future<({String? id, String title})?> _chooseTarget(List<StudySet> sets, String newTitle) =>
-      showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        builder: (context) => ListView(
-          shrinkWrap: true,
-          padding: EdgeInsets.only(top: 8, bottom: 16 + MediaQuery.paddingOf(context).bottom),
-          children: [
-            ListTile(
-              title: Text(
-                L('Hangi sete eklensin?', 'Add to which set?'),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-              ),
-            ),
-            if (!sets.any((s) => s.title == newTitle))
-              ListTile(
-                leading: const Icon(Icons.add_rounded),
-                title: Text(L('Yeni set: $newTitle', 'New set: $newTitle')),
-                onTap: () => Navigator.pop(context, (id: null, title: newTitle)),
-              ),
-            for (final set in sets)
-              ListTile(
-                leading: const Icon(Icons.style_outlined),
-                title: Text(set.title),
-                subtitle: Text(L('${set.cards.length} kelime', '${set.cards.length} words')),
-                onTap: () => Navigator.pop(context, (id: set.id, title: set.title)),
-              ),
-          ],
-        ),
-      );
 
   @override
   Widget build(BuildContext context) {
