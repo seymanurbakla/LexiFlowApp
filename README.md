@@ -25,6 +25,7 @@ Hobi projesi ve aynı zamanda iş analizi portföyü. Uygulama henüz mağazalar
 - **Kendi setin:** Kelimeyi, anlamını, eş anlamlılarını, kalıbını ve örnek cümlesini kendin yazabilirsin. Kelime hazır listede varsa boş alanlar tek dokunuşla dolar.
 - **Kartla çalışma:** Kartı çevir, biliyorsan sağa, bilmiyorsan sola kaydır. Kelimeyi ve cümleyi Amerikan veya İngiliz aksanıyla dinleyebilirsin.
 - **İki soru türüyle test:** Boşluk doldurma ve eş anlam. Cümlesi veya eş anlamlısı olmayan kelimede Türkçe anlam verilir, İngilizcesi sorulur. Her cevaptan sonra tüm şıkların anlamı ve kısa bir açıklama çıkar. Hazır kelimeler testte karttakinden farklı bir cümleyle sorulur. Önceki sorulara dönüp ne işaretlediğine bakabilirsin. Yarım kalan test kaldığı yerden devam eder.
+- **Cümledeki kelimeye dokun:** Boşluk doldurmada bilmediğin kelimeye dokununca anlamı açılır. İstersen kelimeyi testten çıkmadan setine eklersin.
 - **Türlere göre doğruluk:** Hangi kelime türünde zorlandığını, kaç soruya dayandığıyla birlikte gösterir.
 - **Günlük yeni kelime sınırı:** 5, 10 veya 20. Günü gelen tekrarlar bu sınıra girmez. İstersen "Bütün set" ile setin tamamını sınırsız çalışabilirsin.
 - **Zor kelimeler:** 3 veya daha çok kez yanlış yaptığın kelimeleri ayrıca çalışabilirsin.
@@ -85,7 +86,7 @@ LexiFlowApp/
 
 ## Ne kadar denendi?
 
-- 83 otomatik test geçiyor (2 Ocak 2027).
+- 97 otomatik test geçiyor (2 Ocak 2027).
 - iPhone 17 simülatöründe (iOS 26.2) ve Android 16 emülatöründe denendi.
 - Gerçek telefonda denendi, sesli okuma çalışıyor (2 Ocak 2027). Yapay zekâ cümlesi henüz denenmedi.
 
