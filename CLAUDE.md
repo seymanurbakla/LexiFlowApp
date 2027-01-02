@@ -13,7 +13,7 @@ Sade bir YDS kelime uygulaması: "Hazır YDS kelimelerinden setini kur, cümle i
 
 Kullanıcı istemeden sonraki adıma geçme. Anlatırken bütünden parçaya git: önce büyük resim, sonra hangi adımda olduğumuz, sonra detay.
 
-A'da alınan kararlar: "Bugünün tekrarı" yalnızca en az bir kez çalışılmış ve günü gelmiş kelimeleri sayar. Yeni kelimeler setteki "Bugünün kelimeleri" veya "Bütün set" ile başlar. Uygulamada tek bir test vardır (`TestSetupView` → `YDSQuizView`): önce kelimeler ve soru türü seçilir. Setin içindeki "Test" aynı ekranı o set seçili açar. Renkler tek yerde, `Theme.swift` içinde durur (gece mavisi ve şeftali). Yeşil ve kırmızı yalnızca doğru ve yanlış cevap içindir. "Hata Oranı %" grafiği uydurma katsayılarla hesaplandığı için gösterilmez.
+A'da alınan kararlar: "Bugünün tekrarı" yalnızca en az bir kez çalışılmış ve günü gelmiş kelimeleri sayar. Yeni kelimeler setteki "Bugünün kelimeleri" veya "Bütün set" ile başlar. Uygulamada tek bir test vardır (`TestSetupView` → `YDSQuizView`): önce kelimeler ve soru türü seçilir. İki soru türü vardır: Boşluk Doldurma ve Eş Anlam. "Anlam" kartla aynı şeyi sorduğu için seçimden çıktı, `QuizMode.meaning` eski yarım testler ve yedek soru için durur: cümlesi veya eş anlamlısı olmayan kelimede Türkçe anlam verilir, dört İngilizce kelimeden doğrusu seçilir. Setin içindeki "Test" aynı ekranı o set seçili açar. Renkler tek yerde, `Theme.swift` içinde durur (gece mavisi ve şeftali). Yeşil ve kırmızı yalnızca doğru ve yanlış cevap içindir. "Hata Oranı %" grafiği uydurma katsayılarla hesaplandığı için gösterilmez.
 
 B'de alınan kararlar: Kelimeler `app/assets/yds_words.json` içinde, internetsiz gelir. Bu sekmede çalışma ve test yoktur. Bir kelime kullanıcının herhangi bir setinde varsa (büyük/küçük harf fark etmez) tekrar eklenmez. Eklenen kelime sıfır ilerlemeyle başlar. 23 örnek kelime kaldırıldı: yeni kullanıcı boş listeyle başlar, eski kullanıcının örnek setleri durur. ÖSYM kitapçıklarından yalnızca kelime sayıldı, soru veya cümle alınmaz. Örnek cümleler özgün yazılır.
 
@@ -55,7 +55,8 @@ Sanal Android telefonu: `emulator -avd lexiflow_pixel`. CocoaPods kurulu değil,
 - iPhone 17 (iOS 26.2) simülatöründe ve Android 16 (API 36) emülatöründe denendi. İlk sürümün verisi üzerine kurulumda korundu, iPhone yedeği Android'de açıldı. Kullanıcı uygulamayı gerçek telefonda denedi, sesler çalışıyor (2 Ocak 2027). Yapay zekâ cümlesi denenmedi.
 - Şıkların anlamı ve karıştırma düğmesi iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe denendi.
 - Yarım teste devam etme iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe uygulama kapatılıp açılarak denendi.
-- Bütün seti çalışma (issue #23, branch `feat/study-whole-set`) iPhone 17 (iOS 26.2) simülatöründe 5 kelimelik bir setle sonuna kadar denendi, 20 kelimelik sette yalnızca açıldığına bakıldı. Android'de ve gerçek telefonda denenmedi.
+- İki soru türü ve Türkçeden İngilizceye yedek soru (issue #25) iPhone 16e (iOS 26.2) simülatöründe cümlesiz bir kelimeyle denendi. Android'de ve gerçek telefonda denenmedi.
+- Bütün seti çalışma (PR #24 ile birleşti) iPhone 17 (iOS 26.2) simülatöründe 5 kelimelik bir setle sonuna kadar denendi, 20 kelimelik sette yalnızca açıldığına bakıldı. Android'de ve gerçek telefonda denenmedi.
 - Testte geri bakma (PR #22 ile birleşti) iPhone 17 (iOS 26.2) simülatöründe denendi: bir yanlış ve bir doğru cevap, geri gidip devam etme, kapatıp açma, büyük yazı. Testin sonuna kadar gidilmedi. Android'de ve gerçek telefonda denenmedi.
 - Türlere göre doğruluk iPhone 17 (iOS 26.2) simülatöründe denendi: bir gerçek test cevabı, yüzdeler için örnek sayılar. Android 16 emülatöründe 30 gerçek test cevabıyla denendi, tekrar turu sayılmadı.
 - Test cümleleri ve önemli kelimeler iPhone 17 (iOS 26.2) simülatöründe, daha önce eklenmiş bir sette bir soruyla denendi. Android 16 emülatöründe 30 soruyla denendi.
@@ -63,8 +64,8 @@ Sanal Android telefonu: `emulator -avd lexiflow_pixel`. CocoaPods kurulu değil,
 - Zor kelime çalışması, kartın arkası ve test açıklaması iPhone 17 (iOS 26.2) simülatöründe denendi. Android'de denenmedi.
 - İkinci 60 kelime iPhone 17 (iOS 26.2) simülatöründe denendi: liste ve "YDS Temel 2"yi ekleme. 300 kelimelik sürümde 15 setin listede göründüğüne bakıldı. Android 16 emülatöründe aynı sürüm eski verinin üzerine kuruldu, "YDS Temel 4" eklendi ve test başlatıldı.
 - Günlük sınır iPhone 17 (iOS 26.2) simülatöründe ve Android 16 emülatöründe denendi: iki set, kapatıp açma, "5 kelime daha", ayar değişikliği. Gün değişimi Android'de kayıtlı tarih bir gün geri alınarak denendi.
-- Hazır listeden doldurma (C1, issue #19, branch `feat/fill-from-ready-words`) iPhone SE (iOS 26.2) simülatöründe büyük yazıyla bir kelimeyle denendi. Android'de ve gerçek telefonda denenmedi.
-- `flutter test`: 88 test geçiyor (saklama, tekrar, soru üretimi, hazır kelimeler, istatistik, ekran akışları).
+- Hazır listeden doldurma (C1, PR #20 ile birleşti) iPhone SE (iOS 26.2) simülatöründe büyük yazıyla bir kelimeyle denendi. Android 16 emülatöründe dört kelimeyle denendi: boş kelime, anlamı yazılmış kelime, listede olmayan kelime, tür seçimi, yeniden açılınca kaydın durması ve testte ikinci cümlenin gelmesi. Gerçek telefonda denenmedi.
+- `flutter test`: 89 test geçiyor (saklama, tekrar, soru üretimi, hazır kelimeler, istatistik, ekran akışları).
 - Android release paketi şu an geçici (debug) anahtarla imzalanıyor. Google Play'den önce kalıcı imza anahtarı gerekir.
 - README güncel uygulamayı anlatıyor. Gap analizi, PRD ve UAT hâlâ ilk sürümü anlatıyor.
 - Sorun 1-3 iki sürümde, 4 ve 5 (tekrar mantığı ve soru seçimi) yalnızca Flutter sürümünde düzeltildi (31 Aralık 2026). Okunamayan dosyanın üzerine yazılmıyor, `DataRecoveryView` açılıyor.
